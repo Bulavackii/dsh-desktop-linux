@@ -60,6 +60,8 @@ cat > /tmp/gui-test.sh <<'GUI'
 set -uo pipefail
 export HOME=/home/tester
 mkdir -p "$HOME"
+openbox >/dev/null 2>&1 &
+sleep 1
 deepseek-harness --no-sandbox --disable-gpu >/tmp/app.log 2>&1 &
 APP_PID=$!
 for i in $(seq 1 60); do
@@ -92,6 +94,8 @@ cat > /tmp/editor-test.sh <<'EDIT'
 #!/usr/bin/env bash
 set -uo pipefail
 export HOME=/home/tester
+openbox >/dev/null 2>&1 &
+sleep 1
 export DSH_DESKTOP_OPEN_EDITOR=1
 export DSH_DESKTOP_EDITOR_ROOT=/tmp/project
 deepseek-harness --no-sandbox --disable-gpu >/tmp/app2.log 2>&1 &
@@ -109,9 +113,9 @@ if [[ -n "$WID" ]]; then
   sleep 2
   import -window root /out/screens/02-editor.png 2>/dev/null
   # Click the first file row in the tree, type a marker, save with Ctrl+S.
-  xdotool mousemove --window "$WID" 130 136 click 1 2>/dev/null
+  xdotool mousemove --window "$WID" 130 164 click 1 2>/dev/null
   sleep 2
-  xdotool windowfocus --sync "$WID" 2>/dev/null
+  xdotool windowactivate --sync "$WID" 2>/dev/null || xdotool windowfocus --sync "$WID" 2>/dev/null
   # Focus the CodeMirror surface itself before typing.
   xdotool mousemove --window "$WID" 700 300 click 1 2>/dev/null
   sleep 1
@@ -121,6 +125,10 @@ if [[ -n "$WID" ]]; then
   xdotool key ctrl+s 2>/dev/null
   sleep 3
   import -window "$WID" /out/screens/04-editor-saved.png 2>/dev/null
+  # Expand the directory row to prove nested navigation renders.
+  xdotool mousemove --window "$WID" 100 136 click 1 2>/dev/null
+  sleep 2
+  import -window "$WID" /out/screens/07-tree-expanded.png 2>/dev/null
 fi
 kill $APP_PID 2>/dev/null
 sleep 2
@@ -144,6 +152,8 @@ JSON
 #!/usr/bin/env bash
 set -uo pipefail
 export HOME=/home/tester
+openbox >/dev/null 2>&1 &
+sleep 1
 export DSH_DESKTOP_LINUX_UPDATE_CONFIG=/tmp/update-valid.json
 export DSH_DESKTOP_CHECK_UPDATES=1
 deepseek-harness --no-sandbox --disable-gpu >/tmp/app-update.log 2>&1 &
@@ -179,6 +189,8 @@ JSON
 #!/usr/bin/env bash
 set -uo pipefail
 export HOME=/home/tester
+openbox >/dev/null 2>&1 &
+sleep 1
 export DSH_DESKTOP_LINUX_UPDATE_CONFIG=/tmp/update-tampered.json
 export DSH_DESKTOP_CHECK_UPDATES=1
 deepseek-harness --no-sandbox --disable-gpu >/tmp/app-tamper.log 2>&1 &

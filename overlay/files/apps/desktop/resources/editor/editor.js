@@ -164,72 +164,73 @@ async function listDirectory(directory) {
     const isDir = entry.isDirectory()
     if (IGNORED_DIRS.has(entry.name)) continue
     if (!state.showHidden && (entry.name.startsWith('.') || HIDDEN_DIRS.has(entry.name))) continue
-    entries.push({ name: entry.name, kind: isDir ? 'dir' : 'file', path: path.join(directory, entry.name) })
+    entries.push({ name: entry.name, kind: isDir ? 'dir' : 'file', path: path.join(full, entry.name) })
   }
   return sortEntries(entries)
 }
 
 const expanded = new Set()
 
+async function renderLevel(container, directory, depth) {
+  let entries
+  try {
+    entries = await listDirectory(directory)
+  } catch (error) {
+    const empty = document.createElement('div')
+    empty.className = 'empty-tree'
+    empty.textContent = error instanceof Error ? error.message : copy().loadFailed
+    container.appendChild(empty)
+    return
+  }
+  if (entries.length === 0 && depth === 0) {
+    const empty = document.createElement('div')
+    empty.className = 'empty-tree'
+    empty.textContent = copy().empty
+    container.appendChild(empty)
+  }
+  for (const entry of entries) {
+    const row = document.createElement('button')
+    row.type = 'button'
+    row.className = `tree-row ${entry.kind}`
+    row.style.paddingLeft = `${8 + depth * 14}px`
+    row.setAttribute('role', 'treeitem')
+    if (entry.kind === 'dir') {
+      row.classList.toggle('open', expanded.has(entry.path))
+      row.appendChild(twisty())
+    }
+    const glyph = document.createElement('span')
+    glyph.className = 'glyph'
+    glyph.appendChild(icon(entry.kind === 'dir' ? 'dir' : 'file'))
+    row.appendChild(glyph)
+    const label = document.createElement('span')
+    label.className = 'label'
+    label.textContent = entry.name
+    row.appendChild(label)
+    const activeTab = state.tabs[state.active]
+    if (entry.kind === 'file' && activeTab !== undefined && activeTab.path === entry.path) row.classList.add('active')
+    container.appendChild(row)
+    if (entry.kind === 'dir') {
+      const child = document.createElement('div')
+      child.hidden = !expanded.has(entry.path)
+      container.appendChild(child)
+      if (expanded.has(entry.path)) await renderLevel(child, entry.path, depth + 1)
+      row.addEventListener('click', () => {
+        if (expanded.has(entry.path)) expanded.delete(entry.path)
+        else expanded.add(entry.path)
+        void renderTree()
+      })
+    } else {
+      row.addEventListener('click', () => { void openFile(entry.path) })
+    }
+  }
+}
+
 async function renderTree() {
   dom.tree.textContent = ''
   if (state.root === null) return
   const rows = document.createElement('div')
   dom.tree.appendChild(rows)
-  let entries
-  try {
-    entries = await listDirectory('.')
-  } catch (error) {
-    const empty = document.createElement('div')
-    empty.className = 'empty-tree'
-    empty.textContent = error instanceof Error ? error.message : copy().loadFailed
-    dom.tree.appendChild(empty)
-    return
-  }
-  if (entries.length === 0) {
-    const empty = document.createElement('div')
-    empty.className = 'empty-tree'
-    empty.textContent = copy().empty
-    dom.tree.appendChild(empty)
-  }
-  const renderLevel = (container, level) => {
-    for (const entry of level) {
-      const row = document.createElement('button')
-      row.type = 'button'
-      row.className = `tree-row ${entry.kind}`
-      row.style.paddingLeft = `${8 + Number(container.dataset.depth || 0) * 14}px`
-      row.setAttribute('role', 'treeitem')
-      if (entry.kind === 'dir') {
-        row.classList.toggle('open', expanded.has(entry.path))
-        row.appendChild(twisty())
-      }
-      const glyph = document.createElement('span')
-      glyph.className = 'glyph'
-      glyph.appendChild(icon(entry.kind === 'dir' ? 'dir' : 'file'))
-      row.appendChild(glyph)
-      const label = document.createElement('span')
-      label.className = 'label'
-      label.textContent = entry.name
-      row.appendChild(label)
-      const activeTab = state.tabs[state.active]
-      if (entry.kind === 'file' && activeTab !== undefined && activeTab.path === entry.path) row.classList.add('active')
-      container.appendChild(row)
-      if (entry.kind === 'dir') {
-        const child = document.createElement('div')
-        child.dataset.depth = String(Number(container.dataset.depth || 0) + 1)
-        child.hidden = !expanded.has(entry.path)
-        container.appendChild(child)
-        row.addEventListener('click', () => {
-          if (expanded.has(entry.path)) expanded.delete(entry.path)
-          else expanded.add(entry.path)
-          void renderTree()
-        })
-      } else {
-        row.addEventListener('click', () => { void openFile(entry.path) })
-      }
-    }
-  }
-  renderLevel(rows, entries)
+  await renderLevel(rows, state.root, 0)
 }
 
 function updateChrome() {
@@ -381,16 +382,16 @@ function closeTab(index) {
 }
 
 async function openFile(filePath) {
-  const existing = state.tabs.findIndex(tab => tab.path === filePath)
-  if (existing >= 0) { activateTab(existing); return }
   const full = withinRoot(filePath)
+  const existing = state.tabs.findIndex(tab => tab.path === full)
+  if (existing >= 0) { activateTab(existing); return }
   try {
     const info = await fsp.stat(full)
     if (!info.isFile()) return
     if (info.size > MAX_FILE_BYTES) { toast(copy().tooLarge, 'error'); return }
     const buffer = await fsp.readFile(full)
     if (buffer.includes(0)) { toast(copy().binary, 'error'); return }
-    createTab(filePath, buffer.toString('utf8'))
+    createTab(full, buffer.toString('utf8'))
     activateTab(state.tabs.length - 1)
   } catch (error) {
     toast(`${copy().loadFailed} ${error instanceof Error ? error.message : ''}`, 'error')
