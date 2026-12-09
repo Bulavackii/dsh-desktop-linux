@@ -1,0 +1,237 @@
+#!/usr/bin/env bash
+# In-container acceptance test for one built .deb.
+#
+# The caller mounts the package under /debs and an output directory under /out, and runs this
+# script inside a distribution image with network access for apt dependencies. The script installs
+# the package, checks its metadata and installed layout, boots the desktop under Xvfb, captures the
+# welcome window, opens the built-in editor with a scratch project, edits and saves a file, and
+# exercises the packaged CLI.
+set -uo pipefail
+
+DEB="$(find /debs -maxdepth 1 -type f -name '*.deb' | head -n 1)"
+[[ -n "$DEB" ]] || { echo 'no .deb mounted under /debs' >&2; exit 1; }
+mkdir -p /out
+export DEBIAN_FRONTEND=noninteractive
+PASS=0
+FAIL=0
+note() { printf '\n===== %s =====\n' "$*"; }
+ok() { PASS=$((PASS + 1)); printf 'PASS  %s\n' "$*"; }
+bad() { FAIL=$((FAIL + 1)); printf 'FAIL  %s\n' "$*"; }
+
+note 'install system test tools'
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends xvfb xauth xdotool imagemagick x11-utils dbus-x11 >/dev/null
+useradd -m -s /bin/bash tester 2>/dev/null || true
+mkdir -p /out/screens
+chown -R tester:tester /out/screens
+
+note 'install package'
+apt-get install -y -qq "$DEB" >/tmp/install.log 2>&1
+INSTALL_RC=$?
+if [[ $INSTALL_RC -eq 0 ]]; then ok 'apt install ./deb'; else bad "apt install failed ($INSTALL_RC)"; tail -50 /tmp/install.log; fi
+
+note 'package metadata'
+dpkg-deb -f "$DEB" Package Version Depends Maintainer Homepage | sed 's/^/    /'
+[[ "$(dpkg-deb -f "$DEB" Package)" == 'deepseek-harness' ]] && ok 'package name' || bad 'package name'
+[[ -n "$(dpkg-deb -f "$DEB" Depends)" ]] && ok 'declared runtime dependencies' || bad 'no Depends'
+
+note 'installed layout'
+for path in /usr/bin/deepseek-harness /usr/share/applications/deepseek-harness.desktop; do
+  if [[ -e "$path" ]]; then ok "present $path"; else bad "missing $path"; fi
+done
+CLI_DIR="/opt/DeepSeek Harness/resources/runtime/cli/bin/dsh"
+[[ -x "$CLI_DIR" ]] && ok "bundled CLI launcher $CLI_DIR" || bad 'bundled CLI launcher missing'
+APP_DIR="/opt/DeepSeek Harness"
+[[ -d "$APP_DIR" ]] || APP_DIR="/opt/deepseek-harness"
+if [[ -d "$APP_DIR" ]]; then ok "application directory $APP_DIR"; else bad 'application directory not found'; fi
+RES="$APP_DIR/resources"
+if [[ -d "$RES/runtime/primary-runtime" ]]; then ok 'bundled primary runtime'; else bad 'bundled primary runtime missing'; fi
+if [[ -f "$RES/editor/index.html" && -f "$RES/editor/editor.bundle.js" ]]; then ok 'bundled code editor assets'; else bad 'editor assets missing'; fi
+if [[ -x "$RES/runtime/primary-runtime/dependencies/node/bin/node" ]]; then ok 'bundled Node runtime executable'; else bad 'bundled Node missing'; fi
+
+note 'packaged CLI'
+CLI="$RES/runtime/cli/bin/dsh"
+timeout 180 "$CLI" --version >/tmp/dsh-version.log 2>&1
+RC=$?
+cat /tmp/dsh-version.log | head -20
+[[ $RC -eq 0 ]] && ok 'bundled dsh --version' || bad "dsh --version failed ($RC)"
+if timeout 120 "$CLI" plugin --profile desktop list >/tmp/dsh-plugin.log 2>&1; then
+  ok 'dsh plugin list'
+else
+  bad 'dsh plugin list failed'
+fi
+head -20 /tmp/dsh-plugin.log 2>/dev/null
+
+note 'GUI boot under Xvfb (welcome window)'
+mkdir -p /out/screens
+cat > /tmp/gui-test.sh <<'GUI'
+#!/usr/bin/env bash
+set -uo pipefail
+export HOME=/home/tester
+mkdir -p "$HOME"
+deepseek-harness --no-sandbox >/tmp/app.log 2>&1 &
+APP_PID=$!
+for i in $(seq 1 60); do
+  if xdotool search --name 'DeepSeek Harness' >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+sleep 8
+WINDOWS=$(xdotool search --name 'DeepSeek Harness' 2>/dev/null | wc -l)
+echo "windows=$WINDOWS"
+import -window root /out/screens/01-welcome.png 2>/dev/null
+xdotool search --name 'DeepSeek Harness' getwindowname %@ 2>/dev/null | head -5
+kill $APP_PID 2>/dev/null
+sleep 2
+wait $APP_PID 2>/dev/null
+exit 0
+GUI
+chmod 755 /tmp/gui-test.sh
+chown -R tester:tester /home/tester
+chown tester:tester /tmp/gui-test.sh
+su tester -c 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/gui-test.sh' >/tmp/gui.log 2>&1
+cat /tmp/gui.log
+if grep -q 'windows=[1-9]' /tmp/gui.log; then ok 'welcome window opened'; else bad 'welcome window did not open'; tail -40 /tmp/app.log; fi
+if [[ -s /out/screens/01-welcome.png ]]; then ok 'welcome screenshot captured'; else bad 'welcome screenshot missing'; fi
+
+note 'code editor window: open project, edit and save'
+rm -rf /tmp/project && mkdir -p /tmp/project
+printf 'alpha\nbeta\n' > /tmp/project/notes.txt
+chown -R tester:tester /tmp/project
+cat > /tmp/editor-test.sh <<'EDIT'
+#!/usr/bin/env bash
+set -uo pipefail
+export HOME=/home/tester
+export DSH_DESKTOP_OPEN_EDITOR=1
+export DSH_DESKTOP_EDITOR_ROOT=/tmp/project
+deepseek-harness --no-sandbox >/tmp/app2.log 2>&1 &
+APP_PID=$!
+for i in $(seq 1 60); do
+  if xdotool search --name 'DSH Code Editor' >/dev/null 2>&1 || xdotool search --name 'Редактор кода' >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+sleep 5
+WID=$(xdotool search --name 'DSH Code Editor' 2>/dev/null | head -1)
+if [[ -z "$WID" ]]; then WID=$(xdotool search --name 'Редактор кода' 2>/dev/null | head -1); fi
+echo "editor_window=$WID"
+if [[ -n "$WID" ]]; then
+  xdotool windowactivate --sync "$WID" 2>/dev/null
+  sleep 2
+  import -window root /out/screens/02-editor.png 2>/dev/null
+  # Click the first file row in the tree, type a marker, save with Ctrl+S.
+  xdotool mousemove --window "$WID" 120 106 click 1 2>/dev/null
+  sleep 2
+  import -window root /out/screens/03-editor-open.png 2>/dev/null
+  xdotool windowfocus --sync "$WID" 2>/dev/null
+  xdotool type --delay 60 'manual-check ' 2>/dev/null
+  sleep 1
+  xdotool key ctrl+s 2>/dev/null
+  sleep 3
+  import -window root /out/screens/04-editor-saved.png 2>/dev/null
+fi
+kill $APP_PID 2>/dev/null
+sleep 2
+wait $APP_PID 2>/dev/null
+exit 0
+EDIT
+chmod 755 /tmp/editor-test.sh
+chown tester:tester /tmp/editor-test.sh
+su tester -c 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/editor-test.sh' >/tmp/editor.log 2>&1
+cat /tmp/editor.log
+if grep -q 'editor_window=[0-9]' /tmp/editor.log; then ok 'editor window opened'; else bad 'editor window did not open'; fi
+if [[ -s /out/screens/02-editor.png ]]; then ok 'editor screenshot captured'; else bad 'editor screenshot missing'; fi
+if grep -q 'manual-check' /tmp/project/notes.txt; then ok 'editor saved the edited file'; else bad 'editor did not save the edit'; fi
+
+note 'signed update channel: valid feed'
+if [[ -d /feed ]]; then
+  cat > /tmp/update-valid.json <<'JSON'
+{"source":{"kind":"url","url":"file:///feed/latest.json"},"channel":"stable","autoCheck":false,"intervalHours":24}
+JSON
+  cat > /tmp/update-test.sh <<'UPD'
+#!/usr/bin/env bash
+set -uo pipefail
+export HOME=/home/tester
+export DSH_DESKTOP_LINUX_UPDATE_CONFIG=/tmp/update-valid.json
+export DSH_DESKTOP_CHECK_UPDATES=1
+deepseek-harness --no-sandbox >/tmp/app-update.log 2>&1 &
+APP_PID=$!
+for i in $(seq 1 90); do
+  if xdotool search --name 'Check for Updates' >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+sleep 3
+xdotool search --name 'Check for Updates' getwindowname %@ 2>/dev/null | head -3
+import -window root /out/screens/05-update-available.png 2>/dev/null
+kill $APP_PID 2>/dev/null
+sleep 2
+wait $APP_PID 2>/dev/null
+exit 0
+UPD
+  chmod 755 /tmp/update-test.sh
+  chown tester:tester /tmp/update-test.sh
+  su tester -c 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/update-test.sh' >/tmp/update-valid.log 2>&1
+  cat /tmp/update-valid.log
+  if grep -q 'Check for Updates' /tmp/update-valid.log; then ok 'signed update manifest accepted'; else bad 'update prompt did not appear for a valid feed'; grep -i 'update' /tmp/app-update.log | tail -10; fi
+  if [[ -s /out/screens/05-update-available.png ]]; then ok 'update screenshot captured'; else bad 'update screenshot missing'; fi
+else
+  echo 'no /feed mounted; skipping update-channel test'
+fi
+
+note 'signed update channel: tampered manifest rejected'
+if [[ -d /feed-tampered ]]; then
+  cat > /tmp/update-tampered.json <<'JSON'
+{"source":{"kind":"url","url":"file:///feed-tampered/latest.json"},"channel":"stable","autoCheck":false,"intervalHours":24}
+JSON
+  cat > /tmp/update-tamper-test.sh <<'UPD'
+#!/usr/bin/env bash
+set -uo pipefail
+export HOME=/home/tester
+export DSH_DESKTOP_LINUX_UPDATE_CONFIG=/tmp/update-tampered.json
+export DSH_DESKTOP_CHECK_UPDATES=1
+deepseek-harness --no-sandbox >/tmp/app-tamper.log 2>&1 &
+APP_PID=$!
+for i in $(seq 1 90); do
+  if xdotool search --name 'Update failed' >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+sleep 3
+xdotool search --name 'Update failed' getwindowname %@ 2>/dev/null | head -3
+import -window root /out/screens/06-update-rejected.png 2>/dev/null
+kill $APP_PID 2>/dev/null
+sleep 2
+wait $APP_PID 2>/dev/null
+exit 0
+UPD
+  chmod 755 /tmp/update-tamper-test.sh
+  chown tester:tester /tmp/update-tamper-test.sh
+  su tester -c 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/update-tamper-test.sh' >/tmp/update-tamper.log 2>&1
+  cat /tmp/update-tamper.log
+  if grep -q 'Update failed' /tmp/update-tamper.log; then ok 'tampered manifest rejected'; else bad 'tampered manifest was not rejected'; tail -20 /tmp/app-tamper.log; fi
+else
+  echo 'no /feed-tampered mounted; skipping tamper test'
+fi
+
+note 'sandbox / security posture'
+NODE_BIN="$RES/runtime/primary-runtime/dependencies/node/bin/node"
+if [[ -x "$NODE_BIN" ]]; then
+  NODE_VERSION="$("$NODE_BIN" -v 2>/dev/null)"
+  echo "bundled node: $NODE_VERSION"
+  [[ "$NODE_VERSION" == 'v24.22.3' ]] && ok 'bundled Node is 24.22.3' || bad "unexpected bundled Node: $NODE_VERSION"
+fi
+if [[ -f "$RES/runtime/versions.json" ]]; then
+  echo "runtime versions: $(cat "$RES/runtime/versions.json")"
+  ok 'runtime versions manifest present'
+fi
+
+note 'sandbox / security posture'
+if [[ -e "$RES/chrome-sandbox" ]]; then
+  PERM=$(stat -c '%a %U %G' "$RES/chrome-sandbox")
+  echo "chrome-sandbox: $PERM"
+  if [[ "${PERM%% *}" == '4755' || "${PERM%% *}" == '4750' ]]; then ok 'chrome-sandbox is setuid'; else bad "chrome-sandbox mode unexpected: $PERM"; fi
+else
+  echo 'chrome-sandbox not shipped; relying on user namespace sandbox'
+  ok 'userns sandbox build'
+fi
+
+note 'result'
+printf 'PASS=%d FAIL=%d\n' "$PASS" "$FAIL"
+[[ $FAIL -eq 0 ]]

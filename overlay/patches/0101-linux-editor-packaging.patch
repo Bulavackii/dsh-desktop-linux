@@ -1,0 +1,27 @@
+diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
+index 167a7a3..f1d366b 100644
+--- a/apps/desktop/scripts/electron-builder-config.mjs
++++ b/apps/desktop/scripts/electron-builder-config.mjs
+@@ -186,7 +186,12 @@ export function createElectronBuilderConfig(
+       // Windows and Linux tray bitmaps; macOS keeps the Dock and ships no menu bar icon. Linux gets the single
+       // PNG its StatusNotifierItem host scales to the panel instead of the multi-size ICO Windows picks from.
+       ...(packagesWindows ? [{ from: fileURLToPath(new URL('../resources/tray-windows.ico', import.meta.url)), to: 'tray.ico' }] : []),
+-      ...(resolvedPlatform === 'linux' ? [{ from: fileURLToPath(new URL('../resources/tray-linux.png', import.meta.url)), to: 'tray-linux.png' }] : []),
++      // The code editor window loads a trusted local page; its assets stay outside the ASAR so the
++      // renderer's file:// load does not depend on archive-aware filesystem reads.
++      ...(resolvedPlatform === 'linux' ? [
++        { from: fileURLToPath(new URL('../resources/tray-linux.png', import.meta.url)), to: 'tray-linux.png' },
++        { from: fileURLToPath(new URL('../resources/editor', import.meta.url)), to: 'editor' },
++      ] : []),
+     ],
+     mac: {
+       icon: fileURLToPath(new URL('../resources/icon-macos.png', import.meta.url)),
+@@ -313,7 +318,7 @@ export function createElectronBuilderConfig(
+     deb: {
+       packageName: 'deepseek-harness',
+       packageCategory: 'devel',
+-      depends: ['libgtk-3-0', 'libnotify4', 'libnss3', 'libxtst6', 'xdg-utils', 'libatspi2.0-0', 'libuuid1', 'libsecret-1-0'],
++      depends: ['libgtk-3-0', 'libnotify4', 'libnss3', 'libxtst6', 'xdg-utils', 'libatspi2.0-0', 'libuuid1', 'libsecret-1-0', 'libgbm1', 'libasound2'],
+     },
+     rpm: {
+       packageName: 'deepseek-harness',

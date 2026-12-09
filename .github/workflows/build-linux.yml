@@ -1,0 +1,168 @@
+name: build-linux-deb
+
+# Builds the Ubuntu/Debian .deb from the pinned official source plus the pinned Linux port,
+# signs the update manifest, verifies the channel and publishes a GitHub Release.
+#
+# Required repository secrets:
+#   LINUX_UPDATE_PRIVATE_KEY  Ed25519 private key (PEM) matching overlay/files/.../linux-update-key.ts
+# Optional:
+#   APT_GPG_PRIVATE_KEY       armored GPG key used to sign a static APT repository archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release stamp (semver), e.g. 0.2.3-alpha.4-linux.2
+        required: false
+        type: string
+      publish:
+        description: Create or update the GitHub Release and upload assets
+        required: true
+        default: false
+        type: boolean
+      notes:
+        description: Release notes (markdown). Empty uses the built-in summary.
+        required: false
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24.22.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+
+      - name: Install pnpm 11.28.5
+        run: npm install -g pnpm@11.28.5
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates curl xz-utils git python3 python3-venv build-essential pkg-config \
+            fakeroot dpkg-dev file unzip xvfb libgtk-3-0 libnotify4 libnss3 libxtst6 xdg-utils \
+            libatspi2.0-0 libuuid1 libsecret-1-0 libgbm1 libasound2 libxss1
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-dsh-v0.2.3-alpha.4-${{ hashFiles('vendor/port/patches/*.patch', 'pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-dsh-v0.2.3-alpha.4-
+
+      - name: Resolve release stamp
+        id: release
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_RELEASE:-}" ]; then
+            echo "release=${INPUT_RELEASE}" >> "$GITHUB_OUTPUT"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "release=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=0.2.3-alpha.4-linux.${GITHUB_RUN_NUMBER:-1}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=linux-${GITHUB_RUN_NUMBER:-1}" >> "$GITHUB_OUTPUT"
+
+      - name: Build .deb
+        env:
+          DSH_BUILD_REPO: ${{ github.workspace }}
+          DSH_BUILD_ROOT: ${{ github.workspace }}/.build
+          DSH_BUILD_OUT: ${{ github.workspace }}/dist
+          DSH_LINUX_RELEASE: ${{ steps.release.outputs.release }}
+        run: bash build/ci-build.sh
+
+      - name: Inspect package
+        run: |
+          set -euo pipefail
+          deb="$(ls dist/artifacts/*.deb | head -n 1)"
+          echo "== control =="
+          dpkg-deb -f "$deb"
+          echo "== desktop entries =="
+          dpkg-deb -c "$deb" | grep -E 'applications/|bin/' | head -n 20
+          test -n "$(dpkg-deb -c "$deb" | grep 'applications/deepseek-harness.desktop' || true)"
+          test -n "$(dpkg-deb -c "$deb" | grep 'resources/runtime/primary-runtime' | head -n 1)"
+
+      - name: Sign update manifest
+        env:
+          LINUX_UPDATE_PRIVATE_KEY: ${{ secrets.LINUX_UPDATE_PRIVATE_KEY }}
+          RELEASE: ${{ steps.release.outputs.release }}
+        run: |
+          set -euo pipefail
+          if [ -z "${LINUX_UPDATE_PRIVATE_KEY:-}" ]; then
+            echo "LINUX_UPDATE_PRIVATE_KEY is not configured" >&2
+            exit 1
+          fi
+          key="$RUNNER_TEMP/linux-update-private.pem"
+          printf '%s\n' "$LINUX_UPDATE_PRIVATE_KEY" > "$key"
+          chmod 600 "$key"
+          notes_file="docs/release-notes/${RELEASE}.md"
+          if [ ! -f "$notes_file" ]; then
+            notes_file="docs/release-notes/DEFAULT.md"
+          fi
+          deb="$(ls dist/artifacts/*.deb | head -n 1)"
+          node tools/sign-release.mjs \
+            --deb "$deb" \
+            --release "$RELEASE" \
+            --upstream "0.2.3-alpha.4" \
+            --notes-file "$notes_file" \
+            --key "$key" \
+            --out dist/update
+          rm -f "$key"
+
+      - name: Verify update channel
+        run: |
+          node tools/verify-update.mjs --dir dist/update
+          cat dist/update/latest.json
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-linux-deb-${{ steps.release.outputs.release }}
+          path: |
+            dist/artifacts/*.deb
+            dist/update/*
+            dist/build-info.json
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish || github.ref_type == 'tag' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ steps.release.outputs.release }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          tag="v${RELEASE}"
+          if [ -n "${NOTES:-}" ]; then
+            printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          elif [ -f "docs/release-notes/${RELEASE}.md" ]; then
+            cp "docs/release-notes/${RELEASE}.md" "$RUNNER_TEMP/notes.md"
+          else
+            cp docs/release-notes/DEFAULT.md "$RUNNER_TEMP/notes.md"
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/update/* dist/artifacts/*.deb --clobber
+          else
+            gh release create "$tag" dist/update/* dist/artifacts/*.deb \
+              --title "DSH Desktop Linux ${RELEASE}" \
+              --notes-file "$RUNNER_TEMP/notes.md"
+          fi

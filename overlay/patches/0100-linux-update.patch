@@ -1,0 +1,83 @@
+diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
+index 31dc93e..c9d1f8d 100644
+--- a/apps/desktop/src/main.ts
++++ b/apps/desktop/src/main.ts
+@@ -32,6 +32,8 @@ import { DesktopProjectManager } from './project-manager.ts'
+ import { createDesktopSharedTextures } from './shared-texture/main.ts'
+ import { DesktopHostFatalError, DesktopHostProcess, DesktopHostUncleanExitError } from './host-process.ts'
+ import { DesktopPlatformView, PLATFORM_IPC, platformBounds } from './platform-view.ts'
++import { createLinuxUpdater } from './linux-update.ts'
++import { createLinuxEditor, linuxEditorMenuLabel } from './linux-editor.ts'
+ import { installDesktopFileDrag } from './file-drag.ts'
+ import { installDesktopDirectoryPicker } from './directory-picker.ts'
+ import { installMicrophonePermissions } from './microphone-permissions.ts'
+@@ -878,6 +880,27 @@ async function main(): Promise<void> {
+ 
+   const updateSchedule = new DesktopUpdateSchedule(updates, resolveDesktopUpdateScheduleConfig(process.env))
+ 
++  // Linux artifacts carry no electron-updater feed: the signed .deb channel is owned here and
++  // replaces the built-in prompt for every "Check for Updates…" entry, including the Settings one.
++  const linuxUpdater = process.platform === 'linux'
++    ? createLinuxUpdater({
++      currentWindow: () => currentDialogWindow(),
++      currentLocaleId: () => currentDesktopLocale().id,
++      relaunch: () => { app.relaunch(); quitWithoutConfirmation() },
++      isQuitting: () => quitting,
++      userData: app.getPath('userData'),
++      log: (message: string) => { console.warn(message) },
++    })
++    : undefined
++
++  // The code editor is a separate trusted window; it is not part of the Host UI.
++  const linuxEditor = process.platform === 'linux'
++    ? createLinuxEditor({
++      currentLocaleId: () => currentDesktopLocale().id,
++      log: (message: string) => { console.warn(message) },
++    })
++    : undefined
++
+   const downloadUpdate = async (version: string, revision = updates.revision): Promise<DesktopUpdateState> => {
+     void track('desktop_upgrade_click', {})
+     updateJournal?.action('download-requested')
+@@ -1157,6 +1180,7 @@ async function main(): Promise<void> {
+   let policyAuthenticationQueued = false
+   /** Present check results only while their captured channel revision remains current. */
+   const openUpdatePrompt = (manual = false): Promise<void> => {
++    if (linuxUpdater !== undefined) return linuxUpdater.prompt(manual)
+     if (channelState?.error !== undefined) {
+       return showConfigurationError()
+     }
+@@ -1298,10 +1322,13 @@ async function main(): Promise<void> {
+   const automaticCheck = (): void => {
+     if (!quitting) void mandatoryPolicy?.check('foreground-or-resume').catch((error: unknown) => { console.error(error) })
+     if (!quitting) void updateSchedule.check().catch((error: unknown) => { console.error(error) })
++    linuxUpdater?.checkInBackground()
+   }
+   powerMonitor.on('resume', automaticCheck)
+   app.on('will-quit', () => {
+     updateSchedule.dispose()
++    linuxUpdater?.dispose()
++    linuxEditor?.dispose()
+     powerMonitor.off('resume', automaticCheck)
+     updates.dispose()
+   })
+@@ -1384,6 +1411,8 @@ async function main(): Promise<void> {
+     { type: 'separator' },
+     shortcuts.settingsMenuItem(currentDesktopLocale().messages.settingsMenu,
+       enteredWorkspace && !isMandatory(), () => { focusPrimaryWindow() }),
++    ...(linuxEditor === undefined ? [] : [{ label: linuxEditorMenuLabel(currentDesktopLocale().id),
++      click: () => { linuxEditor.open() } }]),
+     { type: 'separator' },
+     { label: currentDesktopLocale().messages.checkUpdatesMenu, click: () => { void openUpdatePrompt(true) } },
+     ...process.platform === 'darwin' || process.platform === 'win32'
+@@ -1419,6 +1448,10 @@ async function main(): Promise<void> {
+     tray?.relabel()
+   }
+   refreshApplicationMenu()
++  linuxUpdater?.start()
++  // Startup hooks used by packaging smoke tests and by users who script the desktop.
++  if (process.env.DSH_DESKTOP_OPEN_EDITOR === '1') linuxEditor?.open()
++  if (process.env.DSH_DESKTOP_CHECK_UPDATES === '1') void linuxUpdater?.prompt(true)
+   // Windows picks a bitmap out of the multi-size ICO by display scale; Linux's StatusNotifierItem host
+   // scales the single PNG to the panel's icon size instead.
+   const trayIconPath = development

@@ -1,0 +1,15 @@
+# Build artifacts, local recon and private keys stay out of git.
+.recon/
+releases/
+dist/
+.build/
+editor-src/node_modules/
+editor-src/package-lock.json
+secrets/
+*.log
+
+# Patch-generation scratch trees
+.recon-patchgen*/
+
+# Local DSH workspace state
+.dsh/

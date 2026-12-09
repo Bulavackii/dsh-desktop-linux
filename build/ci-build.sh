@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Build the Linux .deb reproducibly from the pinned official source plus the pinned Linux port.
+#
+# Inputs (environment):
+#   DSH_BUILD_REPO   this repository's root            (default /repo)
+#   DSH_BUILD_ROOT   writable workspace volume          (default /build)
+#   DSH_BUILD_OUT    artifact output directory          (default /out)
+#   UPSTREAM_TAG     upstream git tag                   (default dsh-v0.2.3-alpha.4)
+#   UPSTREAM_COMMIT  expected upstream commit           (default da0d9842…)
+#   DSH_LINUX_RELEASE  release stamp, e.g. 0.2.3-alpha.4-linux.2
+#                      (default: upstream version + -linux.1)
+#   DSH_BUILD_NUMBER   appended to the default release stamp (default 1)
+#
+# The script is the single source of truth for both local Docker builds and CI.
+set -euo pipefail
+
+REPO="${DSH_BUILD_REPO:-/repo}"
+ROOT="${DSH_BUILD_ROOT:-/build}"
+OUT="${DSH_BUILD_OUT:-/out}"
+UPSTREAM_TAG="${UPSTREAM_TAG:-dsh-v0.2.3-alpha.4}"
+UPSTREAM_COMMIT="${UPSTREAM_COMMIT:-da0d9842537f4ce472691d53ad9467eaa5a0b0a8}"
+BUILD_NUMBER="${DSH_BUILD_NUMBER:-1}"
+
+log() { printf '\n=== [%s] %s ===\n' "$(date -u +%H:%M:%S)" "$*"; }
+
+command -v node >/dev/null || { echo 'node is required' >&2; exit 1; }
+command -v pnpm >/dev/null || { echo 'pnpm is required' >&2; exit 1; }
+command -v git >/dev/null || { echo 'git is required' >&2; exit 1; }
+
+WORK="$ROOT/dsh-linux-build"
+PORT="$WORK/port"
+mkdir -p "$WORK" "$OUT/artifacts"
+
+log 'stage the pinned Linux port (patches + build scripts)'
+rm -rf "$PORT"
+mkdir -p "$PORT"
+cp -a "$REPO/vendor/port/." "$PORT/"
+
+log "fetch official upstream $UPSTREAM_TAG"
+if [[ ! -d "$PORT/upstream/.git" ]]; then
+  bash "$PORT/scripts/fetch-upstream.sh" "$UPSTREAM_TAG"
+fi
+ACTUAL_COMMIT="$(git -C "$PORT/upstream" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$UPSTREAM_COMMIT" ]]; then
+  echo "upstream commit mismatch: expected $UPSTREAM_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
+
+log 'apply Linux port patches'
+bash "$PORT/scripts/apply-patches.sh"
+
+log 'apply this project overlay'
+cp -a "$REPO/overlay/files/." "$PORT/upstream/"
+
+UPSTREAM_VERSION="$(node -p "require('$PORT/upstream/apps/desktop/package.json').version")"
+RELEASE="${DSH_LINUX_RELEASE:-${UPSTREAM_VERSION}-linux.${BUILD_NUMBER}}"
+if ! [[ "$RELEASE" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+  echo "release stamp is not valid semver: $RELEASE" >&2
+  exit 1
+fi
+log "stamp release $RELEASE"
+sed -i "s/__LINUX_RELEASE__/$RELEASE/g" "$PORT/upstream/apps/desktop/src/linux-update-key.ts"
+
+log 'apply in-app updater patch'
+git -C "$PORT/upstream" apply "$REPO/overlay/patches/0100-linux-update.patch"
+git -C "$PORT/upstream" apply "$REPO/overlay/patches/0101-linux-editor-packaging.patch"
+
+# Some networks cannot reach files.pythonhosted.org. Every wheel keeps its pinned SHA-256, so a
+# mirror only changes where the bytes come from; hashes still decide whether they are accepted.
+if [[ -n "${DSH_PYPI_MIRROR:-}" ]]; then
+  log "rewrite Python wheel host to $DSH_PYPI_MIRROR"
+  sed -i "s|https://files.pythonhosted.org/|${DSH_PYPI_MIRROR%/}/|g" "$PORT/upstream/scripts/primary-runtime/lock.json"
+fi
+
+log 'install workspace dependencies'
+export CI=1
+export DSH_DESKTOP_LINUX_HOME="$ROOT/dsh-desktop-home"
+rm -rf "$DSH_DESKTOP_LINUX_HOME"
+mkdir -p "$DSH_DESKTOP_LINUX_HOME"
+pnpm --dir "$PORT/upstream" install --frozen-lockfile
+
+log 'build the .deb'
+# Network fetches for the bundled runtime (Node, Python, wheels) are cached by hash; a transient
+# TLS failure only needs the same command to run again.
+BUILD_OK=0
+for attempt in 1 2 3; do
+  if bash "$PORT/scripts/build.sh" --deb; then BUILD_OK=1; break; fi
+  echo "build attempt $attempt failed; retrying in 20s" >&2
+  sleep 20
+done
+if [[ "$BUILD_OK" != 1 ]]; then
+  echo 'build failed after 3 attempts' >&2
+  exit 1
+fi
+
+log 'collect artifacts'
+ARTIFACTS_DIR="$PORT/upstream/apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts"
+BUILT_DEB="$(find "$PORT/upstream/apps/desktop/.desktop-build" -type f -name '*.deb' | head -n 1)"
+if [[ -z "$BUILT_DEB" ]]; then
+  echo 'no .deb produced' >&2
+  exit 1
+fi
+ASSET_NAME="deepseek-harness-${RELEASE}-linux-amd64.deb"
+cp -v "$BUILT_DEB" "$OUT/artifacts/$ASSET_NAME"
+sha256sum "$OUT/artifacts/$ASSET_NAME" > "$OUT/artifacts/$ASSET_NAME.sha256"
+node - "$OUT/artifacts/build-info.json" <<NODE
+const { writeFileSync } = require('node:fs')
+const info = {
+  release: ${JSON.stringify(RELEASE)},
+  upstreamVersion: ${JSON.stringify(UPSTREAM_VERSION)},
+  upstreamTag: ${JSON.stringify(UPSTREAM_TAG)},
+  upstreamCommit: ${JSON.stringify(UPSTREAM_COMMIT)},
+  port: 'ffyfox/dsh-desktop-linux (vendored, MIT)',
+  artifact: ${JSON.stringify(ASSET_NAME)},
+  builtAt: new Date().toISOString(),
+  repository: ${JSON.stringify(process.env.GITHUB_REPOSITORY ?? 'local')},
+  commit: ${JSON.stringify(process.env.GITHUB_SHA ?? 'local')},
+  runId: ${JSON.stringify(process.env.GITHUB_RUN_ID ?? 'local')},
+}
+writeFileSync(process.argv[2], JSON.stringify(info, null, 2) + '\n')
+NODE
+cp -v "$OUT/artifacts/build-info.json" "$OUT/build-info.json"
+log "done: $OUT/artifacts/$ASSET_NAME"
