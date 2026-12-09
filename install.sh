@@ -39,7 +39,7 @@ curl -fL --retry 3 --retry-delay 2 -o "$TMP_DIR/$ASSET" "$BASE_URL/$ASSET"
 curl -fsSL --retry 3 -o "$TMP_DIR/$ASSET.sha256" "$BASE_URL/$ASSET.sha256"
 
 say "Verifying SHA-256"
-EXPECTED="$(awk '{print $1}' "$TMP_DIR/$ASSET.sha256")"
+EXPECTED="$(awk '{print $1}' "$TMP_DIR/$ASSET.sha256" | tr -d '\r')"
 ACTUAL="$(sha256sum "$TMP_DIR/$ASSET" | awk '{print $1}')"
 [[ -n "$EXPECTED" && "$EXPECTED" == "$ACTUAL" ]] || fail "checksum mismatch: expected $EXPECTED, got $ACTUAL"
 echo "    $ACTUAL"
