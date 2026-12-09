@@ -1,0 +1,114 @@
+name: publish-apt
+
+# Builds the signed APT repository from the .deb assets of an already published GitHub Release
+# and deploys it to GitHub Pages, so Debian/Ubuntu users can simply `apt upgrade`.
+#
+# Required secret: APT_GPG_PRIVATE_KEY (armored private key whose fingerprint signs the repository).
+# The matching public key is published inside the repository as keyring/dsh-desktop-archive-keyring.asc
+# and is fetched by install-apt-repo.sh.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (defaults to the latest release)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG:-}" ]; then
+            tag="$INPUT_TAG"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing APT repository for $tag"
+
+      - name: Download release package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir dist/release
+          ls -la dist/release
+
+      - name: Install signing tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnupg dpkg-dev apt-utils ca-certificates
+
+      - name: Sign APT repository
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APT_GPG_PRIVATE_KEY:-}" ]; then
+            echo "APT_GPG_PRIVATE_KEY secret is not configured" >&2
+            exit 1
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -p "$GNUPGHOME"
+          chmod 700 "$GNUPGHOME"
+          printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          FPR="$(gpg --with-colons --list-secret-keys | awk -F: '/^fpr:/{print $10; exit}')"
+          test -n "$FPR"
+          echo "Signing key: $FPR"
+          # The Pages artifact is uploaded from dist/apt, so the repository root is the APT root.
+          BASE_URL="https://$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]').github.io/${REPO}"
+          echo "Base URL: $BASE_URL"
+          DEB="$(find dist/release -name '*.deb' | head -n 1)"
+          bash tools/make-apt-repo.sh \
+            --deb "$DEB" \
+            --out dist/apt \
+            --base-url "$BASE_URL" \
+            --gpg-key "$FPR" \
+            --gpg-home "$GNUPGHOME"
+          echo "--- verify signature ---"
+          gpg --verify dist/apt/dists/stable/InRelease
+          echo "--- tree ---"
+          find dist/apt -maxdepth 3 -type f | sort
+          echo "--- install helper ---"
+          cat dist/apt/install-apt-repo.sh
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/apt
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
