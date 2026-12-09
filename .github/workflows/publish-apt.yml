@@ -61,7 +61,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/release
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir dist/release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'latest.json' --dir dist/release
+          DEB_NAME="$(jq -r '.deb.name' dist/release/latest.json)"
+          test -n "$DEB_NAME"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$DEB_NAME" --dir dist/release
           ls -la dist/release
 
       - name: Install signing tools

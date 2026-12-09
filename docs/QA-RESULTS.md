@@ -32,6 +32,15 @@
 
 ## Отдельно проверено вне контейнеров
 
+- **APT-канал на GitHub Pages**: `publish-apt.yml` подписал репозиторий и выложил его на Pages.
+  В чистой Ubuntu 24.04 `curl …/install-apt-repo.sh | bash` добавил источник, `apt-get update`
+  принял `InRelease` без предупреждений, `apt-cache policy` показал `0.2.3~alpha.4` из
+  `https://bulavackii.github.io/dsh-desktop-linux`, а полная установка
+  `apt-get install deepseek-harness` завершилась успешно; `dpkg -s` — `install ok installed`,
+  встроенный `dsh --version` → `0.2.3-alpha.4`.
+- **Установка одной командой**: стабильный asset `deepseek-harness-linux-amd64.deb` и его
+  `.sha256` опубликованы в Release, `install.sh` скачивает их по постоянному URL, проверяет хеш и
+  ставит пакет через apt.
 - **Подпись канала**: `node tools/verify-update.mjs --dir releases/update` → OK; изменённый
   манифест → FAIL (signature invalid).
 - **Живой анонимный канал**: после публикации репозитория приложение без токена обратилось к

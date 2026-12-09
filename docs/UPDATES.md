@@ -79,26 +79,36 @@ Ed25519-подписью и SHA-256 из подписанного манифес
 
 ## APT-канал (второй способ)
 
-Если нужен обычный `apt upgrade`, опубликуйте статический подписанный репозиторий:
+Канал опубликован на GitHub Pages:
+
+- репозиторий: `https://bulavackii.github.io/dsh-desktop-linux`
+- помощник: `https://bulavackii.github.io/dsh-desktop-linux/install-apt-repo.sh`
+
+```sh
+curl -fsSL https://bulavackii.github.io/dsh-desktop-linux/install-apt-repo.sh | sudo bash
+sudo apt update && sudo apt install deepseek-harness
+# дальше обновления приходят с обычным:
+sudo apt upgrade
+```
+
+Скрипт-помощник скачивает публичный ключ в `/usr/share/keyrings/dsh-desktop.gpg` и добавляет
+`signed-by`-источник. Пакет называется `deepseek-harness`. Репозиторий пересобирается workflow
+`publish-apt.yml` при каждом новом Release: он берёт `.deb` из релиза, подписывает `InRelease`
+ключом `APT_GPG_PRIVATE_KEY` и выкладывает `dists/` + `pool/` на Pages. Pages хранит один сайт
+(1 ГБ), поэтому канал держит актуальный пакет, а исторические версии остаются в Releases.
+
+Если нужен свой статический хостинг, используйте тот же генератор:
 
 ```sh
 bash tools/make-apt-repo.sh \
   --deb dist/artifacts/deepseek-harness-*.deb \
   --out dist/apt \
-  --base-url https://<host>/apt \
+  --base-url https://<host>/<path> \
   --gpg-key <FPR> --gpg-home <keyring>
 ```
 
-Получившийся каталог (`dists/`, `pool/`, `install-apt-repo.sh`) выкладывается на любой статический
-хостинг: GitHub Pages, S3, nginx. Клиент включает канал:
-
-```sh
-curl -fsSL https://<host>/apt/install-apt-repo.sh | sudo bash
-sudo apt update && sudo apt upgrade
-```
-
-Ограничение GitHub Pages: 1 ГБ на сайт, поэтому храните там только актуальный `.deb` (≈345 МБ) или
-используйте Releases + встроенный updater.
+Каталог (`dists/`, `pool/`, `keyring/`, `install-apt-repo.sh`) выкладывается на любой статический
+хостинг: GitHub Pages, S3, nginx.
 
 ## Ключи подписи
 

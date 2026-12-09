@@ -21,6 +21,31 @@ Electron-клиент из MIT-исходников DeepSeek Harness, порти
 | Терминал, файлы, документы | Штатные правые панели **Terminal**, **Files**, **Document Preview** (PDF, Office, изображения, код) |
 | Безопасность | Изолированный Host только на loopback со случайным токеном, sandbox пользовательских namespace, блокировка навигации/попапов в редакторе и браузере, подписи обновлений |
 
+## Установка одной командой
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Bulavackii/dsh-desktop-linux/master/install.sh | sudo bash
+```
+
+Скрипт скачивает актуальный `.deb` из последнего GitHub Release, сверяет SHA-256 и ставит через
+`apt`. Постоянная прямая ссылка на последний пакет:
+[deepseek-harness-linux-amd64.deb](https://github.com/Bulavackii/dsh-desktop-linux/releases/latest/download/deepseek-harness-linux-amd64.deb)
+(рядом — `.sha256`).
+
+Ещё два способа:
+
+- вручную: скачать `.deb` из [Releases](https://github.com/Bulavackii/dsh-desktop-linux/releases) и
+  `sudo apt install ./deepseek-harness-*.deb`;
+- через APT (обновления вместе с системой):
+
+  ```sh
+  curl -fsSL https://bulavackii.github.io/dsh-desktop-linux/install-apt-repo.sh | sudo bash
+  sudo apt update && sudo apt install deepseek-harness
+  ```
+
+> Сам `.deb` (≈340 МБ) в git-репозиторий не кладётся: GitHub ограничивает файлы 100 МБ. Пакет
+> живёт в Releases, а APT-репозиторий — на GitHub Pages.
+
 ## Установка
 
 ```sh

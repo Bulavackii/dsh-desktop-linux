@@ -71,6 +71,13 @@ await mkdir(values.out, { recursive: true })
 await writeFile(join(values.out, 'latest.json'), manifestBytes, { mode: 0o644 })
 await writeFile(join(values.out, 'latest.json.sig'), `${signature.toString('base64')}\n`, { mode: 0o644 })
 await copyFile(debPath, join(values.out, assetName))
+// A stable, version-free asset name gives users one permanent download URL
+// (/releases/latest/download/deepseek-harness-linux-amd64.deb) with a checksum beside it.
+if (assetName.includes('amd64')) {
+  const stableName = 'deepseek-harness-linux-amd64.deb'
+  await copyFile(debPath, join(values.out, stableName))
+  await writeFile(join(values.out, `${stableName}.sha256`), `${sha256}  ${stableName}\n`, { mode: 0o644 })
+}
 await writeFile(join(values.out, 'SHA256SUMS'), `${sha256}  ${assetName}\n`, { mode: 0o644 })
 
 console.log(JSON.stringify({ release: values.release, assetName, size, sha256, out: values.out }, null, 2))
