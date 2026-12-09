@@ -87,8 +87,9 @@ if grep -q 'windows=[1-9]' /tmp/gui.log; then ok 'welcome window opened'; else b
 if [[ -s /out/screens/01-welcome.png ]]; then ok 'welcome screenshot captured'; else bad 'welcome screenshot missing'; fi
 
 note 'code editor window: open project, edit and save'
-rm -rf /tmp/project && mkdir -p /tmp/project
+rm -rf /tmp/project && mkdir -p /tmp/project/src
 printf 'alpha\nbeta\n' > /tmp/project/notes.txt
+printf 'nested\n' > /tmp/project/src/nested.txt
 chown -R tester:tester /tmp/project
 cat > /tmp/editor-test.sh <<'EDIT'
 #!/usr/bin/env bash
@@ -109,9 +110,9 @@ WID=$(xdotool search --name 'DSH Code Editor' 2>/dev/null | head -1)
 if [[ -z "$WID" ]]; then WID=$(xdotool search --name 'Редактор кода' 2>/dev/null | head -1); fi
 echo "editor_window=$WID"
 if [[ -n "$WID" ]]; then
-  xdotool windowfocus --sync "$WID" 2>/dev/null
+  xdotool windowactivate --sync "$WID" 2>/dev/null || xdotool windowfocus --sync "$WID" 2>/dev/null
   sleep 2
-  import -window root /out/screens/02-editor.png 2>/dev/null
+  import -window "$WID" /out/screens/02-editor.png 2>/dev/null
   # Click the first file row in the tree, type a marker, save with Ctrl+S.
   xdotool mousemove --window "$WID" 130 164 click 1 2>/dev/null
   sleep 2
