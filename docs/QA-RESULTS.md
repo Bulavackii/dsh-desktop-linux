@@ -34,6 +34,10 @@
 
 - **Подпись канала**: `node tools/verify-update.mjs --dir releases/update` → OK; изменённый
   манифест → FAIL (signature invalid).
+- **Живой анонимный канал**: после публикации репозитория приложение без токена обратилось к
+  GitHub Releases API, скачало `latest.json`, проверило подпись встроенным ключом и показало
+  «You are up to date. Installed release: 0.2.3-alpha.4-linux.1» (скриншот
+  `releases/qa/live-update/live-update.png`).
 - **APT-канал**: подписанный `InRelease` собирается `tools/make-apt-repo.sh`; `apt-get update`
   принимает репозиторий, `apt-cache policy` видит версию, `apt-get install -s` разрешает
   зависимости; подмена `Packages.gz` отвергается (`Hash Sum mismatch`).

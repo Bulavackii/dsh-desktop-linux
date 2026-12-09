@@ -31,7 +31,7 @@ repository can be enabled with `dsh-desktop-setup-apt` (see the project document
 
 - This is an independent community build of the MIT-licensed DeepSeek Harness sources. It is not an
   official DeepSeek release.
-- The Graphite update channel is signed with the project's release key; the matching public key is
-  shipped in the package and in `keys/linux-update-public.pem`.
+- The update channel is signed with the project's release key; the matching public key is shipped in
+  the package and in `keys/linux-update-public.mjs`. The repository is public, so updates need no token.
 - Account sign-in opens the official DeepSeek sign-in page in your default browser, so Google or
   other web sign-in methods work exactly as in the browser. Top-up opens the official Platform page.
