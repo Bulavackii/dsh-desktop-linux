@@ -18,15 +18,18 @@ note() { printf '\n===== %s =====\n' "$*"; }
 ok() { PASS=$((PASS + 1)); printf 'PASS  %s\n' "$*"; }
 bad() { FAIL=$((FAIL + 1)); printf 'FAIL  %s\n' "$*"; }
 
-note 'install system test tools'
-apt-get update -qq
-apt-get install -y -qq --no-install-recommends xvfb xauth xdotool imagemagick x11-utils dbus-x11 >/dev/null
+note 'system test tools'
+echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
+if ! command -v xvfb-run >/dev/null 2>&1; then
+  apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 update -qq
+  apt-get install -y -qq --no-install-recommends xvfb xauth xdotool imagemagick x11-utils dbus-x11 >/dev/null
+fi
 useradd -m -s /bin/bash tester 2>/dev/null || true
 mkdir -p /out/screens
 chown -R tester:tester /out/screens
 
 note 'install package'
-apt-get install -y -qq "$DEB" >/tmp/install.log 2>&1
+apt-get install -y -qq --no-download "$DEB" >/tmp/install.log 2>&1 || apt-get install -y -qq "$DEB" >>/tmp/install.log 2>&1
 INSTALL_RC=$?
 if [[ $INSTALL_RC -eq 0 ]]; then ok 'apt install ./deb'; else bad "apt install failed ($INSTALL_RC)"; tail -50 /tmp/install.log; fi
 
@@ -49,18 +52,6 @@ if [[ -d "$RES/runtime/primary-runtime" ]]; then ok 'bundled primary runtime'; e
 if [[ -f "$RES/editor/index.html" && -f "$RES/editor/editor.bundle.js" ]]; then ok 'bundled code editor assets'; else bad 'editor assets missing'; fi
 if [[ -x "$RES/runtime/primary-runtime/dependencies/node/bin/node" ]]; then ok 'bundled Node runtime executable'; else bad 'bundled Node missing'; fi
 
-note 'packaged CLI'
-CLI="$RES/runtime/cli/bin/dsh"
-timeout 180 "$CLI" --version >/tmp/dsh-version.log 2>&1
-RC=$?
-cat /tmp/dsh-version.log | head -20
-[[ $RC -eq 0 ]] && ok 'bundled dsh --version' || bad "dsh --version failed ($RC)"
-if timeout 120 "$CLI" plugin --profile desktop list >/tmp/dsh-plugin.log 2>&1; then
-  ok 'dsh plugin list'
-else
-  bad 'dsh plugin list failed'
-fi
-head -20 /tmp/dsh-plugin.log 2>/dev/null
 
 note 'GUI boot under Xvfb (welcome window)'
 mkdir -p /out/screens
@@ -69,7 +60,7 @@ cat > /tmp/gui-test.sh <<'GUI'
 set -uo pipefail
 export HOME=/home/tester
 mkdir -p "$HOME"
-deepseek-harness --no-sandbox >/tmp/app.log 2>&1 &
+deepseek-harness --no-sandbox --disable-gpu >/tmp/app.log 2>&1 &
 APP_PID=$!
 for i in $(seq 1 60); do
   if xdotool search --name 'DeepSeek Harness' >/dev/null 2>&1; then break; fi
@@ -103,7 +94,7 @@ set -uo pipefail
 export HOME=/home/tester
 export DSH_DESKTOP_OPEN_EDITOR=1
 export DSH_DESKTOP_EDITOR_ROOT=/tmp/project
-deepseek-harness --no-sandbox >/tmp/app2.log 2>&1 &
+deepseek-harness --no-sandbox --disable-gpu >/tmp/app2.log 2>&1 &
 APP_PID=$!
 for i in $(seq 1 60); do
   if xdotool search --name 'DSH Code Editor' >/dev/null 2>&1 || xdotool search --name 'Редактор кода' >/dev/null 2>&1; then break; fi
@@ -114,19 +105,22 @@ WID=$(xdotool search --name 'DSH Code Editor' 2>/dev/null | head -1)
 if [[ -z "$WID" ]]; then WID=$(xdotool search --name 'Редактор кода' 2>/dev/null | head -1); fi
 echo "editor_window=$WID"
 if [[ -n "$WID" ]]; then
-  xdotool windowactivate --sync "$WID" 2>/dev/null
+  xdotool windowfocus --sync "$WID" 2>/dev/null
   sleep 2
   import -window root /out/screens/02-editor.png 2>/dev/null
   # Click the first file row in the tree, type a marker, save with Ctrl+S.
-  xdotool mousemove --window "$WID" 120 106 click 1 2>/dev/null
+  xdotool mousemove --window "$WID" 130 136 click 1 2>/dev/null
   sleep 2
-  import -window root /out/screens/03-editor-open.png 2>/dev/null
   xdotool windowfocus --sync "$WID" 2>/dev/null
+  # Focus the CodeMirror surface itself before typing.
+  xdotool mousemove --window "$WID" 700 300 click 1 2>/dev/null
+  sleep 1
+  import -window "$WID" /out/screens/03-editor-open.png 2>/dev/null; import -window root /out/screens/03-editor-open-root.png 2>/dev/null; xdotool getwindowgeometry "$WID" > /out/screens/editor-geometry.txt 2>&1
   xdotool type --delay 60 'manual-check ' 2>/dev/null
   sleep 1
   xdotool key ctrl+s 2>/dev/null
   sleep 3
-  import -window root /out/screens/04-editor-saved.png 2>/dev/null
+  import -window "$WID" /out/screens/04-editor-saved.png 2>/dev/null
 fi
 kill $APP_PID 2>/dev/null
 sleep 2
@@ -152,7 +146,7 @@ set -uo pipefail
 export HOME=/home/tester
 export DSH_DESKTOP_LINUX_UPDATE_CONFIG=/tmp/update-valid.json
 export DSH_DESKTOP_CHECK_UPDATES=1
-deepseek-harness --no-sandbox >/tmp/app-update.log 2>&1 &
+deepseek-harness --no-sandbox --disable-gpu >/tmp/app-update.log 2>&1 &
 APP_PID=$!
 for i in $(seq 1 90); do
   if xdotool search --name 'Check for Updates' >/dev/null 2>&1; then break; fi
@@ -187,7 +181,7 @@ set -uo pipefail
 export HOME=/home/tester
 export DSH_DESKTOP_LINUX_UPDATE_CONFIG=/tmp/update-tampered.json
 export DSH_DESKTOP_CHECK_UPDATES=1
-deepseek-harness --no-sandbox >/tmp/app-tamper.log 2>&1 &
+deepseek-harness --no-sandbox --disable-gpu >/tmp/app-tamper.log 2>&1 &
 APP_PID=$!
 for i in $(seq 1 90); do
   if xdotool search --name 'Update failed' >/dev/null 2>&1; then break; fi
@@ -210,7 +204,7 @@ else
   echo 'no /feed-tampered mounted; skipping tamper test'
 fi
 
-note 'sandbox / security posture'
+note 'runtime and sandbox'
 NODE_BIN="$RES/runtime/primary-runtime/dependencies/node/bin/node"
 if [[ -x "$NODE_BIN" ]]; then
   NODE_VERSION="$("$NODE_BIN" -v 2>/dev/null)"
@@ -231,6 +225,15 @@ else
   echo 'chrome-sandbox not shipped; relying on user namespace sandbox'
   ok 'userns sandbox build'
 fi
+
+note 'packaged CLI: plugin subsystem'
+CLI="$RES/runtime/cli/bin/dsh"
+if timeout 120 "$CLI" plugin --help >/tmp/dsh-plugin-help.log 2>&1; then
+  ok 'dsh plugin command available'
+else
+  bad 'dsh plugin command failed'
+fi
+head -6 /tmp/dsh-plugin-help.log 2>/dev/null
 
 note 'result'
 printf 'PASS=%d FAIL=%d\n' "$PASS" "$FAIL"

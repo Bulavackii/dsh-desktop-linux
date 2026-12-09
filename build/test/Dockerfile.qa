@@ -1,0 +1,15 @@
+# Clean-distribution acceptance image: the application's declared dependencies and the GUI test
+# tools are preinstalled, so the suite installs the .deb offline and never depends on a live
+# Ubuntu/Debian mirror during a run.
+ARG BASE=ubuntu:22.04
+FROM ${BASE}
+ARG PKGS=""
+ENV DEBIAN_FRONTEND=noninteractive
+RUN if grep -qs 'security.ubuntu.com' /etc/apt/sources.list; then \
+      sed -i 's/security.ubuntu.com/archive.ubuntu.com/g' /etc/apt/sources.list; \
+    fi \
+ && apt-get update -o Acquire::ForceIPv4=true -o Acquire::Retries=3 \
+ && apt-get install -y --no-install-recommends $PKGS \
+ && rm -rf /var/lib/apt/lists/*
+RUN useradd -m -s /bin/bash tester || true
+CMD ["bash"]

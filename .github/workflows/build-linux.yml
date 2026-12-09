@@ -160,9 +160,9 @@ jobs:
             cp docs/release-notes/DEFAULT.md "$RUNNER_TEMP/notes.md"
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/update/* dist/artifacts/*.deb --clobber
+            gh release upload "$tag" dist/update/* --clobber
           else
-            gh release create "$tag" dist/update/* dist/artifacts/*.deb \
+            gh release create "$tag" dist/update/* \
               --title "DSH Desktop Linux ${RELEASE}" \
               --notes-file "$RUNNER_TEMP/notes.md"
           fi
