@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Transfer and backups",
+    "description": "Pack the whole DSH setup into one archive and restore it on another machine: profile and configs, skills, project memory, local plugins, sessions, secrets — with a backup before restore."
+  }
+}

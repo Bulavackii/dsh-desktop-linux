@@ -1,8 +1,6 @@
-diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
-index 167a7a3..43e749f 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
-@@ -186,7 +186,12 @@ export function createElectronBuilderConfig(
+@@ -186,7 +186,12 @@
        // Windows and Linux tray bitmaps; macOS keeps the Dock and ships no menu bar icon. Linux gets the single
        // PNG its StatusNotifierItem host scales to the panel instead of the multi-size ICO Windows picks from.
        ...(packagesWindows ? [{ from: fileURLToPath(new URL('../resources/tray-windows.ico', import.meta.url)), to: 'tray.ico' }] : []),
@@ -16,12 +14,12 @@ index 167a7a3..43e749f 100644
      ],
      mac: {
        icon: fileURLToPath(new URL('../resources/icon-macos.png', import.meta.url)),
-@@ -313,7 +318,7 @@ export function createElectronBuilderConfig(
+@@ -313,7 +318,7 @@
      deb: {
        packageName: 'deepseek-harness',
        packageCategory: 'devel',
 -      depends: ['libgtk-3-0', 'libnotify4', 'libnss3', 'libxtst6', 'xdg-utils', 'libatspi2.0-0', 'libuuid1', 'libsecret-1-0'],
 +      depends: ['libgtk-3-0t64 | libgtk-3-0', 'libnotify4', 'libnss3', 'libxtst6', 'xdg-utils', 'libatspi2.0-0t64 | libatspi2.0-0', 'libuuid1', 'libsecret-1-0', 'libgbm1', 'libasound2t64 | libasound2'],
      },
-     rpm: {
-       packageName: 'deepseek-harness',
+     // The RPM list deliberately diverges from fpm's defaults. Boolean ("rich") dependencies such as
+     // "(libXtst or libXtst6)" require rpm >= 4.13 and do not resolve on ALT Linux or ROSA, while RED OS 7

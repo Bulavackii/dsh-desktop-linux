@@ -1,0 +1,11 @@
+{
+  "name": "dsh-integrations",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Marketplace, IDE bridge and sandbox audit for DSH Desktop Kit",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  }
+}

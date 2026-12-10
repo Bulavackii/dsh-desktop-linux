@@ -1,0 +1,41 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require(path.join(os.tmpdir(), "dsh-qa", "node_modules", "playwright-core"));
+const url = fs.readFileSync(path.join(os.tmpdir(), "dsh-022-url.txt"), "utf8").trim();
+const out = path.resolve("qa", "022");
+const browser = await chromium.launch({ executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "ru-RU" });
+const page = await context.newPage();
+const errors = [];
+page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
+await page.waitForTimeout(8000);
+const cont = page.getByRole("button", { name: "Продолжить", exact: true });
+if (await cont.count()) await cont.first().click().catch(() => {});
+await page.waitForTimeout(800);
+const newSession = page.getByText("Новая сессия", { exact: true }).first();
+if (await newSession.count()) { await newSession.click().catch(() => {}); await page.waitForTimeout(1200); }
+const composer = page.locator('[contenteditable="true"]').first();
+await composer.click();
+await composer.fill("Свёрстай простой лендинг для клиники: заголовок, три преимущества, кнопка записи");
+const send = page.getByRole("button", { name: "Отправить сообщение" }).first();
+if (await send.count()) await send.click().catch(() => {});
+await page.waitForTimeout(25000);
+await page.screenshot({ path: path.join(out, "14-live-turn.png") });
+const body = await page.evaluate(() => document.body.innerText);
+console.log("body tail:", body.slice(-1200));
+const tokenTile = await page.locator(".tl-tile").first().innerText().catch(() => "");
+console.log("token tile:", tokenTile);
+const tile = page.locator(".tl-tile").first();
+if (await tile.count()) {
+  await tile.click().catch(() => {});
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: path.join(out, "15-live-token.png") });
+  console.log("token panel:", await page.locator(".tl-panel").count());
+  console.log("token panel text:", (await page.locator(".tl-panel").first().innerText().catch(() => "")).slice(0, 1200));
+}
+console.log("errors:", JSON.stringify(errors, null, 2));
+await browser.close();

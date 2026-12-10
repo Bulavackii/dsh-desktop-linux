@@ -1,0 +1,6 @@
+# Host row for the Russian UI plugin: the sidebar tiles (skills, balance,
+# spend) and the skills catalog come from lib/client.js, and this row is what
+# makes the client half load at all.
+- insert:
+    - id: gkb-ru-ui
+      name: dsh-gkb-ru-ui

@@ -1,0 +1,22 @@
+diff --git a/plugins/dsh-github-review/index.js b/plugins/dsh-github-review/index.js
+index 1111111..2222222 100644
+--- a/plugins/dsh-github-review/index.js
++++ b/plugins/dsh-github-review/index.js
+@@ -1,3 +1,8 @@
++/**
++ * dsh-github-review — Host half.
++ */
++export const inject = ["tools"];
++
+ export function apply(ctx) {
+   ctx.tools.register(tool);
+ }
+diff --git a/README.md b/README.md
+index 3333333..4444444 100644
+--- a/README.md
++++ b/README.md
+@@ -1,2 +1,4 @@
+ # dsh-github-review
++
++RUS: Пример комментария — «Проверьте таймаут».
+ RUS: Конец файла.

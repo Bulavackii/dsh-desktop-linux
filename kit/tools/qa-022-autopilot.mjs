@@ -1,0 +1,26 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require(path.join(os.tmpdir(), "dsh-qa", "node_modules", "playwright-core"));
+const url = fs.readFileSync(path.join(os.tmpdir(), "dsh-022-url.txt"), "utf8").trim();
+const browser = await chromium.launch({ executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "ru-RU" });
+const page = await context.newPage();
+await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
+await page.waitForTimeout(8000);
+const cont = page.getByRole("button", { name: "Продолжить", exact: true });
+if (await cont.count()) await cont.first().click().catch(() => {});
+await page.waitForTimeout(800);
+const newSession = page.getByText("Новая сессия", { exact: true }).first();
+if (await newSession.count()) { await newSession.click().catch(() => {}); await page.waitForTimeout(1000); }
+const composer = page.locator('[contenteditable="true"]').first();
+await composer.click();
+await composer.fill("Свёрстай лендинг для клиники: заголовок и кнопка записи");
+const send = page.getByRole("button", { name: "Отправить сообщение" }).first();
+if (await send.count()) await send.click().catch(() => {});
+await page.waitForTimeout(9000);
+await page.screenshot({ path: "qa/022/16-autopilot-turn.png" });
+console.log((await page.evaluate(() => document.body.innerText)).slice(-700));
+await browser.close();

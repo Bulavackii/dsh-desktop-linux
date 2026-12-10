@@ -1,0 +1,38 @@
+name: kit-test
+
+# Tests for the DeepSeek Harness plugin kit that lives in kit/ of this repository.
+# The kit ships to Windows users too, so the matrix keeps windows-latest.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "kit/**"
+      - ".github/workflows/kit-test.yml"
+  pull_request:
+    paths:
+      - "kit/**"
+      - ".github/workflows/kit-test.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: kit
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm.cmd install --no-audit --no-fund --ignore-scripts
+      - run: npm.cmd test

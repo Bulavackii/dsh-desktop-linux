@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "packs": {
+    "gov": {
+      "label": "Госуслуги и власть",
+      "domains": ["gov.ru", "pravo.gov.ru", "mos.ru", "gosuslugi.ru", "mintrud.gov.ru", "roszdravnadzor.gov.ru"],
+      "queries": ["site:gov.ru", "site:pravo.gov.ru", "site:mos.ru", "официальный сайт ведомства"],
+      "freshnessDays": 365
+    },
+    "law": {
+      "label": "Нормативные акты",
+      "domains": ["pravo.gov.ru", "publication.pravo.gov.ru", "vsrf.ru", "vsrf.ru/documents"],
+      "queries": ["site:pravo.gov.ru", "действующая редакция", "вступил в силу"],
+      "freshnessDays": 30
+    },
+    "med": {
+      "label": "Медицина и здравоохранение",
+      "domains": ["minzdrav.gov.ru", "roszdravnadzor.gov.ru", "who.int", "gkb-31.ru"],
+      "queries": ["site:minzdrav.gov.ru", "клинические рекомендации", "приказ 118н"],
+      "freshnessDays": 180
+    },
+    "stats": {
+      "label": "Статистика и данные",
+      "domains": ["rosstat.gov.ru", "data.gov.ru", "mosstat.gks.ru", "fedstat.ru"],
+      "queries": ["site:rosstat.gov.ru", "методология", "официальная статистика"],
+      "freshnessDays": 365
+    },
+    "science": {
+      "label": "Исследования и наука",
+      "domains": ["pubmed.ncbi.nlm.nih.gov", "doi.org", "cochranelibrary.com", "who.int"],
+      "queries": ["systematic review", "PubMed", "doi"],
+      "freshnessDays": 730
+    }
+  }
+}

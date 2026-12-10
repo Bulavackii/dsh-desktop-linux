@@ -1,0 +1,25 @@
+{
+  "name": "dsh-repo-map",
+  "version": "1.0.0",
+  "description": "Compact local repository map and relevance search tool for DSH coding tasks: files, symbols, imports and ranking without network or LLM calls.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib": "./lib/repo-map.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

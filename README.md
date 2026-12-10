@@ -1,14 +1,37 @@
 # DSH Desktop for Linux
 
-Полноценный настольный клиент **DeepSeek Harness** для Ubuntu и Debian в виде `.deb`: официальный
+Полноценный настольный клиент **DeepSeek Harness** для Linux в виде `.deb` и `.rpm`: официальный
 Electron-клиент из MIT-исходников DeepSeek Harness, портированный на Linux, с встроенным runtime,
 подписанными обновлениями, плагинами, встроенным браузером и редактором кода.
+
+| Семейство | ОС | Пакет | Статус |
+|---|---|---|---|
+| Debian | Ubuntu 22.04/24.04, Debian 12+ | `.deb` | проверено: 22/22 приёмочных теста |
+| Debian | Astra Linux SE 1.7/1.8 | `.deb` | упаковка готова, см. [ограничения](docs/OS-MATRIX.md) |
+| RPM | RED OS 7.3/8, ROSA 12+, Fedora 40/41 | `.rpm` | упаковка готова |
+| RPM | ALT Linux 10/11 | `.rpm` через `apt-get install ./…` | упаковка готова |
+
+Полная матрица версий, glibc и ограничений — [docs/OS-MATRIX.md](docs/OS-MATRIX.md).
 
 > Это независимая community-сборка, а не официальный релиз DeepSeek. Исходный код DeepSeek Harness
 > распространяется по лицензии MIT; Linux-порт основан на MIT-наборе патчей
 > `ffyfox/dsh-desktop-linux`, включённом в `vendor/port/`.
 
 ![DSH Desktop для Linux — интерфейс клиента: боковая панель сессий, рабочая область и правые панели «Файлы», «Терминал», «Браузер»](docs/assets/readme/hero.png)
+
+## Репозиторий
+
+Один репозиторий содержит оба продукта:
+
+- **Linux-клиент** — корень репозитория (`build/`, `overlay/`, `docs/`, `install.sh`): `.deb`/`.rpm`,
+  подписанные обновления, APT и dnf репозитории.
+- **`dsh-desktop-kit`** — каталог [`kit/`](kit/README.md): 22 плагина и 38 навыков для DeepSeek
+  Harness, публикуется в npm. Его тесты и публикация — отдельные workflow: `kit-test.yml`,
+  `kit-publish.yml`, `kit-release.yml` (в них задан `working-directory: kit`). Для публикации нужен
+  секрет репозитория `NPM_TOKEN`.
+
+Так у продукта один код, один набор issue/PR и один CI: клиентские релизы и npm-пакет выходят из
+этого репозитория, а `kit/` остаётся самостоятельным npm-пакетом (`npm i dsh-desktop-kit`).
 
 > **Комплект плагинов.** Рекомендуемый набор для клиента — [`dsh-desktop-kit`](https://www.npmjs.com/package/dsh-desktop-kit):
 > 22 плагина и 38 навыков для DeepSeek Harness (миссия качества с гейтами, `browser_qa`, 14 ролей).
@@ -19,9 +42,9 @@ Electron-клиент из MIT-исходников DeepSeek Harness, порти
 | Возможность | Как реализовано |
 |---|---|
 | Полный агент | Официальный Electron-клиент + Host + профиль `desktop`; сессии, субагенты, команды, workflow, цели, расписания, MCP, скиллы |
-| Без внешних зависимостей | В `.deb` уже лежат Node.js 24.22.3, pnpm 11, Python, LibreOffice-kit, ripgrep, движок распознавания речи. Node/Docker/pnpm на машине не нужны, первый запуск ничего не докачивает |
+| Без внешних зависимостей | В пакете уже лежат Node.js 24.22.3, pnpm 11, Python, LibreOffice-kit, ripgrep, движок распознавания речи. Node/Docker/pnpm на машине не нужны, первый запуск ничего не докачивает |
 | Плагины | Штатный Plugin Manager и `dsh plugin …`, включая офлайн-установку из `.tgz`; маркетплейс и профиль переживают обновления |
-| Обновления | Подписанный Ed25519-манифест → скачивание `.deb` → проверка SHA-256 → установка через PolicyKit. Опционально — подписанный APT-репозиторий |
+| Обновления | Подписанный Ed25519-манифест → выбор `.deb`/`.rpm` под ОС → проверка SHA-256 → установка через PolicyKit. Опционально — подписанные APT и dnf репозитории |
 | Редактор кода | Отдельное окно **Code Editor…**: дерево файлов, вкладки, CodeMirror 6 с подсветкой, поиск, сохранение, защита от потери изменений. Работает только с папкой, выбранной через нативный диалог |
 | Браузер | Штатная правая панель **Browser** (Electron `<webview>`): страницы, история, «открыть в системном браузере» |
 | Терминал, файлы, документы | Штатные правые панели **Terminal**, **Files**, **Document Preview** (PDF, Office, изображения, код) |
@@ -33,15 +56,18 @@ Electron-клиент из MIT-исходников DeepSeek Harness, порти
 curl -fsSL https://raw.githubusercontent.com/Bulavackii/dsh-desktop-linux/master/install.sh | sudo bash
 ```
 
-Скрипт скачивает актуальный `.deb` из последнего GitHub Release, сверяет SHA-256 и ставит через
-`apt`. Постоянная прямая ссылка на последний пакет:
-[deepseek-harness-linux-amd64.deb](https://github.com/Bulavackii/dsh-desktop-linux/releases/latest/download/deepseek-harness-linux-amd64.deb)
+Скрипт определяет дистрибутив по `/etc/os-release` и архитектуру, скачивает из последнего GitHub
+Release нужный пакет (`.deb` или `.rpm`), сверяет SHA-256 и ставит системным менеджером. Постоянные
+прямые ссылки на последние пакеты:
+[deepseek-harness-linux-amd64.deb](https://github.com/Bulavackii/dsh-desktop-linux/releases/latest/download/deepseek-harness-linux-amd64.deb) ·
+[deepseek-harness-linux-x86_64.rpm](https://github.com/Bulavackii/dsh-desktop-linux/releases/latest/download/deepseek-harness-linux-x86_64.rpm)
 (рядом — `.sha256`).
 
 Ещё два способа:
 
-- вручную: скачать `.deb` из [Releases](https://github.com/Bulavackii/dsh-desktop-linux/releases) и
-  `sudo apt install ./deepseek-harness-*.deb`;
+- вручную: скачать `.deb`/`.rpm` из [Releases](https://github.com/Bulavackii/dsh-desktop-linux/releases) и
+  поставить: `sudo apt install ./deepseek-harness-*.deb` или
+  `sudo dnf install --nogpgcheck ./deepseek-harness-*.rpm` (ALT — `sudo apt-get install ./…rpm`);
 - через APT (обновления вместе с системой):
 
   ```sh
@@ -49,16 +75,26 @@ curl -fsSL https://raw.githubusercontent.com/Bulavackii/dsh-desktop-linux/master
   sudo apt update && sudo apt install deepseek-harness
   ```
 
-> Сам `.deb` (≈340 МБ) в git-репозиторий не кладётся: GitHub ограничивает файлы 100 МБ. Пакет
-> живёт в Releases, а APT-репозиторий — на GitHub Pages.
+- через dnf (RED OS / ROSA; ALT — см. [OS-MATRIX.md](docs/OS-MATRIX.md)):
+
+  ```sh
+  curl -fsSL https://bulavackii.github.io/dsh-desktop-linux/rpm/install-rpm-repo.sh | sudo bash
+  sudo dnf makecache && sudo dnf install deepseek-harness
+  ```
+
+> Сам пакет (≈340 МБ) в git-репозиторий не кладётся: GitHub ограничивает файлы 100 МБ. Пакеты
+> живут в Releases, а репозитории — на GitHub Pages: APT в корне, RPM в `/rpm`.
 
 ## Установка
 
 ```sh
 sudo apt install ./deepseek-harness-<release>-linux-amd64.deb
+# или
+sudo dnf install --nogpgcheck ./deepseek-harness-<release>-linux-x86_64.rpm
 ```
 
-Зависимости — только стандартные библиотеки рабочего стола; `apt` поставит недостающие. После
+Требуется glibc ≥ 2.28; ограничения по ОС — [docs/OS-MATRIX.md](docs/OS-MATRIX.md). Зависимости —
+только стандартные библиотеки рабочего стола; менеджер пакетов поставит недостающие. После
 установки приложение доступно в меню («DeepSeek Harness») и командой `deepseek-harness`. CLI `dsh`
 включается по желанию из меню **«Управление командой dsh…»** (создаёт `/usr/local/bin/dsh`);
 встроенный launcher работает сразу:
@@ -69,6 +105,7 @@ sudo apt install ./deepseek-harness-<release>-linux-amd64.deb
 ```sh
 sha256sum -c SHA256SUMS
 dpkg -I deepseek-harness-*.deb | head
+rpm -qip deepseek-harness-*.rpm
 ```
 
 ## Обновления
@@ -77,9 +114,11 @@ dpkg -I deepseek-harness-*.deb | head
 
 1. читает подписанный манифест канала (`latest.json` + `latest.json.sig`);
 2. проверяет Ed25519-подпись по ключу, встроенному в сборку;
-3. скачивает `.deb` и сверяет размер и SHA-256 из манифеста;
-4. показывает подтверждение и запускает `pkexec apt-get install --reinstall` — пароль вводится в
-   системном диалоге PolicyKit;
+3. выбирает пакет своего формата (`.deb`/`.rpm`) по семейству ОС и архитектуре, скачивает его и
+   сверяет размер и SHA-256 из манифеста;
+4. показывает подтверждение и запускает установку через PolicyKit (`apt-get install --reinstall`
+   для `.deb`, `dnf reinstall`/`rpm -Uvh --replacepkgs` для `.rpm`) — пароль вводится в системном
+   диалоге PolicyKit;
 5. перезапускается.
 
 Канал настраивается файлом `~/.config/dsh-desktop/update.json` (или `/etc/dsh-desktop/update.json`):

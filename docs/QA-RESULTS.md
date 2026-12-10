@@ -65,3 +65,31 @@
 - Трудоустройство CI: `.github/workflows/build-linux.yml` собирает пакет, подписывает канал,
   проверяет подпись и публикует GitHub Release (нужны секреты `LINUX_UPDATE_PRIVATE_KEY`,
   опционально `APT_GPG_PRIVATE_KEY`).
+
+## Расширение матрицы: RPM и российские ОС (2026-12-10)
+
+Добавлена поддержка RPM-дистрибутивов и Astra Linux на уровне сборки, подписи, установщика и
+каналов обновлений. Приёмочные прогоны на этих ОС **ещё не выполнялись** (нужны лицензионные VM
+образы Astra/RED OS/ALT/ROSA), поэтому статус в матрице — «упаковка готова», а не «проверено».
+
+Что теперь проверяется автоматически без VM и Docker (входит в CI):
+
+| Проверка | Команда | Что ловит |
+|---|---|---|
+| Канал обновлений (подпись, оба формата, подмена пакета, чужая архитектура) | `bash build/test/release-channel.sh` | ошибки `sign-release.mjs`/`verify-update.mjs` |
+| Детекция дистрибутива установщиком | `bash build/test/install-detection.sh` | Astra/RED OS/ALT/ROSA/Fedora/openSUSE, arm64, неизвестная ОС |
+| Выбор пакета и команды установки в приложении | `node --test overlay/test/linux-update-packages.test.mjs` | семейство/архитектура/команда (deb, dnf, yum, apt-rpm, rpm) |
+| Бюджет glibc | `bash build/test/glibc-gate.sh --package <артефакт>` | тихое повышение требований выше 2.28 (речь — 2.32) |
+| Переводы строк | CI-гейт `git ls-files --eol` | CRLF в скриптах и патчах порта (раньше ломал сборку полностью) |
+
+Публикация репозиториев теперь одним workflow (`publish-repos.yml`): APT в корне Pages, RPM в
+`/rpm`, две подписи одним ключом `APT_GPG_PRIVATE_KEY`.
+
+### Что осталось проверить на реальных системах
+
+1. Astra Linux SE 1.7/1.8: установка `.deb`, запуск без `--no-sandbox`, Parsec/замкнутая среда,
+   работа PolicyKit при обновлении, недоступность распознавания речи на 1.7 (glibc 2.32).
+2. RED OS 7.3: `rpm -qp --requires` нового пакета, установка при rpm 4.11, `PAYLOADCOMPRESSOR`.
+3. RED OS 8, ROSA 12+: `dnf install --nogpgcheck`, повторная установка (`dnf reinstall`).
+4. ALT Linux 10/11: `apt-get install ./…rpm`, зависимости `libgtk+3`-имен.
+5. ARM64 (Baikal-M): сборка на native arm64 runner и запуск; публикуемого канала пока нет.

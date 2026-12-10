@@ -1,0 +1,74 @@
+{
+ "prePeak": {
+  "before": {
+   "fakeNow": "2026-11-04T05:54:59.118Z",
+   "mode": "off",
+   "cards": 0
+  },
+  "appeared": true,
+  "delayMs": 240,
+  "mode": "soon"
+ },
+ "peakStart": {
+  "before": {
+   "fakeNow": "2026-11-04T05:59:59.091Z",
+   "mode": "soon",
+   "cards": 1
+  },
+  "switched": true,
+  "delayMs": 217,
+  "mode": "peak"
+ },
+ "peakEnd": {
+  "before": {
+   "fakeNow": "2026-11-04T09:59:59.097Z",
+   "mode": "peak",
+   "cards": 1
+  },
+  "gone": true,
+  "delayMs": 240
+ },
+ "peakVisual": {
+  "mode": "peak",
+  "text": "×\nПИКОВЫЙ ТАРИФ\n×2\nТокены сейчас стоят вдвое дороже\nВ пиковые часы стоимость всех типов токенов для deepseek-flash и deepseek-v4-pro увеличивается вдвое. Вне этих часов действует скидка 50% (off-peak).\n26\nмин\nДО КОНЦА ПИ"
+ },
+ "peakAxe": {
+  "violations": []
+ },
+ "tablet": {
+  "scrollWidth": 768,
+  "clientWidth": 768,
+  "cardWidth": 310.828125
+ },
+ "mobile": {
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "cardWidth": 370
+ },
+ "dismissed": {
+  "cards": 0,
+  "stored": "1793786400000"
+ },
+ "soonVisual": {
+  "mode": "soon",
+  "text": "×\nСКОРО ПИК\n×2\nПиковый тариф начнётся через 4 мин\nСейчас ещё действует off-peak со скидкой 50%. Когда начнётся окно, все типы токенов будут стоить ×2 до самого конца пика.\n4\nмин\nДО НАЧАЛА ПИКА\nОкно 09:00–13:00 МСК\nСейчас 08:56\n→\nДО ПОДОРОЖА",
+  "badge": "Пик через 4 мин"
+ },
+ "soonMobile": {
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "cardWidth": 370
+ },
+ "offPeak": {
+  "mode": "off",
+  "cards": 0,
+  "badges": 0
+ },
+ "logs": [
+  "[info] [session-move] ready",
+  "[info] [profile-transfer] ready",
+  "[info] [peak-guard] ready",
+  "[error] [deepseek-account] account read failed {field: profile}",
+  "[error] [deepseek-account] account read failed {field: balance}"
+ ]
+}

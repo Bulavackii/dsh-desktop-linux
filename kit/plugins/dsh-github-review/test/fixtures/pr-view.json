@@ -1,0 +1,47 @@
+{
+  "number": 42,
+  "title": "Add dsh-github-review host plugin",
+  "body": "## Summary\n\nAdds the `github_review` tool over the authenticated `gh` CLI.\n\n- read-only `status`, `pr`, `checks`, `comments`, `diff`;\n- one opt-in `comment` action behind `confirm: true`;\n- no merge / close / force-push.\n\n## Tests\n\n```\nnode tools/github-review-tests.mjs\n```\n",
+  "state": "OPEN",
+  "isDraft": false,
+  "url": "https://github.com/Bulavackii/dsh-desktop-kit/pull/42",
+  "author": { "login": "pr-ci-dev" },
+  "baseRefName": "main",
+  "headRefName": "feat/github-review",
+  "baseRefOid": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+  "headRefOid": "9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c",
+  "additions": 345,
+  "deletions": 67,
+  "changedFiles": 5,
+  "files": [
+    { "path": "plugins/dsh-github-review/index.js", "additions": 210, "deletions": 0, "changeType": "ADDED" },
+    { "path": "plugins/dsh-github-review/lib/normalize.js", "additions": 90, "deletions": 0, "changeType": "ADDED" },
+    { "path": "plugins/dsh-github-review/lib/gh.js", "additions": 45, "deletions": 0, "changeType": "ADDED" },
+    { "path": "tools/github-review-tests.mjs", "additions": 0, "deletions": 0, "changeType": "ADDED" },
+    { "path": "README.md", "additions": 0, "deletions": 67, "changeType": "MODIFIED" }
+  ],
+  "commits": [
+    {
+      "oid": "c0ffee1d2e3f405162738495a6b7c8d9e0f1a2b3",
+      "messageHeadline": "feat(github-review): add gh-backed review tool",
+      "messageBody": "Read-only actions plus a confirmed comment mutation.",
+      "authors": [{ "login": "pr-ci-dev", "name": "PR CI Dev" }],
+      "committedDate": "2026-11-09T10:00:00Z"
+    },
+    {
+      "oid": "deadbee2f3a4b5c6d7e8f90123456789abcdef01",
+      "messageHeadline": "test(github-review): cover parsing helpers",
+      "messageBody": "",
+      "authors": [{ "login": "pr-ci-dev", "name": "PR CI Dev" }],
+      "committedDate": "2026-11-09T10:30:00Z"
+    }
+  ],
+  "reviewDecision": "APPROVED",
+  "mergeable": "MERGEABLE",
+  "labels": [
+    { "name": "plugin", "color": "1d76db" },
+    { "name": "dsh", "color": "0e8a16" }
+  ],
+  "createdAt": "2026-11-09T09:00:00Z",
+  "updatedAt": "2026-11-09T11:00:00Z"
+}

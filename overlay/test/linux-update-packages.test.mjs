@@ -1,0 +1,117 @@
+/**
+ * Unit tests for the pure package-selection rules of the signed Linux update channel.
+ *
+ * The file under test is TypeScript, but it contains only erasable syntax, so Node 24 runs it
+ * directly with type stripping. Run from the repository root:
+ *
+ *   node --test overlay/test/linux-update-packages.test.mjs
+ */
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import {
+  archFor,
+  debArchFor,
+  familyFromOsRelease,
+  installCommands,
+  parseOsRelease,
+  parsePackages,
+  rpmArchFor,
+  selectPackage,
+} from '../files/apps/desktop/src/linux-update-packages.ts'
+
+const sha = 'a'.repeat(64)
+
+/** A full package entry with overridable fields. */
+function pkg(overrides = {}) {
+  return { format: 'deb', arch: 'amd64', name: 'dsh.deb', size: 10, sha256: sha, ...overrides }
+}
+
+test('parseOsRelease reads quoted and unquoted fields', () => {
+  const text = [
+    'NAME="Astra Linux Special Edition"',
+    "ID=astra",
+    'ID_LIKE="debian ubuntu"',
+    'PRETTY_NAME="Astra Linux SE 1.8"',
+  ].join('\n')
+  assert.deepEqual(parseOsRelease(text), {
+    id: 'astra',
+    idLike: ['debian', 'ubuntu'],
+    name: 'Astra Linux SE 1.8',
+  })
+})
+
+test('familyFromOsRelease recognises Debian, Ubuntu and Russian Debian derivatives', () => {
+  assert.equal(familyFromOsRelease('ID=debian\n'), 'deb')
+  assert.equal(familyFromOsRelease('ID=ubuntu\nID_LIKE=debian\n'), 'deb')
+  assert.equal(familyFromOsRelease('ID=astra\n'), 'deb')
+  assert.equal(familyFromOsRelease('ID=astra\nID_LIKE=debian\n'), 'deb')
+})
+
+test('familyFromOsRelease recognises RPM distributions', () => {
+  assert.equal(familyFromOsRelease('ID=fedora\n'), 'rpm')
+  assert.equal(familyFromOsRelease('ID=redos\nID_LIKE="rhel fedora"\n'), 'rpm')
+  assert.equal(familyFromOsRelease('ID=altlinux\n'), 'rpm')
+  assert.equal(familyFromOsRelease('ID=rosa\nID_LIKE=fedora\n'), 'rpm')
+  assert.equal(familyFromOsRelease('ID="opensuse-leap"\n'), 'rpm')
+})
+
+test('familyFromOsRelease leaves unknown distributions unknown', () => {
+  assert.equal(familyFromOsRelease('ID=arch\n'), 'unknown')
+  assert.equal(familyFromOsRelease(''), 'unknown')
+  assert.equal(familyFromOsRelease('NAME="no id here"\n'), 'unknown')
+})
+
+test('architecture names follow each package family', () => {
+  assert.equal(debArchFor('x64'), 'amd64')
+  assert.equal(debArchFor('arm64'), 'arm64')
+  assert.equal(rpmArchFor('x64'), 'x86_64')
+  assert.equal(rpmArchFor('arm64'), 'aarch64')
+  assert.equal(archFor('deb', 'arm64'), 'arm64')
+  assert.equal(archFor('rpm', 'arm64'), 'aarch64')
+})
+
+test('parsePackages accepts a valid mixed list', () => {
+  const packages = parsePackages([
+    pkg(),
+    pkg({ format: 'rpm', arch: 'x86_64', name: 'dsh.rpm' }),
+  ])
+  assert.equal(packages.length, 2)
+  assert.equal(packages[1].format, 'rpm')
+})
+
+test('parsePackages rejects bad entries', () => {
+  assert.deepEqual(parsePackages(undefined), [])
+  assert.throws(() => parsePackages({}), /invalid package list/u)
+  assert.throws(() => parsePackages([pkg({ format: 'appimage' })]), /invalid package format/u)
+  assert.throws(() => parsePackages([pkg({ arch: 'x86_64' })]), /invalid package architecture/u)
+  assert.throws(() => parsePackages([pkg({ name: 'dsh.rpm' })]), /invalid package name/u)
+  assert.throws(() => parsePackages([pkg({ name: '../dsh.deb' })]), /invalid package name/u)
+  assert.throws(() => parsePackages([pkg({ size: 0 })]), /invalid package size/u)
+  assert.throws(() => parsePackages([pkg({ sha256: 'zz' })]), /invalid checksum/u)
+})
+
+test('selectPackage matches the family and the architecture of the machine', () => {
+  const packages = [
+    pkg(),
+    pkg({ format: 'rpm', arch: 'x86_64', name: 'dsh.rpm' }),
+    pkg({ arch: 'arm64', name: 'dsh-arm64.deb' }),
+  ]
+  assert.equal(selectPackage(packages, 'deb', 'x64').name, 'dsh.deb')
+  assert.equal(selectPackage(packages, 'rpm', 'x64').name, 'dsh.rpm')
+  assert.equal(selectPackage(packages, 'deb', 'arm64').name, 'dsh-arm64.deb')
+  assert.equal(selectPackage(packages, 'rpm', 'arm64'), undefined)
+  assert.equal(selectPackage(packages, 'unknown', 'x64'), undefined)
+})
+
+test('installCommands uses apt on Debian and prefers dnf on RPM systems', () => {
+  const exists = command => ['dnf', 'rpm'].includes(command)
+  assert.deepEqual(installCommands('deb', '/tmp/p.deb', exists), [
+    ['apt-get', 'install', '-y', '--reinstall', '--allow-downgrades', '/tmp/p.deb'],
+  ])
+  assert.deepEqual(installCommands('rpm', '/tmp/p.rpm', exists), [
+    ['dnf', 'reinstall', '-y', '--nogpgcheck', '/tmp/p.rpm'],
+    ['rpm', '-Uvh', '--replacepkgs', '--oldpackage', '/tmp/p.rpm'],
+  ])
+  assert.deepEqual(installCommands('rpm', '/tmp/p.rpm', () => false), [])
+})

@@ -1,0 +1,5 @@
+# One Host row for the memory bridge. This is a separate bundle: disabling or
+# removing it never touches dsh-desktop-kit or the project dossiers themselves.
+- insert:
+    - id: dsh-memory-bridge
+      name: dsh-memory-bridge

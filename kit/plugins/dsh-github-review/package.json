@@ -1,0 +1,28 @@
+{
+  "name": "dsh-github-review",
+  "version": "1.0.0",
+  "description": "GitHub pull-request review tool for DSH: gh status, PR overview, CI checks, review comment threads and a byte-capped diff via the gh CLI. Read-only by default; one opt-in, explicitly confirmed comment action. No merge/close/force.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib": "./lib/normalize.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

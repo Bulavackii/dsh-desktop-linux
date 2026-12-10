@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=2200, initial-scale=1">
+<title>DSH Desktop Kit 2.30 — capability map</title>
+<link rel="stylesheet" href="readme-visuals.css">
+<style>
+  .map { width: 2200px; height: 1620px; padding: 70px 96px 52px; display: flex; flex-direction: column; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 60px; }
+  .head h1 { font-size: 78px; line-height: 1.02; letter-spacing: -0.035em; max-width: 1080px; }
+  .head h1 em { font-style: normal; color: var(--mint); }
+  .head .lead { margin-top: 18px; color: var(--muted); font-size: 25px; line-height: 1.45; max-width: 1020px; }
+  .head .lead b { color: var(--text); font-weight: 500; }
+  .counts { display: flex; gap: 34px; padding-top: 6px; flex-shrink: 0; }
+  .counts b { display: block; font-family: "Unbounded", sans-serif; font-size: 44px; line-height: 1; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .counts span { display: block; margin-top: 7px; color: var(--dim); font-family: var(--mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .rows { margin-top: 40px; border-top: 1px solid var(--line-strong); }
+  .row { display: grid; grid-template-columns: 74px 310px 1fr 250px; gap: 26px; align-items: center; min-height: 140px; border-bottom: 1px solid var(--line); }
+  .row .num { color: var(--dim); font-family: var(--mono); font-size: 20px; letter-spacing: 0.06em; }
+  .row .name { font-family: "Unbounded", sans-serif; font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
+  .row .name small { display: block; margin-top: 5px; color: var(--dim); font-family: var(--mono); font-size: 14px; font-weight: 400; letter-spacing: 0.04em; }
+  .plugins { display: flex; flex-wrap: wrap; gap: 7px; }
+  .plugin { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); font-family: var(--mono); font-size: 17px; letter-spacing: 0.01em; white-space: nowrap; }
+  .plugin.lead { color: var(--mint); border-color: #2e6a55; background: #10251d; }
+  .outcome { color: var(--muted); font-size: 20px; line-height: 1.35; }
+  .outcome b { color: var(--text); font-weight: 500; }
+  .outcome .tag { margin-top: 8px; font-size: 12px; min-height: 24px; padding: 3px 8px; }
+  .footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 22px; color: var(--dim); font-family: var(--mono); font-size: 16px; letter-spacing: 0.05em; }
+  .footer .sig { color: var(--mint); }
+</style>
+</head>
+<body>
+<div class="page map">
+  <header class="head">
+    <div>
+      <p class="kicker">Один пакет · 21 плагин · 35 навыков</p>
+      <h1>Не «ещё один плагин», а <em>рабочая система качества.</em></h1>
+      <p class="lead">Миссия с гейтами, браузерная проверка, роли и рой, знания проекта, ops и MCP. Всё ставится одной строкой и работает в DSH без внешних runtime-зависимостей.</p>
+    </div>
+    <div class="counts">
+      <div><b>21</b><span>плагин</span></div>
+      <div><b>35</b><span>навыков</span></div>
+      <div><b>14</b><span>ролей</span></div>
+      <div><b>7</b><span>пресетов</span></div>
+    </div>
+  </header>
+
+  <div class="rows">
+    <article class="row">
+      <div class="num">01</div>
+      <div class="name">Quality loop<small>миссия · проверка · доказательства</small></div>
+      <div class="plugins"><span class="plugin lead">dsh-quality-pipeline</span><span class="plugin lead">dsh-browser-qa</span></div>
+      <div class="outcome">Гейты <b>G0–G13</b>, 18 действий QA, evidence без «готово»<div><span class="tag mint">mission</span></div></div>
+    </article>
+
+    <article class="row">
+      <div class="num">02</div>
+      <div class="name">Agents<small>роли · рой · worktrees</small></div>
+      <div class="plugins"><span class="plugin">dsh-agent-extensions</span></div>
+      <div class="outcome"><b>14 ролей</b>, 7 пресетов, board, фоновые запуски<div><span class="tag">parallel</span></div></div>
+    </article>
+
+    <article class="row">
+      <div class="num">03</div>
+      <div class="name">Skills<small>роутер · студия · контекст</small></div>
+      <div class="plugins"><span class="plugin">dsh-skill-autopilot</span><span class="plugin">dsh-gkb-ru-ui</span><span class="plugin">dsh-token-lab</span></div>
+      <div class="outcome"><b>35 навыков</b>, фазовый роутер, бюджет 6 000 токенов<div><span class="tag">context</span></div></div>
+    </article>
+
+    <article class="row">
+      <div class="num">04</div>
+      <div class="name">Ops<small>хосты · i18n · релиз · GitHub</small></div>
+      <div class="plugins"><span class="plugin">dsh-remote-ops</span><span class="plugin">dsh-i18n</span><span class="plugin">dsh-github-review</span><span class="plugin">dsh-integrations</span></div>
+      <div class="outcome">typed <b>ssh/scp</b>, переводы, G13, PR и CI<div><span class="tag copper">ship</span></div></div>
+    </article>
+
+    <article class="row">
+      <div class="num">05</div>
+      <div class="name">Knowledge<small>память · источники · карта</small></div>
+      <div class="plugins"><span class="plugin">dsh-project-memory</span><span class="plugin">dsh-memory-bridge</span><span class="plugin">dsh-research-ledger</span><span class="plugin">dsh-repo-map</span></div>
+      <div class="outcome">досье проекта, <b>2+ источника</b>, карта кода и git-снимки<div><span class="tag">memory</span></div></div>
+    </article>
+
+    <article class="row">
+      <div class="num">06</div>
+      <div class="name">Safety<small>правила · откат · план</small></div>
+      <div class="plugins"><span class="plugin">dsh-guardrails</span><span class="plugin">dsh-checkpoints</span><span class="plugin">dsh-plan-mode</span></div>
+      <div class="outcome">deny/ask на опасное, <b>checkpoint</b> до правок, план до кода<div><span class="tag copper">guard</span></div></div>
+    </article>
+
+    <article class="row">
+      <div class="num">07</div>
+      <div class="name">Platform<small>MCP · сессии · перенос · тариф</small></div>
+      <div class="plugins"><span class="plugin">dsh-mcp-manager</span><span class="plugin">dsh-session-move</span><span class="plugin">dsh-profile-transfer</span><span class="plugin">dsh-peak-guard</span></div>
+      <div class="outcome">MCP OAuth/sampling, русский UI, перенос профиля<div><span class="tag">shell</span></div></div>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <span>21 плагин · 35 навыков · 14 ролей · 7 пресетов · без внешних runtime-зависимостей</span>
+    <span class="sig">ONE PACKAGE / FULL LOOP</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "build",
+    "workflow": "CI",
+    "state": "SUCCESS",
+    "bucket": "pass",
+    "description": "",
+    "link": "https://github.com/Bulavackii/dsh-desktop-kit/actions/runs/1001",
+    "startedAt": "2026-11-09T10:01:00Z",
+    "completedAt": "2026-11-09T10:03:00Z"
+  },
+  {
+    "name": "test (18.x)",
+    "workflow": "CI",
+    "state": "FAILURE",
+    "bucket": "fail",
+    "description": "2 tests failed",
+    "link": "https://github.com/Bulavackii/dsh-desktop-kit/actions/runs/1002",
+    "startedAt": "2026-11-09T10:01:00Z",
+    "completedAt": "2026-11-09T10:04:00Z"
+  },
+  {
+    "name": "lint",
+    "workflow": "CI",
+    "state": "IN_PROGRESS",
+    "bucket": "pending",
+    "description": "",
+    "link": "https://github.com/Bulavackii/dsh-desktop-kit/actions/runs/1003",
+    "startedAt": "2026-11-09T10:01:00Z",
+    "completedAt": ""
+  },
+  {
+    "name": "deploy-preview",
+    "workflow": "Deploy",
+    "state": "SKIPPED",
+    "bucket": "skipping",
+    "description": "skipped: draft",
+    "link": "",
+    "startedAt": "",
+    "completedAt": ""
+  },
+  {
+    "name": "flaky-third-party",
+    "workflow": "",
+    "state": "NEUTRAL",
+    "bucket": "mystery-bucket",
+    "description": "non-blocking",
+    "link": "",
+    "startedAt": "",
+    "completedAt": ""
+  }
+]

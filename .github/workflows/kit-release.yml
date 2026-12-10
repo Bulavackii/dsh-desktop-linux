@@ -1,0 +1,49 @@
+name: kit-release
+
+# Packages kit/ into a versioned .tgz with checksums as a workflow artifact (and, for a tag, a
+# GitHub Release asset). npm publishing is a separate workflow (kit-publish).
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "kit-v*"
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: kit
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --version
+      - run: npm.cmd test
+      - run: New-Item -ItemType Directory -Force release
+      - run: npm.cmd pack --pack-destination release
+      - name: Checksum
+        shell: powershell
+        run: |
+          $tgz = Get-ChildItem release\*.tgz | Select-Object -First 1
+          $hash = (Get-FileHash $tgz.FullName -Algorithm SHA256).Hash.ToLower()
+          $line = "$hash  $($tgz.Name)`n"
+          [System.IO.File]::WriteAllText("$PWD\release\checksums.txt", $line, [System.Text.UTF8Encoding]::new($false))
+          Get-Content release\checksums.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsh-desktop-kit-${{ github.ref_name }}
+          path: kit/release/*
+          if-no-files-found: error
+      - name: Attach to release on tag
+        if: startsWith(github.ref, 'refs/tags/kit-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" kit/release/* --clobber

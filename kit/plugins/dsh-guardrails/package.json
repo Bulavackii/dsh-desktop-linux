@@ -1,0 +1,28 @@
+{
+  "name": "dsh-guardrails",
+  "version": "1.0.0",
+  "description": "Host guardrails for DSH: deny/ask policy for dangerous shell commands, protected-path write/edit/delete hooks, and a bounded read-only secret/worktree scan with an inspectable JSON policy.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./lib": "./lib/scan.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/**",
+    "tools/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

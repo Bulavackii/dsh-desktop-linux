@@ -1,0 +1,26 @@
+{
+  "name": "dsh-token-lab",
+  "version": "1.0.0",
+  "description": "Live token laboratory for DSH: context composition, top token consumers, skill-library cost and context-window pressure in one sidebar tile.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

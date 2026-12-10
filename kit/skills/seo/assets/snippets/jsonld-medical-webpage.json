@@ -1,0 +1,33 @@
+{
+  "@context": "https://schema.org",
+  "@type": "MedicalWebPage",
+  "@id": "https://example.org/uslugi/mrt-golovy/#webpage",
+  "url": "https://example.org/uslugi/mrt-golovy/",
+  "name": "МРТ головного мозга: показания, подготовка, цена",
+  "description": "Как проходит МРТ головного мозга, кому показано, как подготовиться, сколько стоит в организация.",
+  "inLanguage": "ru-RU",
+  "isPartOf": {
+    "@id": "https://example.org/#website"
+  },
+  "about": {
+    "@type": "MedicalCondition",
+    "name": "Заболевания головного мозга"
+  },
+  "mainContentOfPage": {
+    "@type": "WebPageElement"
+  },
+  "medicalAudience": "https://schema.org/Patient",
+  "specialty": "https://schema.org/Neurologic",
+  "datePublished": "2025-02-10",
+  "dateModified": "2026-10-20",
+  "lastReviewed": "2026-10-20",
+  "reviewedBy": {
+    "@type": "Physician",
+    "name": "Петров Сергей Николаевич",
+    "jobTitle": "Врач-рентгенолог",
+    "url": "https://example.org/vrachi/petrov-sergey/"
+  },
+  "breadcrumb": {
+    "@id": "https://example.org/uslugi/mrt-golovy/#breadcrumb"
+  }
+}

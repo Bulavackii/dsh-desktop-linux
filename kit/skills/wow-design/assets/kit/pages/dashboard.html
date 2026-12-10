@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ru" data-preset="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Desk — обзор · организация</title>
+<meta name="description" content="Дашборд Service Desk организация: KPI, SLA, очередь заявок и активность команды.">
+<script>
+(function(){try{var d=document.documentElement;var t=localStorage.getItem('aurora-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body class="page-shell">
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6Z"/><path d="M12 5v2M12 11v2M12 17v2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6 6 0 0 1 3 5.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V5M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H4V4Z"/><path d="M20 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7V4Z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16l-6 7v6l-4-2v-4L4 6Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
+  <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8"/><path d="M21 17h-6v-6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+
+<div class="app app--dash">
+  <!-- Сайдбар -->
+  <aside class="sidebar" id="app-sidebar" aria-label="Боковая навигация">
+    <a class="sidebar__brand" href="dashboard.html">
+      <span class="sidebar__logo" aria-hidden="true">SD</span>
+      <span>
+        <span class="sidebar__name">Service Desk</span>
+        <span class="sidebar__sub" style="display:block">организация</span>
+      </span>
+    </a>
+
+    <nav class="sidebar__nav" aria-label="Разделы">
+      <p class="sidebar__label">Рабочее пространство</p>
+      <a class="side-nav__item" href="dashboard.html" aria-current="page">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg>
+        Рабочий стол
+      </a>
+      <a class="side-nav__item" href="#tickets">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg>
+        Заявки
+        <span class="side-nav__badge">128</span>
+      </a>
+      <a class="side-nav__item" href="#team">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-users"/></svg>
+        Пользователи
+      </a>
+      <a class="side-nav__item" href="#tickets">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>
+        Активы и доступы
+      </a>
+      <p class="sidebar__label" style="margin-top:var(--sp-4)">Управление</p>
+      <a class="side-nav__item" href="#sla">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg>
+        Отчёты
+      </a>
+      <a class="side-nav__item" href="#tickets">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg>
+        База знаний
+      </a>
+      <a class="side-nav__item" href="#team">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>
+        Настройки
+      </a>
+    </nav>
+
+    <div class="sidebar__foot">
+      <div class="sidebar__user">
+        <span class="avatar avatar--sm avatar--accent" aria-hidden="true">МК</span>
+        <span>
+          <span class="sidebar__user-name" style="display:block">Марина Ковалёва</span>
+          <span class="sidebar__user-role" style="display:block">Администратор</span>
+        </span>
+        <button class="icon-btn" type="button" aria-label="Выйти из системы">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logout"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+  <div class="nav-scrim" data-nav-scrim></div>
+
+  <div class="app__main">
+    <!-- Топбар -->
+    <header class="topbar">
+      <button class="icon-btn topbar__burger" type="button" data-nav-toggle="#app-sidebar" aria-expanded="false" aria-controls="app-sidebar" aria-label="Открыть навигацию">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <nav class="crumbs" aria-label="Хлебные крошки">
+        <a href="dashboard.html">Service Desk</a>
+        <span class="crumbs__sep" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+        <span aria-current="page">Обзор</span>
+      </nav>
+      <div class="topbar__search">
+        <div class="input-group input-group--trailing">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+          <input class="input" type="search" placeholder="Поиск по заявкам и людям" aria-label="Поиск по заявкам и людям (⌘K)">
+          <span class="input-group__trailing"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>
+        </div>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Включить тёмную тему">
+          <svg class="icon icon--sm icon-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon icon--sm icon-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="Уведомления, 3 новых">
+          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg>
+          <span style="position:absolute;top:9px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--danger);border:1.5px solid var(--bg)"></span>
+        </button>
+        <div class="topbar__divider" aria-hidden="true"></div>
+        <div class="dropdown" data-dropdown>
+          <button class="icon-btn" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true" aria-label="МК — профиль: Марина Ковалёва">
+            <span class="avatar avatar--sm avatar--accent" aria-hidden="true">МК</span>
+          </button>
+          <div class="menu" role="menu" aria-label="Профиль">
+            <span class="menu__label">Марина Ковалёва</span>
+            <button class="menu__item" type="button" role="menuitem"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg>Профиль</button>
+            <button class="menu__item" type="button" role="menuitem"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>Настройки<span class="menu__shortcut">⌘,</span></button>
+            <div class="menu__sep"></div>
+            <button class="menu__item menu__item--danger" type="button" role="menuitem"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logout"/></svg>Выйти</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app__content" id="main">
+      <div class="dash-main">
+        <!-- Заголовок -->
+        <div class="dash-head">
+          <div class="dash-head__text">
+            <h1>Обзор</h1>
+            <div class="dash-head__meta">
+              <span>Среда, 4 ноября 2026</span>
+              <span class="status status--done">Все системы в норме</span>
+              <span>Обновлено 2 минуты назад</span>
+            </div>
+          </div>
+          <div class="dash-head__actions">
+            <span class="dash-range"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>Последние 30 дней</span>
+            <button class="btn btn--secondary btn--sm" type="button"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Экспорт</button>
+            <button class="btn btn--primary btn--sm" type="button"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>Новая заявка</button>
+          </div>
+        </div>
+
+        <!-- KPI -->
+        <section class="kpi-grid" aria-label="Ключевые показатели">
+          <article class="kpi kpi--accent">
+            <div class="kpi__head">
+              <span class="kpi__label">Открытые заявки</span>
+              <span class="kpi__icon"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+            </div>
+            <span class="kpi__value">128</span>
+            <div class="kpi__foot">
+              <span class="kpi__delta kpi__delta--up"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend-up"/></svg>12</span>
+              <svg class="kpi__spark" viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark__area" d="M0 26 L12 24 L24 27 L36 20 L48 22 L60 15 L72 18 L84 10 L96 12 L96 34 L0 34 Z"/>
+                <path class="spark__line" d="M0 26 L12 24 L24 27 L36 20 L48 22 L60 15 L72 18 L84 10 L96 12"/>
+                <circle class="spark__dot" cx="96" cy="12" r="2.4"/>
+              </svg>
+            </div>
+          </article>
+          <article class="kpi">
+            <div class="kpi__head">
+              <span class="kpi__label">Средняя реакция</span>
+              <span class="kpi__icon"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></span>
+            </div>
+            <span class="kpi__value">14<span class="kpi__unit">мин</span></span>
+            <div class="kpi__foot">
+              <span class="kpi__delta kpi__delta--down"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend-down"/></svg>3 мин</span>
+              <svg class="kpi__spark spark--copper" viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark__area" d="M0 10 L12 14 L24 11 L36 18 L48 15 L60 21 L72 19 L84 24 L96 22 L96 34 L0 34 Z"/>
+                <path class="spark__line" d="M0 10 L12 14 L24 11 L36 18 L48 15 L60 21 L72 19 L84 24 L96 22"/>
+                <circle class="spark__dot" cx="96" cy="22" r="2.4"/>
+              </svg>
+            </div>
+          </article>
+          <article class="kpi">
+            <div class="kpi__head">
+              <span class="kpi__label">SLA за 30 дней</span>
+              <span class="kpi__icon"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-activity"/></svg></span>
+            </div>
+            <span class="kpi__value">94,2<span class="kpi__unit">%</span></span>
+            <div class="kpi__foot">
+              <span class="kpi__delta kpi__delta--up"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend-up"/></svg>1,8 п.п.</span>
+              <svg class="kpi__spark" viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark__area" d="M0 24 L12 22 L24 25 L36 19 L48 21 L60 14 L72 16 L84 12 L96 13 L96 34 L0 34 Z"/>
+                <path class="spark__line" d="M0 24 L12 22 L24 25 L36 19 L48 21 L60 14 L72 16 L84 12 L96 13"/>
+                <circle class="spark__dot" cx="96" cy="13" r="2.4"/>
+              </svg>
+            </div>
+          </article>
+          <article class="kpi">
+            <div class="kpi__head">
+              <span class="kpi__label">Решено за неделю</span>
+              <span class="kpi__icon"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
+            </div>
+            <span class="kpi__value">342</span>
+            <div class="kpi__foot">
+              <span class="kpi__delta kpi__delta--up"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend-up"/></svg>7,4 %</span>
+              <svg class="kpi__spark spark--copper" viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark__area" d="M0 28 L12 26 L24 22 L36 24 L48 18 L60 20 L72 14 L84 16 L96 9 L96 34 L0 34 Z"/>
+                <path class="spark__line" d="M0 28 L12 26 L24 22 L36 24 L48 18 L60 20 L72 14 L84 16 L96 9"/>
+                <circle class="spark__dot" cx="96" cy="9" r="2.4"/>
+              </svg>
+            </div>
+          </article>
+        </section>
+
+        <!-- Графики -->
+        <section class="dash-grid-main" id="sla" aria-label="Показатели SLA">
+          <article class="dash-card">
+            <div class="dash-card__head">
+              <div>
+                <h2 class="dash-card__title">SLA за последние 30 дней</h2>
+                <p class="dash-card__sub">Доля заявок, закрытых в пределах срока</p>
+              </div>
+              <div class="chart-meta" style="margin:0">
+                <span class="chart-meta__value">94,2 %</span>
+                <span class="chart-meta__delta"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend-up"/></svg>1,8 п.п.</span>
+              </div>
+            </div>
+            <div class="dash-card__body">
+              <svg class="chart" viewBox="0 0 640 248" role="img" aria-label="График SLA с 1 по 30 октября: рост с 91 до 94,2 процента, цель 95 процентов">
+                <g class="chart__grid" aria-hidden="true">
+                  <line x1="36" y1="20" x2="620" y2="20"/>
+                  <line x1="36" y1="65" x2="620" y2="65"/>
+                  <line x1="36" y1="110" x2="620" y2="110"/>
+                  <line x1="36" y1="155" x2="620" y2="155"/>
+                  <line x1="36" y1="200" x2="620" y2="200"/>
+                </g>
+                <g class="chart__axis" aria-hidden="true">
+                  <text x="0" y="24">100</text>
+                  <text x="6" y="69">95</text>
+                  <text x="6" y="114">90</text>
+                  <text x="6" y="159">85</text>
+                  <text x="6" y="204">80</text>
+                  <text x="36" y="234">01.10</text>
+                  <text x="328" y="234" text-anchor="middle">15.10</text>
+                  <text x="620" y="234" text-anchor="end">30.10</text>
+                </g>
+                <line class="chart__target" x1="36" y1="65" x2="620" y2="65" aria-hidden="true"/>
+                <text class="chart__target-label" x="620" y="59" text-anchor="end" aria-hidden="true">цель 95 %</text>
+                <path class="chart__area" d="M36 101 L77.7 92 L119.4 110 L161.1 83 L202.9 74 L244.6 92 L286.3 65 L328 83 L369.7 74 L411.4 56 L453.1 74 L494.9 83 L536.6 65 L578.3 74 L620 72 L620 200 L36 200 Z"/>
+                <path class="chart__line" d="M36 101 L77.7 92 L119.4 110 L161.1 83 L202.9 74 L244.6 92 L286.3 65 L328 83 L369.7 74 L411.4 56 L453.1 74 L494.9 83 L536.6 65 L578.3 74 L620 72"/>
+                <circle class="chart__dot" cx="620" cy="72" r="3.2"/>
+              </svg>
+              <div class="chart-legend">
+                <span><i class="legend-key" aria-hidden="true"></i>SLA, %</span>
+                <span><i class="legend-key legend-key--target" aria-hidden="true"></i>Целевой уровень 95 %</span>
+              </div>
+            </div>
+            <div class="dash-card__foot">
+              <span>Минимум периода — 90,1 % (07.10)</span>
+              <a class="link" href="#tickets">Все отчёты<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+
+          <article class="dash-card">
+            <div class="dash-card__head">
+              <div>
+                <h2 class="dash-card__title">SLA сегодня</h2>
+                <p class="dash-card__sub">128 открытых заявок</p>
+              </div>
+              <button class="icon-btn" type="button" aria-label="Обновить показатели"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-activity"/></svg></button>
+            </div>
+            <div class="dash-card__body">
+              <div class="donut-wrap">
+                <svg class="donut" viewBox="0 0 160 160" role="img" aria-label="94,2 процента заявок в пределах SLA, 5,8 процента просрочено">
+                  <circle class="donut__track" cx="80" cy="80" r="62"/>
+                  <circle class="donut__arc" cx="80" cy="80" r="62" stroke-dasharray="367 390"/>
+                  <text class="donut__value" x="80" y="82" text-anchor="middle">94,2%</text>
+                  <text class="donut__label" x="80" y="100" text-anchor="middle">SLA</text>
+                </svg>
+                <ul class="donut-legend">
+                  <li><i class="donut-legend__key" aria-hidden="true"></i>В норме<span class="donut-legend__num">121</span></li>
+                  <li><i class="donut-legend__key donut-legend__key--muted" aria-hidden="true"></i>Просрочено<span class="donut-legend__num">7</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="dash-card__foot">
+              <span class="status status--work">6 заявок требуют внимания</span>
+              <a class="link" href="#tickets">Разобрать<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </article>
+        </section>
+
+        <!-- Таблица заявок -->
+        <section class="dash-card table-card" id="tickets" aria-label="Очередь заявок">
+          <div class="dash-card__head">
+            <div>
+              <h2 class="dash-card__title">Заявки</h2>
+              <p class="dash-card__sub">128 открытых · 6 просрочено · обновлено 09:42</p>
+            </div>
+            <div class="dash-card__head-actions">
+              <div class="input-group" style="width:220px">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="input" type="search" placeholder="Поиск заявки" aria-label="Поиск заявки" style="height:38px">
+              </div>
+              <button class="btn btn--secondary btn--sm" type="button"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-filter"/></svg>Фильтры</button>
+            </div>
+          </div>
+          <div class="table-card__toolbar">
+            <button class="chip chip--active" type="button" aria-pressed="true">Все <span class="chip__count">128</span></button>
+            <button class="chip" type="button" aria-pressed="false">Мои <span class="chip__count">14</span></button>
+            <button class="chip" type="button" aria-pressed="false">Просроченные <span class="chip__count">6</span></button>
+            <button class="chip" type="button" aria-pressed="false">Без исполнителя <span class="chip__count">3</span></button>
+            <span class="table-search-reset"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Сортировка: по SLA</span>
+          </div>
+          <div class="table-wrap" style="border:0;border-radius:0">
+            <table class="table table--compact">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Тема</th>
+                  <th scope="col">Статус</th>
+                  <th scope="col">Приоритет</th>
+                  <th scope="col">Исполнитель</th>
+                  <th scope="col">Создана</th>
+                  <th scope="col">SLA</th>
+                  <th scope="col"><span class="sr-only">Действия</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">SD-1043</td>
+                  <td><span class="table__title">Нет доступа к корпоративной почте</span><span class="table__sub">Почта · обновление</span></td>
+                  <td><span class="status status--work">В работе</span></td>
+                  <td><span class="badge badge--copper badge--dot">Высокий</span></td>
+                  <td><span class="table__person"><span class="avatar avatar--sm avatar--accent">МК</span>М. Ковалёва</span></td>
+                  <td class="mono">04.11 · 09:14</td>
+                  <td><span class="sla"><span class="sla__time sla__time--warn">2 ч 14 мин</span><span class="sla__track"><span class="sla__fill sla__fill--warn" style="width:62%"></span></span></span></td>
+                  <td><div class="table__actions row-actions"><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1043"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1043"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">SD-1042</td>
+                  <td><span class="table__title">Печать на принтере в 412 кабинете</span><span class="table__sub">Оборудование · заявка</span></td>
+                  <td><span class="status status--open">Открыта</span></td>
+                  <td><span class="badge badge--neutral badge--dot">Средний</span></td>
+                  <td><span class="table__person"><span class="avatar avatar--sm">АП</span>А. Павлов</span></td>
+                  <td class="mono">04.11 · 08:41</td>
+                  <td><span class="sla"><span class="sla__time sla__time--ok">4 ч 02 мин</span><span class="sla__track"><span class="sla__fill" style="width:31%"></span></span></span></td>
+                  <td><div class="table__actions row-actions"><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1042"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1042"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">SD-1041</td>
+                  <td><span class="table__title">Восстановление доступа в 1С</span><span class="table__sub">Доступы · инцидент</span></td>
+                  <td><span class="status status--late">Просрочена</span></td>
+                  <td><span class="badge badge--danger badge--dot">Критический</span></td>
+                  <td><span class="table__person"><span class="avatar avatar--sm avatar--dark">ДБ</span>Д. Белов</span></td>
+                  <td class="mono">03.11 · 14:05</td>
+                  <td><span class="sla"><span class="sla__time sla__time--late">−1 ч 12 мин</span><span class="sla__track"><span class="sla__fill sla__fill--late" style="width:100%"></span></span></span></td>
+                  <td><div class="table__actions row-actions"><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1041"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1041"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">SD-1040</td>
+                  <td><span class="table__title">Замена картриджа в отделении лучевой диагностики</span><span class="table__sub">Оборудование · заявка</span></td>
+                  <td><span class="status status--work">В работе</span></td>
+                  <td><span class="badge badge--neutral badge--dot">Низкий</span></td>
+                  <td><span class="table__person"><span class="avatar avatar--sm avatar--copper">ЕС</span>Е. Сорокина</span></td>
+                  <td class="mono">04.11 · 08:12</td>
+                  <td><span class="sla"><span class="sla__time sla__time--ok">6 ч 40 мин</span><span class="sla__track"><span class="sla__fill" style="width:18%"></span></span></span></td>
+                  <td><div class="table__actions row-actions"><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1040"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1040"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">SD-1039</td>
+                  <td><span class="table__title">Медленная работа АРМ в регистратуре</span><span class="table__sub">Рабочее место · проблема</span></td>
+                  <td><span class="status status--open">Открыта</span></td>
+                  <td><span class="badge badge--copper badge--dot">Высокий</span></td>
+                  <td><span class="table__person"><span class="avatar avatar--sm avatar--accent">МК</span>М. Ковалёва</span></td>
+                  <td class="mono">03.11 · 17:20</td>
+                  <td><span class="sla"><span class="sla__time sla__time--warn">3 ч 15 мин</span><span class="sla__track"><span class="sla__fill sla__fill--warn" style="width:48%"></span></span></span></td>
+                  <td><div class="table__actions row-actions"><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1039"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1039"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">SD-1038</td>
+                  <td><span class="table__title">Продление лицензии на АРМ врача</span><span class="table__sub">Лицензии · заявка</span></td>
+                  <td><span class="status status--done">Решена</span></td>
+                  <td><span class="badge badge--neutral badge--dot">Низкий</span></td>
+                  <td><span class="table__person"><span class="avatar avatar--sm avatar--copper">ЕС</span>Е. Сорокина</span></td>
+                  <td class="mono">03.11 · 15:02</td>
+                  <td><span class="sla"><span class="sla__time sla__time--muted">в срок</span><span class="sla__track"><span class="sla__fill sla__fill--muted" style="width:100%"></span></span></span></td>
+                  <td><div class="table__actions row-actions"><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1038"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1038"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">SD-1037</td>
+                  <td><span class="table__title">Настройка печати на МФУ в приёмном отделении</span><span class="table__sub">Оборудование · заявка</span></td>
+                  <td><span class="status status--done">Решена</span></td>
+                  <td><span class="badge badge--neutral badge--dot">Средний</span></td>
+                  <td><span class="table__person"><span class="avatar avatar--sm">АП</span>А. Павлов</span></td>
+                  <td class="mono">03.11 · 12:48</td>
+                  <td><span class="sla"><span class="sla__time sla__time--muted">в срок</span><span class="sla__track"><span class="sla__fill sla__fill--muted" style="width:100%"></span></span></span></td>
+                  <td><div class="table__actions row-actions"><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1037"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1037"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td class="mono">SD-1036</td>
+                  <td><span class="table__title">Проблема с микрофоном на приёме</span><span class="table__sub">Оборудование · инцидент</span></td>
+                  <td><span class="status status--wait">Ожидает</span></td>
+                  <td><span class="badge badge--neutral badge--dot">Низкий</span></td>
+                  <td><span class="table__person"><span class="avatar avatar--sm avatar--dark">ДБ</span>Д. Белов</span></td>
+                  <td class="mono">03.11 · 11:36</td>
+                  <td><span class="sla"><span class="sla__time sla__time--muted">8 ч 30 мин</span><span class="sla__track"><span class="sla__fill sla__fill--muted" style="width:12%"></span></span></span></td>
+                  <td><div class="table__actions row-actions"><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1036"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button><button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1036"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg>Прокрутите таблицу вправо — страница не сместится</p>
+          <div class="table-card__foot">
+            <span>Показано 1–8 из 128</span>
+            <nav class="pager" aria-label="Пагинация заявок">
+              <button class="pager__btn" type="button" aria-label="Предыдущая страница" disabled><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <button class="pager__btn" type="button" aria-current="page">1</button>
+              <button class="pager__btn" type="button">2</button>
+              <button class="pager__btn" type="button">3</button>
+              <span class="pager__gap">…</span>
+              <button class="pager__btn" type="button">16</button>
+              <button class="pager__btn" type="button" aria-label="Следующая страница"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </nav>
+          </div>
+        </section>
+
+        <!-- Активность и команда -->
+        <section class="dash-grid-bottom" id="team" aria-label="Активность и нагрузка команды">
+          <article class="dash-card">
+            <div class="dash-card__head">
+              <div>
+                <h2 class="dash-card__title">Лента активности</h2>
+                <p class="dash-card__sub">События за последние 2 часа</p>
+              </div>
+              <a class="link" href="#tickets">Все события<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+            <div class="dash-card__body" style="padding-top:var(--sp-4)">
+              <div class="activity-item">
+                <span class="avatar avatar--sm avatar--accent">МК</span>
+                <div class="activity-item__body"><p class="activity-item__text"><b>Марина Ковалёва</b> закрыла SD-1038 «Продление лицензии»</p><p class="activity-item__time">12 минут назад · SLA соблюдён</p></div>
+              </div>
+              <div class="activity-item">
+                <span class="avatar avatar--sm avatar--copper">ЕС</span>
+                <div class="activity-item__body"><p class="activity-item__text"><b>Елена Сорокина</b> оставила комментарий к SD-1043</p><p class="activity-item__time">24 минуты назад · «Доступ восстановлен, проверьте почту»</p></div>
+              </div>
+              <div class="activity-item">
+                <span class="avatar avatar--sm avatar--dark">ДБ</span>
+                <div class="activity-item__body"><p class="activity-item__text"><b>Дмитрий Белов</b> эскалировал SD-1041 руководителю</p><p class="activity-item__time">38 минут назад · причина: просрочен SLA</p></div>
+              </div>
+              <div class="activity-item">
+                <span class="avatar avatar--sm">АП</span>
+                <div class="activity-item__body"><p class="activity-item__text"><b>Артём Павлов</b> взял в работу SD-1042</p><p class="activity-item__time">51 минута назад · выезд в 412 кабинет</p></div>
+              </div>
+              <div class="activity-item">
+                <span class="avatar avatar--sm avatar--accent">МК</span>
+                <div class="activity-item__body"><p class="activity-item__text"><b>Марина Ковалёва</b> создала заявку SD-1043 из портала</p><p class="activity-item__time">2 часа назад · канал «Портал пациента»</p></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="dash-card">
+            <div class="dash-card__head">
+              <div>
+                <h2 class="dash-card__title">Загрузка смены</h2>
+                <p class="dash-card__sub">4 из 6 на линии</p>
+              </div>
+              <span class="badge badge--success badge--dot">Норма</span>
+            </div>
+            <div class="dash-card__body">
+              <div class="team-row">
+                <span class="avatar avatar--sm avatar--accent">МК</span>
+                <div><p class="team-row__name">Марина Ковалёва</p><p class="team-row__role">Администратор</p></div>
+                <span class="team-row__value">68 %</span>
+                <div class="team-row__track"><div class="progress" style="--progress:68%"><div class="progress__bar" style="width:68%"></div></div></div>
+              </div>
+              <div class="team-row" style="margin-top:var(--sp-4)">
+                <span class="avatar avatar--sm">АП</span>
+                <div><p class="team-row__name">Артём Павлов</p><p class="team-row__role">Техник</p></div>
+                <span class="team-row__value">82 %</span>
+                <div class="team-row__track"><div class="progress progress--warning" style="--progress:82%"><div class="progress__bar" style="width:82%"></div></div></div>
+              </div>
+              <div class="team-row" style="margin-top:var(--sp-4)">
+                <span class="avatar avatar--sm avatar--copper">ЕС</span>
+                <div><p class="team-row__name">Елена Сорокина</p><p class="team-row__role">Техник</p></div>
+                <span class="team-row__value">54 %</span>
+                <div class="team-row__track"><div class="progress" style="--progress:54%"><div class="progress__bar" style="width:54%"></div></div></div>
+              </div>
+              <div class="team-row" style="margin-top:var(--sp-4)">
+                <span class="avatar avatar--sm avatar--dark">ДБ</span>
+                <div><p class="team-row__name">Дмитрий Белов</p><p class="team-row__role">Сисадмин</p></div>
+                <span class="team-row__value">91 %</span>
+                <div class="team-row__track"><div class="progress progress--danger" style="--progress:91%"><div class="progress__bar" style="width:91%"></div></div></div>
+              </div>
+            </div>
+            <div class="dash-card__foot">
+              <span>Средняя загрузка 74 %</span>
+              <span class="status status--work">12 заявок в работе</span>
+            </div>
+          </article>
+        </section>
+
+        <div class="dash-footnote">
+          <span>Service Desk 1.39.0 · PostgreSQL 18 · обновлено 04.11.2026, 09:42</span>
+          <span class="status status--done">Все системы в норме</span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../assets/js/kit.js" defer></script>
+</body>
+</html>

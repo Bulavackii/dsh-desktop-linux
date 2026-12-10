@@ -12,11 +12,21 @@ Ed25519-подписью и SHA-256 из подписанного манифес
    Неподписанный или изменённый манифест отвергается до чтения полей.
 3. **Версия.** Сравнивается `release` (semver, например `0.2.3-alpha.4-linux.2`) с версией текущей
    сборки. Обновлением считается только больший semver.
-4. **Скачивание.** `.deb` качается по URL из манифеста (или как GitHub asset с тем же именем) и
+4. **Выбор пакета.** Манифест несёт список `packages`; приложение определяет семейство ОС по
+   `/etc/os-release` (`ID`, `ID_LIKE`, запасной вариант — наличие `dpkg`/`rpm`) и архитектуру по
+   `process.arch`, затем берёт пакет своего формата: `.deb` на Debian/Ubuntu/Astra, `.rpm` на
+   RED OS/ALT/ROSA/Fedora. Если выпуск не содержит пакета для этой машины, обновление не
+   предлагается — вместо «скачали и не поставили» показывается понятная ошибка.
+5. **Скачивание.** Пакет качается по URL из манифеста (или как GitHub asset с тем же именем) и
    сверяется с `size` и `sha256` из подписанного манифеста.
-5. **Установка.** После подтверждения выполняется `pkexec apt-get install -y --reinstall
-   --allow-downgrades <абсолютный путь>`. Пароль спрашивает системный PolicyKit. Приложение
-   перезапускается.
+6. **Установка.** После подтверждения пакет ставится через PolicyKit:
+   `.deb` — `pkexec apt-get install -y --reinstall --allow-downgrades <путь>`;
+   `.rpm` — `pkexec dnf reinstall -y --nogpgcheck <путь>` (RED OS/ROSA), затем `yum reinstall`,
+   `apt-get install --reinstall` (ALT) или `rpm -Uvh --replacepkgs --oldpackage` как запасной путь.
+   `reinstall`/`--replacepkgs` обязательны: версия RPM-пакета равна версии приложения, и обычный
+   `install` для той же NEVRA был бы пустой операцией. Если `pkexec` нет, используется
+   `sudo -n` (когда он настроен), иначе показывается инструкция открыть файл пакета вручную.
+   После установки приложение перезапускается.
 
 Автопроверка: через 30 секунд после старта и далее раз в `intervalHours` (по умолчанию 24 ч).
 При наличии обновления показывается системное уведомление. Ручная проверка — в меню приложения.
@@ -71,18 +81,45 @@ Ed25519-подписью и SHA-256 из подписанного манифес
     "name": "deepseek-harness-0.2.3-alpha.4-linux.2-linux-amd64.deb",
     "size": 361234567,
     "sha256": "0123…"
-  }
+  },
+  "packages": [
+    {
+      "format": "deb",
+      "arch": "amd64",
+      "name": "deepseek-harness-0.2.3-alpha.4-linux.2-linux-amd64.deb",
+      "size": 361234567,
+      "sha256": "0123…"
+    },
+    {
+      "format": "rpm",
+      "arch": "x86_64",
+      "name": "deepseek-harness-0.2.3-alpha.4-linux.2-linux-x86_64.rpm",
+      "size": 358901234,
+      "sha256": "4567…"
+    }
+  ]
 }
 ```
 
-Манифест и подпись создаются `tools/sign-release.mjs`, проверяются `tools/verify-update.mjs`.
+Поле `deb` оставлено для клиентов, поставленных до мультиформатных выпусков: они читают только его.
+Новые клиенты используют `packages`. Один манифест описывает одну архитектуру (`amd64`/`x86_64`
+или `arm64`/`aarch64`); для другой архитектуры публикуется отдельный канал.
 
-## APT-канал (второй способ)
+Манифест и подпись создаются `tools/sign-release.mjs`, проверяются `tools/verify-update.mjs`
+(проверяются все пакеты из списка). Тест канала без секретов:
 
-Канал опубликован на GitHub Pages:
+```sh
+bash build/test/release-channel.sh
+```
 
-- репозиторий: `https://bulavackii.github.io/dsh-desktop-linux`
+## Каналы пакетов (второй способ)
+
+Каналы опубликованы на GitHub Pages одним сайтом:
+
+- APT-репозиторий (корень): `https://bulavackii.github.io/dsh-desktop-linux`
+- RPM-репозиторий: `https://bulavackii.github.io/dsh-desktop-linux/rpm`
 - помощник: `https://bulavackii.github.io/dsh-desktop-linux/install-apt-repo.sh`
+- помощник RPM: `https://bulavackii.github.io/dsh-desktop-linux/rpm/install-rpm-repo.sh`
 
 ```sh
 curl -fsSL https://bulavackii.github.io/dsh-desktop-linux/install-apt-repo.sh | sudo bash
@@ -91,11 +128,25 @@ sudo apt update && sudo apt install deepseek-harness
 sudo apt upgrade
 ```
 
+Для RED OS, ALT (см. ограничение в [OS-MATRIX.md](OS-MATRIX.md)) и ROSA:
+
+```sh
+curl -fsSL https://bulavackii.github.io/dsh-desktop-linux/rpm/install-rpm-repo.sh | sudo bash
+sudo dnf makecache && sudo dnf install deepseek-harness
+# дальше обновления приходят с обычным:
+sudo dnf upgrade
+```
+
+Репозиторий RPM отдаёт подписанный `repodata/repomd.xml` (`repo_gpgcheck=1`); сами пакеты не
+подписаны GPG, их целостность подтверждает Ed25519-манифест встроенного updater'а.
+
 Скрипт-помощник скачивает публичный ключ в `/usr/share/keyrings/dsh-desktop.gpg` и добавляет
-`signed-by`-источник. Пакет называется `deepseek-harness`. Репозиторий пересобирается workflow
-`publish-apt.yml` при каждом новом Release: он берёт `.deb` из релиза, подписывает `InRelease`
-ключом `APT_GPG_PRIVATE_KEY` и выкладывает `dists/` + `pool/` на Pages. Pages хранит один сайт
-(1 ГБ), поэтому канал держит актуальный пакет, а исторические версии остаются в Releases.
+`signed-by`-источник. Пакет называется `deepseek-harness`. Оба репозитория пересобираются одним
+workflow `publish-repos.yml` при каждом новом Release: он берёт `.deb` и `.rpm` из релиза,
+подписывает `InRelease` и `repomd.xml` ключом `APT_GPG_PRIVATE_KEY` и выкладывает APT в корень
+сайта, RPM — в `/rpm`. Один workflow — потому что GitHub Pages публикует один сайт: второй деплой
+затёр бы первый канал. Pages хранит один сайт (1 ГБ), поэтому канал держит актуальный пакет, а
+исторические версии остаются в Releases.
 
 Если нужен свой статический хостинг, используйте тот же генератор:
 
@@ -107,8 +158,18 @@ bash tools/make-apt-repo.sh \
   --gpg-key <FPR> --gpg-home <keyring>
 ```
 
-Каталог (`dists/`, `pool/`, `keyring/`, `install-apt-repo.sh`) выкладывается на любой статический
-хостинг: GitHub Pages, S3, nginx.
+Для RPM — тот же генератор:
+
+```sh
+bash tools/make-rpm-repo.sh \
+  --rpm dist/artifacts/deepseek-harness-*.rpm \
+  --out dist/rpm \
+  --base-url https://<host>/<path>/rpm \
+  --gpg-key <FPR> --gpg-home <keyring>
+```
+
+Каталоги (`dists/`, `pool/`, `keyring/`, `install-apt-repo.sh` и `repodata/`, `Packages/`,
+`install-rpm-repo.sh` для RPM) выкладываются на любой статический хостинг: GitHub Pages, S3, nginx.
 
 ## Ключи подписи
 
@@ -124,16 +185,16 @@ bash tools/make-apt-repo.sh \
 ## Выпуск релиза
 
 ```sh
-# 1. Собрать пакет (в Docker/CI) — build/ci-build.sh
+# 1. Собрать пакеты (в Docker/CI) — build/ci-build.sh (по умолчанию .deb; DSH_BUILD_FORMATS=deb,rpm)
 # 2. Подписать манифест
-node tools/sign-release.mjs --deb dist/artifacts/*.deb \
+node tools/sign-release.mjs --deb dist/artifacts/*.deb --rpm dist/artifacts/*.rpm \
   --release 0.2.3-alpha.4-linux.2 --upstream 0.2.3-alpha.4 \
   --notes-file docs/release-notes/0.2.3-alpha.4-linux.2.md \
   --key secrets/linux-update-private.pem --out dist/update
 # 3. Проверить
 node tools/verify-update.mjs --dir dist/update
-# 4. Опубликовать latest.json, latest.json.sig и .deb в GitHub Release
-gh release create v0.2.3-alpha.4-linux.2 dist/update/* dist/artifacts/*.deb --notes-file ...
+# 4. Опубликовать latest.json, latest.json.sig, .deb и .rpm в GitHub Release
+gh release create v0.2.3-alpha.4-linux.2 dist/update/* --notes-file ...
 ```
 
 Автоматизировано в `.github/workflows/build-linux.yml` (workflow_dispatch с `publish: true` или push

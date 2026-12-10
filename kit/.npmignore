@@ -1,0 +1,12 @@
+assets/
+qa/
+docs/analysis/
+.gitattributes
+.gitignore
+.npmignore
+01-INSTALL.cmd
+install.ps1
+doctor.ps1
+uninstall.ps1
+plugins/**/qa-report.json
+plugins/**/test/

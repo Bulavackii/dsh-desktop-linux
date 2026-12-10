@@ -1,0 +1,4 @@
+# Host half of the local project-memory plugin.
+- insert:
+    - id: project-memory
+      name: dsh-project-memory

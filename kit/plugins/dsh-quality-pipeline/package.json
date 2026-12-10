@@ -1,0 +1,33 @@
+{
+  "name": "dsh-quality-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mission state machine for DSH agents: phases, gates G0..G12, units of work, acceptance checks and an evidence trail, persisted in .dsh/quality/.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib/schema": "./lib/schema.js",
+    "./lib/store": "./lib/store.js",
+    "./lib/machine": "./lib/machine.js",
+    "./lib/acceptance": "./lib/acceptance.js",
+    "./lib/text": "./lib/text.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

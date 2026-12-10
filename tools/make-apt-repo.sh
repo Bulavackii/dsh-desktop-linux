@@ -96,7 +96,7 @@ INSTALL
 chmod 755 "$OUT/install-apt-repo.sh"
 
 echo '==> Self-check'
-gpg "${GPG_ARGS[@]}" --verify "$DIST/InRelease" >/dev/null 2>&1 || true
+gpg "${GPG_ARGS[@]}" --verify "$DIST/InRelease" >/dev/null
 cat "$DIST/Release"
 echo
 echo "APT repository ready: $OUT (package $DEB_NAME, base URL $BASE_URL)"

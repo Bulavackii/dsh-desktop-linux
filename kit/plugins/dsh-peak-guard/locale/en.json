@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Peak-price guard",
+    "description": "Shows a red notice while DeepSeek peak hours double the token price: the reason, the current window in your local time, a live countdown and a recommendation when to come back."
+  }
+}

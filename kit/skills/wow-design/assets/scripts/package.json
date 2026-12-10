@@ -1,0 +1,30 @@
+{
+  "name": "design-qa",
+  "version": "1.1.0",
+  "description": "Инструменты визуального QA для WOW-дизайна DSH: скриншоты через CDP, axe-аудит, валидатор портативного пакета",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "audit": "node audit.mjs",
+    "validate": "node validate-package.mjs",
+    "fixtures": "node fixtures/make-fixtures.mjs",
+    "test:capture": "node capture.mjs fixtures/test.html --name fixture --out ../../tmp/qa-artifacts",
+    "test:audit": "node audit.mjs fixtures/test.html --name fixture-test --out ../../tmp/qa-artifacts",
+    "test:audit-broken": "node audit.mjs fixtures/broken.html --name fixture-broken --out ../../tmp/qa-artifacts",
+    "test:validate-ok": "node validate-package.mjs fixtures/package-ok",
+    "test:validate-bad": "node validate-package.mjs fixtures/package-bad"
+  },
+  "keywords": [
+    "dsh",
+    "design-qa",
+    "screenshots",
+    "playwright",
+    "axe-core",
+    "accessibility"
+  ],
+  "dependencies": {
+    "axe-core": "^4.14.0",
+    "playwright-core": "^1.64.1"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-memory-bridge",
+    "description": "GitHub-only synchronisation of DSH project-memory dossiers between workstations through your own private repository: every machine signs in with its own GitHub account (gh CLI), three-way merge, conflicts resolved by mouse in Settings, no tokens, no commands needed."
+  }
+}

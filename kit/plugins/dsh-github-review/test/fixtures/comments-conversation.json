@@ -1,0 +1,23 @@
+[
+  {
+    "id": "IC_kwDOExample1",
+    "author": { "login": "reviewer2" },
+    "body": "Overall approach looks safe. Is the diff cap enforced before the string is built?",
+    "createdAt": "2026-11-09T10:05:00Z",
+    "url": "https://github.com/Bulavackii/dsh-desktop-kit/pull/42#issuecomment-1"
+  },
+  {
+    "id": "IC_kwDOExample2",
+    "author": { "login": "maintainer" },
+    "body": "Yes — the streaming runner keeps at most maxBytes + 4 KiB, then the tail is cut on a line boundary.",
+    "createdAt": "2026-11-09T10:07:00Z",
+    "url": "https://github.com/Bulavackii/dsh-desktop-kit/pull/42#issuecomment-2"
+  },
+  {
+    "id": "IC_kwDOExample3",
+    "author": { "login": "pr-ci-dev" },
+    "body": "Tests for the byte cap land in this PR too.",
+    "createdAt": "2026-11-09T10:09:00Z",
+    "url": "https://github.com/Bulavackii/dsh-desktop-kit/pull/42#issuecomment-3"
+  }
+]

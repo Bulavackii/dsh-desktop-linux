@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "cases": [
+    { "topic": "запись к врачу через госуслуги", "pack": "gov", "mustInclude": "gosuslugi.ru" },
+    { "topic": "приказ 118н действующая редакция", "pack": "law", "mustInclude": "pravo.gov.ru" },
+    { "topic": "клинические рекомендации по гипертонии", "pack": "med", "mustInclude": "minzdrav.gov.ru" },
+    { "topic": "численность населения Москвы", "pack": "stats", "mustInclude": "rosstat.gov.ru" },
+    { "topic": "систематический обзор лечения", "pack": "science", "mustInclude": "pubmed.ncbi.nlm.nih.gov" }
+  ]
+}

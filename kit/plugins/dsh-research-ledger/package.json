@@ -1,0 +1,25 @@
+{
+  "name": "dsh-research-ledger",
+  "version": "1.0.0",
+  "description": "Evidence ledger for DSH web research: claims, public sources, dates, link verification, stale/single-source/contested warnings, with a prompt summary.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib": "./lib/ledger.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "version": "2.40.1",
+  "measuredAt": "2026-12-10T12:35:45.344Z",
+  "command": "npm run measure",
+  "machine": {
+    "platform": "linux x64",
+    "os": "Linux 7.0.0-48-generic",
+    "cpu": "Intel(R) Core(TM) i3-7100T CPU @ 3.40GHz",
+    "cores": 4,
+    "ramGb": 7.1,
+    "node": "v24.24.0"
+  },
+  "metrics": {
+    "plugins": 22,
+    "skills": 38,
+    "skillCatalogTokens": 61611,
+    "skillReferenceTokens": 235236,
+    "skillCoreBudget": 6000,
+    "skillCoreMaxTokens": 2906,
+    "skillCoreMaxName": "visual-studio",
+    "docsFiles": 98,
+    "readmeBytes": 46295,
+    "readmeEnBytes": 14831,
+    "tarballBytes": 14799901,
+    "unpackedBytes": 19967689,
+    "tarballEntries": 700,
+    "tarballName": "dsh-desktop-kit-2.40.1.tgz"
+  }
+}

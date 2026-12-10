@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Project memory",
+    "description": "Local long-term memory per project: a compact dossier digest is injected into every new chat, the model can read/update the dossier with the project_memory tool, and every work turn appends an automatic journal entry."
+  }
+}

@@ -1,0 +1,13 @@
+[
+  { "url": "https://github.com/Bulavackii/dsh-desktop-kit.git", "expected": { "host": "github.com", "owner": "Bulavackii", "name": "dsh-desktop-kit", "slug": "Bulavackii/dsh-desktop-kit" } },
+  { "url": "https://github.com/Bulavackii/dsh-desktop-kit", "expected": { "host": "github.com", "owner": "Bulavackii", "name": "dsh-desktop-kit", "slug": "Bulavackii/dsh-desktop-kit" } },
+  { "url": "git@github.com:Bulavackii/dsh-desktop-kit.git", "expected": { "host": "github.com", "owner": "Bulavackii", "name": "dsh-desktop-kit", "slug": "Bulavackii/dsh-desktop-kit" } },
+  { "url": "ssh://git@github.com/Bulavackii/dsh-desktop-kit.git", "expected": { "host": "github.com", "owner": "Bulavackii", "name": "dsh-desktop-kit", "slug": "Bulavackii/dsh-desktop-kit" } },
+  { "url": "git://github.com/Bulavackii/dsh-desktop-kit.git", "expected": { "host": "github.com", "owner": "Bulavackii", "name": "dsh-desktop-kit", "slug": "Bulavackii/dsh-desktop-kit" } },
+  { "url": "git@ghe.example.com:team/repo.git", "expected": { "host": "ghe.example.com", "owner": "team", "name": "repo", "slug": "team/repo" } },
+  { "url": "https://user:s3cret@github.com/o/n.git", "expected": { "host": "github.com", "owner": "o", "name": "n", "slug": "o/n" } },
+  { "url": "C:\\work\\dsh-desktop-kit", "expected": null },
+  { "url": "https://github.com/only-owner", "expected": null },
+  { "url": "not a remote url", "expected": null },
+  { "url": "", "expected": null }
+]

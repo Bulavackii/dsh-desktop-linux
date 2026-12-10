@@ -1,0 +1,31 @@
+{
+  "name": "dsh-remote-ops",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Typed ssh/scp for DSH agents: host profiles in .dsh/hosts.json, argv-only commands, destructive-action confirmation, sha256 sync and cross-host state diff.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib/hosts": "./lib/hosts.js",
+    "./lib/ssh": "./lib/ssh.js",
+    "./lib/state": "./lib/state.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

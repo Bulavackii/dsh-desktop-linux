@@ -1,0 +1,20 @@
+{
+  "name": "dsh-agent-extensions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": {
+      "default": "./index.js"
+    },
+    "./client": {
+      "default": "./client.js"
+    },
+    "./package.json": {
+      "default": "./package.json"
+    }
+  },
+  "description": "Project-local hooks, custom agents, commands and safe checkpoints for DeepSeek Harness — Claude Code-like extensibility.",
+  "license": "MIT"
+}

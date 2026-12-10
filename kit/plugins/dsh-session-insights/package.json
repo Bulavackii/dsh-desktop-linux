@@ -1,0 +1,18 @@
+{
+  "name": "dsh-session-insights",
+  "version": "1.0.0",
+  "description": "Local, read-only search and digest across DSH session transcripts: previous decisions, recurring errors, user design rules and tool adoption — no network, no upload.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib": "./lib/sessions.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "README.md"
+  ]
+}
