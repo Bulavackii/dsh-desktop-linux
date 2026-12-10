@@ -125,3 +125,41 @@
    `NPM_TOKEN` остаётся там, пока он не добавлен в общий репозиторий.
 
 Что осталось: приёмка на реальных Astra Linux / RED OS / ALT / ROSA (нужны VM с лицензиями) и arm64-канал.
+
+## Приёмка 0.2.3-alpha.4-linux.4 (2026-12-10, Docker-матрица)
+
+Итог: **11 окружений, 10 зелёных**. Все прогоны — чистая среда, пакет ставится системным
+менеджером из реальных репозиториев дистрибутива, GUI под Xvfb, редактор, CLI, sandbox.
+
+| Окружение | Пакет | Результат |
+|---|---|---|
+| Ubuntu 22.04 | deb | PASS 23/23 |
+| Ubuntu 24.04 | deb | PASS 23/23 |
+| Debian 12 | deb | PASS 23/23 |
+| Debian 13 (t64) | deb | PASS 23/23 |
+| Debian 10 = база Astra 1.7, glibc 2.28 | deb | PASS 23/23 |
+| Fedora 40 | rpm (capabilities) | PASS 20/20 |
+| Fedora 41 | rpm (capabilities) | PASS 20/20 |
+| Rocky Linux 9 = прокси RED OS 8 | rpm (capabilities) | PASS 20/20 |
+| AlmaLinux 8 = пол glibc 2.28 | rpm (capabilities) | PASS 20/20 |
+| ALT Linux p10 | rpm (alt-вариант) | PASS 20/20 |
+| ALT Linux p11 (Sisyphus) | rpm (alt-вариант) | FAIL: в образе нет `libpthread.so.0`; `apt-get install glibc-pthread` — и приложение работает |
+
+Найденные и исправленные дефекты:
+
+1. `libdbusmenu-glib` не существует в EL/Fedora (пакет называется `libdbusmenu`) → RPM-зависимости
+   переведены на SONAME-возможности `libgtk-3.so.0()(64bit)` и т. п.; для ALT добавлен отдельный
+   вариант с ALT-именами (`libgtk+3`, `libalsa`, `libdbusmenu`, `libgbm`), потому что apt-rpm не
+   умеет resolver capability-зависимостей. Манифест несёт `variant: alt`, установщик и updater
+   выбирают его по `ID` из `/etc/os-release`.
+2. Конфликт build-id: пакет ставил `/usr/lib/.build-id/…`, совпадающий с `libXau` на AlmaLinux 8 →
+   `%_build_id_links none`, build-id-ссылки больше не создаются.
+3. `in-container.sh`: не обновлял списки APT на чистом образе (Debian 13/10), не работал без `su`
+   (ALT), не знал про отсутствие `xvfb-run` в ALT (Xvfb есть) — добавлены apt-get update, runuser/
+   setpriv-fallback, минимальный `xvfb-run`, PATH-обёртка для абсолютного launcher ALT.
+4. Deb- и rpm-приёмка сведены в один format-aware скрипт; добавлены `qa-provision.sh` (deb/fedora/el/
+   alt), `Dockerfile.qa-generic`, `build/test/run-matrix.ps1`; сборка выпускает три пакета.
+
+Не проверено вживую (нет доступа к лицензионным образам вендоров): Astra SE, RED OS, ROSA.
+Их базы покрыты прокси-прогонами Debian 10/12, Rocky 9 и AlmaLinux 8; пакеты для них собираются и
+подписаны. ALT p11 — rolling Sisyphus, требует `glibc-pthread` (одна команда).

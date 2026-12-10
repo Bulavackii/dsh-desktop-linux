@@ -45,6 +45,9 @@ case "$family" in
     apt-get install -y \
       xorg-xvfb xauth xdotool ImageMagick openbox dbus-tools fontconfig fonts-ttf-dejavu
     rm -rf /var/lib/apt/lists/*
+    # ALT's apt recreates the partial directory lazily; without it the later `apt-get update`
+    # inside the acceptance run fails with "Lists directory ... is missing".
+    mkdir -p /var/lib/apt/lists/partial
     ;;
   *)
     echo "unknown family: $family" >&2

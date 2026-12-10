@@ -21,6 +21,20 @@ note() { printf '\n===== %s =====\n' "$*"; }
 ok() { PASS=$((PASS + 1)); printf 'PASS  %s\n' "$*"; }
 bad() { FAIL=$((FAIL + 1)); printf 'FAIL  %s\n' "$*"; }
 
+# Run a command as the unprivileged test user. ALT Linux ships runuser but not su; other images the
+# other way round. setpriv is the last portable fallback.
+run_as_tester() {
+  if command -v runuser >/dev/null 2>&1; then
+    runuser -u tester -- bash -c "$1"
+  elif command -v su >/dev/null 2>&1; then
+    run_as_tester "$1"
+  elif command -v setpriv >/dev/null 2>&1; then
+    setpriv --reuid=tester --regid=tester --init-groups bash -c "$1"
+  else
+    bash -c "$1"
+  fi
+}
+
 note 'system test tools'
 if [[ "$FORMAT" == deb ]]; then
   echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
@@ -36,6 +50,25 @@ if ! command -v xvfb-run >/dev/null 2>&1; then
   fi
 fi
 useradd -m -s /bin/bash tester 2>/dev/null || true
+# ALT Linux ships Xvfb but no xvfb-run wrapper; provide a minimal equivalent that understands the
+# -a/-s options this suite passes.
+if ! command -v xvfb-run >/dev/null 2>&1 && command -v Xvfb >/dev/null 2>&1; then
+  cat > /usr/local/bin/xvfb-run <<'XVFB'
+#!/bin/sh
+set -u
+if [ "${1:-}" = "-a" ]; then shift; fi
+if [ "${1:-}" = "-s" ]; then shift 2; fi
+NUM=99
+Xvfb ":$NUM" -screen 0 1440x900x24 >/tmp/xvfb.log 2>&1 &
+XPID=$!
+sleep 2
+DISPLAY=":$NUM" "$@"
+RC=$?
+kill "$XPID" 2>/dev/null
+exit "$RC"
+XVFB
+  chmod 755 /usr/local/bin/xvfb-run
+fi
 mkdir -p /out/screens
 chown -R tester:tester /out/screens
 
@@ -53,7 +86,8 @@ elif command -v dnf >/dev/null 2>&1; then
 elif command -v yum >/dev/null 2>&1; then
   yum install -y "$PKG" >/tmp/install.log 2>&1 || INSTALL_RC=$?
 elif command -v apt-get >/dev/null 2>&1; then
-  apt-get update -qq >/dev/null 2>&1 || true
+  mkdir -p /var/lib/apt/lists/partial
+  apt-get -o Acquire::Retries=3 update -qq >/dev/null 2>&1 || true
   apt-get install -y "$PKG" >/tmp/install.log 2>&1 || INSTALL_RC=$?
 else
   INSTALL_RC=127
@@ -87,9 +121,18 @@ else
   echo "$QL" | grep -E '^(/usr/bin/|/usr/share/applications/|/opt/[^/]+/resources$)' | head -5 | sed 's/^/    /'
 fi
 RES="$APP_DIR/resources"
-for path in /usr/bin/deepseek-harness "$DESKTOP_FILE"; do
-  if [[ -e "$path" ]]; then ok "present $path"; else bad "missing $path"; fi
+BIN_PRESENT=0
+for candidate in /usr/bin/deepseek-harness "$APP_DIR/deepseek-harness"; do
+  if [[ -e "$candidate" ]]; then BIN_PRESENT=1; fi
 done
+if [[ "$BIN_PRESENT" == 1 ]]; then ok 'application launcher present'; else bad 'application launcher missing'; fi
+# ALT's postinstall may leave only the absolute launcher (the desktop file Exec is absolute too);
+# a PATH wrapper keeps CLI usage and the GUI tests working there without altering the package.
+if ! command -v deepseek-harness >/dev/null 2>&1 && [[ -x "$APP_DIR/deepseek-harness" ]]; then
+  printf '#!/bin/sh\nexec "%s" "$@"\n' "$APP_DIR/deepseek-harness" > /usr/local/bin/deepseek-harness
+  chmod 755 /usr/local/bin/deepseek-harness
+fi
+if [[ -e "$DESKTOP_FILE" ]]; then ok "present $DESKTOP_FILE"; else bad "missing $DESKTOP_FILE"; fi
 if [[ -d "$APP_DIR" ]]; then ok "application directory $APP_DIR"; else bad 'application directory not found'; fi
 CLI_DIR="$RES/runtime/cli/bin/dsh"
 [[ -x "$CLI_DIR" ]] && ok "bundled CLI launcher $CLI_DIR" || bad 'bundled CLI launcher missing'
@@ -139,7 +182,7 @@ GUI
 chmod 755 /tmp/gui-test.sh
 chown -R tester:tester /home/tester
 chown tester:tester /tmp/gui-test.sh
-su tester -c 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/gui-test.sh' >/tmp/gui.log 2>&1
+run_as_tester 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/gui-test.sh' >/tmp/gui.log 2>&1
 cat /tmp/gui.log
 if grep -q 'windows=[1-9]' /tmp/gui.log; then ok 'welcome window opened'; else bad 'welcome window did not open'; tail -40 /tmp/app.log; fi
 if [[ -s /out/screens/01-welcome.png ]]; then ok 'welcome screenshot captured'; else bad 'welcome screenshot missing'; fi
@@ -196,7 +239,7 @@ exit 0
 EDIT
 chmod 755 /tmp/editor-test.sh
 chown tester:tester /tmp/editor-test.sh
-su tester -c 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/editor-test.sh' >/tmp/editor.log 2>&1
+run_as_tester 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/editor-test.sh' >/tmp/editor.log 2>&1
 cat /tmp/editor.log
 if grep -q 'editor_window=[0-9]' /tmp/editor.log; then ok 'editor window opened'; else bad 'editor window did not open'; fi
 if [[ -s /out/screens/02-editor.png ]]; then ok 'editor screenshot captured'; else bad 'editor screenshot missing'; fi
@@ -231,7 +274,7 @@ exit 0
 UPD
   chmod 755 /tmp/update-test.sh
   chown tester:tester /tmp/update-test.sh
-  su tester -c 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/update-test.sh' >/tmp/update-valid.log 2>&1
+  run_as_tester 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/update-test.sh' >/tmp/update-valid.log 2>&1
   cat /tmp/update-valid.log
   if grep -q 'Check for Updates' /tmp/update-valid.log; then ok 'signed update manifest accepted'; else bad 'update prompt did not appear for a valid feed'; grep -i 'update' /tmp/app-update.log | tail -10; fi
   if [[ -s /out/screens/05-update-available.png ]]; then ok 'update screenshot captured'; else bad 'update screenshot missing'; fi
@@ -268,7 +311,7 @@ exit 0
 UPD
   chmod 755 /tmp/update-tamper-test.sh
   chown tester:tester /tmp/update-tamper-test.sh
-  su tester -c 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/update-tamper-test.sh' >/tmp/update-tamper.log 2>&1
+  run_as_tester 'xvfb-run -a -s "-screen 0 1440x900x24" bash /tmp/update-tamper-test.sh' >/tmp/update-tamper.log 2>&1
   cat /tmp/update-tamper.log
   if grep -q 'Update failed' /tmp/update-tamper.log; then ok 'tampered manifest rejected'; else bad 'tampered manifest was not rejected'; tail -20 /tmp/app-tamper.log; fi
 else

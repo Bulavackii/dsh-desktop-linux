@@ -118,3 +118,21 @@ uname -m                     # x86_64 / aarch64
 - RED OS: 8.0.3 и поддержка 7.3 до 31.12.2026, dnf/polkit — [redos.red-soft.ru](https://redos.red-soft.ru/) — проверено 2026-12-10.
 - ALT: p10 glibc 2.32, p11 2.38, apt-rpm — [basealt.ru](https://www.basealt.ru/) — проверено 2026-12-10.
 - РОСА 12 (glibc 2.33) и РОСА 13 (2.40, IMA) — [rosalinux.ru](https://www.rosalinux.ru/) — проверено 2026-12-10.
+
+## Фактические результаты приёмки (2026-12-10, linux.4)
+
+Проверено в Docker (пакет установлен и запущен в чистой среде, GUI/редактор/CLI/sandbox):
+
+- **Ubuntu 22.04, Ubuntu 24.04, Debian 12, Debian 13** — `.deb`, 23/23 PASS.
+- **Debian 10 (база Astra 1.7, glibc 2.28)** — `.deb`, 23/23 PASS: ядро приложения работает,
+  распознавание речи недоступно (нужна glibc 2.32) — совпадает с ограничением №1.
+- **Fedora 40/41, Rocky Linux 9 (прокси RED OS 8)** — `.rpm`, 20/20 PASS.
+- **AlmaLinux 8 (пол glibc 2.28)** — `.rpm`, 20/20 PASS (после устранения build-id-конфликта).
+- **ALT Linux p10** — `.rpm` ALT-вариант, 20/20 PASS.
+- **ALT Linux p11 (Sisyphus)** — установка успешна, но запуск требует `glibc-pthread`
+  (`apt-get install glibc-pthread`); в p11 убран `libpthread.so.0` из базового набора ALT.
+- **Astra Linux SE 1.8** — база Debian 12 покрыта прогоном; на реальном образе проверить Parsec/ЗПС.
+- **ROSА 12/13, RED OS 7.3/8** — реальные образы недоступны без корпоративной авторизации;
+  базы покрыты Rocky 9 / AlmaLinux 8 / Debian 10. Пакеты собираются и подписаны.
+- **ALT p11, ROSA 13 (IMA)** — политики целостности могут блокировать сторонние бинарники;
+  для аттестованных ИС нужна подпись пакета ключами вендора (организационный шаг).
