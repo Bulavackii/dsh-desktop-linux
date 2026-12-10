@@ -1,0 +1,96 @@
+name: build-linux-arm64
+
+# Native arm64 build of the Linux packages on GitHub's arm64 runner.
+# The amd64 workflow publishes the Release; this one builds and uploads the arm64 .deb/.rpm so the
+# signed update manifest can carry both machine architectures.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release stamp (semver), e.g. 0.2.3-alpha.4-linux.5
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-linux-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DSH_BUILD_FORMATS: deb,rpm
+
+jobs:
+  build:
+    # GitHub-hosted arm64 runner; free for public repositories.
+    runs-on: ubuntu-22.04-arm
+    timeout-minutes: 240
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24.22.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+
+      - name: Install pnpm 11.28.5
+        run: npm install -g pnpm@11.28.5
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates curl xz-utils git python3 python3-venv build-essential pkg-config \
+            fakeroot dpkg-dev file unzip xvfb libgtk-3-0 libnotify4 libnss3 libxtst6 xdg-utils \
+            libatspi2.0-0 libuuid1 libsecret-1-0 libgbm1 libasound2 libxss1 \
+            rpm
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-dsh-v0.2.3-alpha.4-${{ hashFiles('vendor/port/patches/*.patch', 'pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-${{ runner.arch }}-dsh-v0.2.3-alpha.4-
+
+      - name: Verify release tooling
+        run: |
+          set -euo pipefail
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -n1 bash -n
+          node --test overlay/test/linux-update-packages.test.mjs
+
+      - name: Resolve release stamp
+        id: release
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_RELEASE:-}" ]; then
+            echo "release=${INPUT_RELEASE}" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=0.2.3-alpha.4-linux.${GITHUB_RUN_NUMBER:-1}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build packages
+        env:
+          DSH_BUILD_REPO: ${{ github.workspace }}
+          DSH_BUILD_ROOT: ${{ github.workspace }}/.build
+          DSH_BUILD_OUT: ${{ github.workspace }}/dist
+          DSH_LINUX_RELEASE: ${{ steps.release.outputs.release }}
+        run: bash build/ci-build.sh
+
+      - name: Free the build tree
+        run: rm -rf .build .recon releases
+
+      - name: Upload arm64 packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-linux-arm64-${{ steps.release.outputs.release }}
+          path: |
+            dist/artifacts/*.deb
+            dist/artifacts/*.rpm
+            dist/build-info.json
+          if-no-files-found: error

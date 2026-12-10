@@ -79,10 +79,13 @@ function parsePackageSpec(spec) {
     console.error(`--package must be format:arch:path, got ${spec}`)
     process.exit(2)
   }
+  const rawFormat = spec.slice(0, first)
+  const format = rawFormat === 'rpm-alt' ? 'rpm' : rawFormat
   return {
-    format: spec.slice(0, first),
+    format,
     arch: spec.slice(first + 1, second),
     path: spec.slice(second + 1),
+    ...(rawFormat === 'rpm-alt' ? { variant: 'alt' } : {}),
   }
 }
 
@@ -121,14 +124,7 @@ if (values.appimage !== undefined) {
   process.exit(2)
 }
 
-const architectures = new Set(requested.map(request => MACHINE_ARCH[request.arch] ?? request.arch))
-if (architectures.size > 1) {
-  console.error(
-    `one manifest carries one machine architecture, got ${[...architectures].join(', ')}; ` +
-    'publish a separate architecture channel instead (channel: stable-arm64)',
-  )
-  process.exit(2)
-}
+// One signed manifest may carry both machine architectures: the updater selects by its own arch.
 
 const notes = values['notes-file'] !== undefined
   ? (await readFile(values['notes-file'], 'utf8')).trim()
@@ -199,7 +195,7 @@ await writeFile(join(values.out, 'SHA256SUMS'), `${checksums.join('\n')}\n`, { m
 
 console.log(JSON.stringify({
   release: values.release,
-  arch: [...architectures][0],
+  arch: [...new Set(requested.map(request => MACHINE_ARCH[request.arch] ?? request.arch))].join('+'),
   packages: packages.map(entry => ({ format: entry.format, name: entry.assetName, size: entry.size, variant: entry.variant })),
   out: values.out,
 }, null, 2))
