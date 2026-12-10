@@ -116,6 +116,13 @@ jobs:
           DSH_LINUX_RELEASE: ${{ steps.release.outputs.release }}
         run: bash build/ci-build.sh
 
+      - name: Free the build tree
+        run: |
+          set -euo pipefail
+          # Everything needed is already in dist/; the upstream build tree is several GB.
+          rm -rf .build .recon releases
+          df -h .
+
       - name: Inspect packages
         run: |
           set -euo pipefail
@@ -169,14 +176,6 @@ jobs:
           node tools/sign-release.mjs "${args[@]}"
           rm -f "$key"
 
-      - name: Enforce the glibc support budget
-        run: |
-          set -euo pipefail
-          # Astra Linux SE 1.7 and RED OS 7.x are glibc 2.28 systems; the speech engine may need 2.32.
-          for package in dist/artifacts/*.deb dist/artifacts/*.rpm; do
-            [ -f "$package" ] || continue
-            bash build/test/glibc-gate.sh --package "$package" --max-glibc 2.28 --speech-max-glibc 2.32
-          done
 
       - name: Verify update channel
         run: |
@@ -193,6 +192,15 @@ jobs:
             dist/update/*
             dist/build-info.json
           if-no-files-found: error
+
+      - name: Enforce the glibc support budget
+        run: |
+          set -euo pipefail
+          # Astra Linux SE 1.7 and RED OS 7.x are glibc 2.28 systems; the speech engine may need 2.32.
+          for package in dist/artifacts/*.deb dist/artifacts/*.rpm; do
+            [ -f "$package" ] || continue
+            bash build/test/glibc-gate.sh --package "$package" --max-glibc 2.28 --speech-max-glibc 2.32
+          done
 
       - name: Publish GitHub Release
         if: ${{ inputs.publish || github.ref_type == 'tag' }}
