@@ -49,6 +49,19 @@
 - ~1,5 ГБ свободного места, права администратора для установки;
 - Node.js, pnpm, Docker и Python на машине не нужны — runtime уже в пакете.
 
+## Зависимости пакетов
+
+- **`.deb`** объявляет альтернативы, поэтому один пакет подходит и старым, и новым базам:
+  `libgtk-3-0t64 | libgtk-3-0`, `libatspi2.0-0t64 | libatspi2.0-0`, `libasound2t64 | libasound2`
+  (переименование `t64` есть только в Debian 13 / Ubuntu 24.04, в Astra 1.7/1.8 и Debian 12 остаются
+  классические имена). Плюс `libgbm1`, `libsecret-1-0`, `libuuid1`, `libxtst6`, `xdg-utils`.
+- **`.rpm`** объявляет простые имена без boolean-синтаксиса: `gtk3`, `libnotify`, `nss`, `libXtst`,
+  `xdg-utils`, `at-spi2-core`, `libuuid`, `libsecret`, `alsa-lib`, `libdbusmenu-glib`. Последние три
+  Electron загружает через `dlopen`, поэтому автоскан ELF их не видит (без них — пустое меню трея,
+  нет звука, не работает keyring).
+- На ALT Linux имена пакетов отличаются от EL: ставьте файл через `apt-get install ./…rpm` и проверяйте
+  `apt-cache depends`.
+
 ## Ограничения, которые нужно знать
 
 1. **Astra Linux SE 1.7 (glibc 2.28).** Ядро приложения работает, но встроенный движок распознавания
