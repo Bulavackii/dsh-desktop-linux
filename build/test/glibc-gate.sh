@@ -68,7 +68,9 @@ pass "scanning $ROOT (core <= $MAX_GLIBC, speech <= $SPEECH_MAX_GLIBC)"
 
 # Highest GLIBC_x.y symbol version referenced by one ELF file; empty for non-ELF.
 max_glibc() {
-  readelf --version-info "$1" 2>/dev/null | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -Vu | tail -1
+  # `grep` returns 1 when a binary references no GLIBC symbols (static or non-glibc ELF); under
+  # `set -euo pipefail` that must not abort the gate — an empty answer is data, not an error.
+  readelf --version-info "$1" 2>/dev/null | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -Vu | tail -1 || true
 }
 
 version_gt() {
