@@ -120,23 +120,27 @@ jobs:
         run: |
           set -euo pipefail
           ls -la dist/artifacts
+          # File listings go to a file first: piping dpkg-deb/rpm straight into grep|head closes the
+          # pipe early, the tool dies with SIGPIPE and `set -o pipefail` fails the step.
           for deb in dist/artifacts/*.deb; do
             [ -f "$deb" ] || continue
             echo "== deb control =="
             dpkg-deb -f "$deb"
+            dpkg-deb -c "$deb" > "$RUNNER_TEMP/deb-list.txt"
             echo "== deb desktop entries =="
-            dpkg-deb -c "$deb" | grep -E 'applications/|bin/' | head -n 20
-            test -n "$(dpkg-deb -c "$deb" | grep 'applications/deepseek-harness.desktop' || true)"
-            test -n "$(dpkg-deb -c "$deb" | grep 'resources/runtime/primary-runtime' | head -n 1)"
+            grep -E 'applications/|bin/' "$RUNNER_TEMP/deb-list.txt" | sed -n '1,20p'
+            grep -q 'applications/deepseek-harness.desktop' "$RUNNER_TEMP/deb-list.txt"
+            grep -q 'resources/runtime/primary-runtime' "$RUNNER_TEMP/deb-list.txt"
           done
           for rpm in dist/artifacts/*.rpm; do
             [ -f "$rpm" ] || continue
             echo "== rpm metadata =="
             rpm -qip "$rpm"
             echo "payload compressor: $(rpm -qp --qf '%{PAYLOADCOMPRESSOR}' "$rpm")"
-            rpm -qlp "$rpm" | grep -E 'applications/|/usr/bin/|resources/runtime/primary-runtime' | head -n 20
-            test -n "$(rpm -qlp "$rpm" | grep 'applications/deepseek-harness.desktop' || true)"
-            test -n "$(rpm -qlp "$rpm" | grep 'resources/runtime/primary-runtime' | head -n 1)"
+            rpm -qlp "$rpm" > "$RUNNER_TEMP/rpm-list.txt"
+            grep -E 'applications/|/usr/bin/|resources/runtime/primary-runtime' "$RUNNER_TEMP/rpm-list.txt" | sed -n '1,20p'
+            grep -q 'applications/deepseek-harness.desktop' "$RUNNER_TEMP/rpm-list.txt"
+            grep -q 'resources/runtime/primary-runtime' "$RUNNER_TEMP/rpm-list.txt"
           done
 
       - name: Sign update manifest
