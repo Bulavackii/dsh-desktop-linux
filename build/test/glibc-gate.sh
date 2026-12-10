@@ -40,6 +40,9 @@ trap 'rm -rf "$WORK"' EXIT
 
 unpack_package() {
   local package="$1" target="$2"
+  # The rpm branch cd's into the target directory, so the package path must be absolute first:
+  # dist/artifacts/... is relative to the repository root, not to the extraction directory.
+  package="$(cd "$(dirname "$package")" && pwd)/$(basename "$package")"
   mkdir -p "$target"
   case "$package" in
     *.deb)
