@@ -182,7 +182,7 @@ manifest_sha() {
 }
 
 if [[ "$FAMILY" == "deb" ]]; then EXPECTED="$(manifest_sha deb "$DEB_ARCH")"; else EXPECTED="$(manifest_sha rpm "$RPM_ARCH")"; fi
-if [[ -z "$EXPECTED" ]]; then
+if [[ -z "$EXPECTED" ]] && ! grep -q '"packages"' "$MANIFEST"; then
   # Manifest written before multi-package releases: the single deb object is the only package.
   EXPECTED="$(grep -o '"sha256": "[0-9a-f]*"' "$MANIFEST" 2>/dev/null | head -n 1 | cut -d'"' -f4)"
 fi
@@ -191,6 +191,12 @@ if [[ -n "$EXPECTED" && "$ED25519_VERIFY" != "1" ]]; then
   EXPECTED=""
 fi
 if [[ -z "$EXPECTED" && "$ED25519_VERIFY" == "1" ]]; then
+  # A multi-package manifest that has no entry for this machine must fail loudly: silently falling
+  # back to the first hash used to make an unsupported architecture try to download a missing asset.
+  if grep -q '"packages"' "$MANIFEST"; then
+    AVAILABLE="$(grep -oE '"format": "[a-z]+"|"arch": "[a-z0-9_]+"' "$MANIFEST" | paste - - | sed 's/"format": //; s/"arch": //; s/"//g; s/\t/\//' | tr '\n' ' ')"
+    fail "release ${ASSET} does not contain a package for ${FAMILY}/${HUMAN_ARCH}. Published: ${AVAILABLE:-unknown}. Build for this architecture from source or report it in the issue tracker."
+  fi
   fail "the signed manifest has no ${FAMILY} package named ${ASSET}"
 fi
 

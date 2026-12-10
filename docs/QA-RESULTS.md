@@ -93,3 +93,35 @@
 3. RED OS 8, ROSA 12+: `dnf install --nogpgcheck`, повторная установка (`dnf reinstall`).
 4. ALT Linux 10/11: `apt-get install ./…rpm`, зависимости `libgtk+3`-имен.
 5. ARM64 (Baikal-M): сборка на native arm64 runner и запуск; публикуемого канала пока нет.
+
+## Выпуск 0.2.3-alpha.4-linux.2 — подтверждение канала (2026-12-10)
+
+Собран из `master` workflow `build-linux` (run 48567155388), опубликован GitHub Release
+[v0.2.3-alpha.4-linux.2](https://github.com/Bulavackii/dsh-desktop-linux/releases/tag/v0.2.3-alpha.4-linux.2),
+репозитории — workflow `publish-repos` (run 48574274208).
+
+| Артефакт | Размер | SHA-256 (совпадает с подписанным манифестом) |
+|---|---|---|
+| `deepseek-harness-linux-amd64.deb` | 339 818 260 | `7df5e0c6…fc28bf` |
+| `deepseek-harness-linux-x86_64.rpm` | 290 469 401 | `b73bb4d7…770d4c` |
+| `latest.json` + `latest.json.sig` | 5 009 + 89 | Ed25519, проверено встроенным ключом |
+
+Проверки на этом выпуске:
+
+1. **Сборка обоих пакетов** из зафиксированного upstream `dsh-v0.2.3-alpha.4` (commit `da0d9842…`) — `.deb` и `.rpm`
+   собраны за один проход (`DSH_BUILD_FORMATS=deb,rpm`), внутри пакета прошли smoke-тесты Office-конвертации,
+   CLI-плагинов и `dsh web`.
+2. **glibc-гейт** по 133 ELF-бинарникам каждого пакета: худшее требование ядра — **2.28**, движка речи
+   (`sherpa-onnx.node`) — **2.32**. Это эмпирически подтверждает пол матрицы: Astra 1.7 / RED OS 7.3 (glibc 2.28)
+   совместимы, речь на них недоступна.
+3. **Канал обновлений**: `node tools/verify-update.mjs` с production-ключом → `OK 0.2.3-alpha.4-linux.2 (deb + rpm)`,
+   размеры и SHA-256 обоих пакетов совпали.
+4. **Установщик**: `install.sh` с подписанным манифестом выбрал и проверил `.deb` для Ubuntu и Astra x86_64,
+   `.rpm` для RED OS; для arm64 (пакет не публикуется) выдал понятную ошибку со списком опубликованных форматов.
+5. **Живые каналы**: APT `InRelease` подписан, `Packages.gz` содержит `deepseek-harness 0.2.3~alpha.4` с зависимостями
+   `libgtk-3-0t64 | libgtk-3-0`, `libasound2t64 | libasound2`; RPM `repodata/repomd.xml` + подпись и
+   `deepseek-harness.repo` с `repo_gpgcheck=1` отдаются по HTTPS.
+6. **npm**: `dsh-desktop-kit@2.40.1` опубликован (latest) из bridge-workflow старого репозитория — токен
+   `NPM_TOKEN` остаётся там, пока он не добавлен в общий репозиторий.
+
+Что осталось: приёмка на реальных Astra Linux / RED OS / ALT / ROSA (нужны VM с лицензиями) и arm64-канал.
