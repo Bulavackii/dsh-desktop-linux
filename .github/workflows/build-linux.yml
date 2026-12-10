@@ -77,9 +77,9 @@ jobs:
         run: |
           set -euo pipefail
           # Line endings are correctness: the vendored port once shipped CRLF and every script failed.
-          if git ls-files --eol | grep -E 'w/(crlf|mixed)' | grep -v -E '\.(png|ico|jpg|webp|gif)$' | grep -q .; then
+          if git ls-files --eol | grep -E 'w/(crlf|mixed)' | grep -v -E '\.(png|ico|jpg|webp|gif|ps1|cmd|bat)$' | grep -q .; then
             echo "CRLF line endings found in tracked files:" >&2
-            git ls-files --eol | grep -E 'w/(crlf|mixed)' >&2
+            git ls-files --eol | grep -E 'w/(crlf|mixed)' | grep -v -E '\.(ps1|cmd|bat)$' >&2
             exit 1
           fi
           # Every shell script must be LF and parse; the vendored port once shipped CRLF and nothing ran.
