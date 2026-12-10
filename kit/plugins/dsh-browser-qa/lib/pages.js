@@ -326,7 +326,7 @@ export async function withSession(options, fn) {
   const session = await ChromeSession.start({
     executablePath: detected.path,
     kind: detected.kind,
-    timeoutMs: options.launchTimeoutMs ?? 15_000,
+    timeoutMs: options.launchTimeoutMs ?? 30_000,
   });
   const detach = signalCleanupAttach(options.signal, () => {
     session.close().catch(() => {});

@@ -7,7 +7,7 @@
 Отрицательный результат тоже результат: если метрика ухудшилась, она остаётся в таблице — с новой датой и честным объяснением, а не удаляется.
 
 <!-- MEASURED:START -->
-Версия **2.40.1** · замер 2026-12-10T12:35:45.344Z · Linux 7.0.0-48-generic · Intel(R) Core(TM) i3-7100T CPU @ 3.40GHz · 4 потоков · 7.1 ГБ RAM · Node v24.24.0.
+Версия **2.40.2** · замер 2026-12-10T15:12:26.530Z · Linux 7.0.0-48-generic · Intel(R) Core(TM) i3-7100T CPU @ 3.40GHz · 4 потоков · 7.1 ГБ RAM · Node v24.24.0.
 
 | Метрика | Значение | Как измерено |
 |---|---:|---|
@@ -16,10 +16,10 @@
 | Каталог навыков, токенов | 61611 | node tools/skill-cost.mjs |
 | references, токенов | 235236 | node tools/skill-cost.mjs |
 | Самое тяжёлое ядро | 2906 (visual-studio) | бюджет 6000 токенов |
-| Документов в docs/ | 98 | tools/measure.mjs → docs/**/*.md |
+| Документов в docs/ | 99 | tools/measure.mjs → docs/**/*.md |
 | README.md, байт | 46295 | stat README.md |
 | README.en.md, байт | 14831 | stat README.en.md |
-| Tarball, байт | 14799901 | npm pack --dry-run --json |
-| Файлов в tarball | 700 | npm pack --dry-run --json |
-| Распакованный размер, байт | 19967689 | npm pack --dry-run --json |
+| Tarball, байт | 14800881 | npm pack --dry-run --json |
+| Файлов в tarball | 701 | npm pack --dry-run --json |
+| Распакованный размер, байт | 19975065 | npm pack --dry-run --json |
 <!-- MEASURED:END -->

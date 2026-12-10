@@ -1,4 +1,4 @@
-# DSH Desktop Kit 2.40.1
+# DSH Desktop Kit 2.40.2
 
 **Русский** · [English](README.en.md)
 
@@ -6,7 +6,7 @@
 
 `22 плагина` · `38 навыков` · `14 ролей` · `7 пресетов` · `14 гейтов` · `0 внешних runtime-зависимостей`
 
-![DSH Desktop Kit 2.39: полный перенос без лимитов](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.40.1/docs/images/hero-2.39.png)
+![DSH Desktop Kit 2.39: полный перенос без лимитов](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.40.2/docs/images/hero-2.39.png)
 
 ---
 
@@ -25,9 +25,9 @@
 ## Быстрый старт
 
 ```powershell
-# в DSH: Плагины → Add plugin → dsh-desktop-kit@2.40.1
+# в DSH: Плагины → Add plugin → dsh-desktop-kit@2.40.2
 # или из терминала:
-dsh plugin --profile desktop add dsh-desktop-kit@2.40.1
+dsh plugin --profile desktop add dsh-desktop-kit@2.40.2
 ```
 
 После установки перезапустите окно DSH (`Ctrl+R`). Проверка:
@@ -230,7 +230,7 @@ node tools/e2e-http.mjs         # живой web + API
 
 ## Что внутри
 
-![Карта возможностей: 22 плагина по слоям](https://unpkg.com/dsh-desktop-kit@2.40.1/docs/images/capability-map-2.30.png)
+![Карта возможностей: 22 плагина по слоям](https://unpkg.com/dsh-desktop-kit@2.40.2/docs/images/capability-map-2.30.png)
 
 *Один пакет закрывает полный контур: качество, агенты, навыки, ops, знания, безопасность и платформу.*
 
@@ -248,7 +248,7 @@ node tools/e2e-http.mjs         # живой web + API
 
 ## Миссия качества
 
-![Схема миссии качества: 7 фаз, 14 гейтов, evidence](https://unpkg.com/dsh-desktop-kit@2.40.1/docs/images/quality-pipeline-2.30.png)
+![Схема миссии качества: 7 фаз, 14 гейтов, evidence](https://unpkg.com/dsh-desktop-kit@2.40.2/docs/images/quality-pipeline-2.30.png)
 
 `quality_gate` превращает «сделай премиально» в исполняемое состояние:
 
@@ -400,7 +400,7 @@ i18n_sync action=check lang=ar
 
 MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 + PKCE; sampling через approval-карточку DSH; elicitation через Accept/Decline; tools/resources/prompts, health и статусы. Секреты — в `~/.dsh/mcp.secrets.json`, trust — только вручную.
 
-![Настройки MCP: серверы, tools, trust](https://unpkg.com/dsh-desktop-kit@2.40.1/plugins/dsh-mcp-manager/screenshots/settings-1440.png)
+![Настройки MCP: серверы, tools, trust](https://unpkg.com/dsh-desktop-kit@2.40.2/plugins/dsh-mcp-manager/screenshots/settings-1440.png)
 
 *Настройки → MCP: серверы, health, tools и ручной trust.*
 
@@ -423,7 +423,7 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 - **Sandbox** — Job Objects; файловая/сетевая изоляция не заявляется.
 - **Данные** — `.dsh/` в проекте; транскрипты `0600`; PII и секреты не попадают в board.
 
-![Права: жёсткие правила, защищённые пути и пресеты DSH](https://unpkg.com/dsh-desktop-kit@2.40.1/plugins/dsh-guardrails/screenshots/permissions-1440.png)
+![Права: жёсткие правила, защищённые пути и пресеты DSH](https://unpkg.com/dsh-desktop-kit@2.40.2/plugins/dsh-guardrails/screenshots/permissions-1440.png)
 
 *Настройки → Права: эффективные правила, защищённые пути и статус hooks.*
 
