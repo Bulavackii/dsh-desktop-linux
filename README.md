@@ -226,3 +226,18 @@ docs/                   установка, обновления, безопас
 
 «DeepSeek Harness» — товарный знак DeepSeek. Проект использует название только для описания
 совместимости; он не является официальным продуктом и не аффилирован с DeepSeek.
+
+### ARM64 (Байкал-М и другие arm64-системы)
+
+Начиная с релиза `0.2.3-alpha.4-linux.5` публикуются arm64-пакеты; `install.sh` сам выбирает
+архитектуру по `uname -m`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Bulavackii/dsh-desktop-linux/master/install.sh | sudo bash
+```
+
+Прямые ссылки: [deepseek-harness-linux-arm64.deb](https://github.com/Bulavackii/dsh-desktop-linux/releases/latest/download/deepseek-harness-linux-arm64.deb),
+[deepseek-harness-linux-aarch64.rpm](https://github.com/Bulavackii/dsh-desktop-linux/releases/latest/download/deepseek-harness-linux-aarch64.rpm)
+(рядом — `.sha256`). Встроенный updater и подписанный манифест несут обе архитектуры.
+APT/dnf-репозитории на GitHub Pages пока публикуют только amd64; для arm64 используйте
+`.deb`/`.rpm` из Releases или `install.sh`.

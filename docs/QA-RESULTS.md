@@ -163,3 +163,23 @@
 Не проверено вживую (нет доступа к лицензионным образам вендоров): Astra SE, RED OS, ROSA.
 Их базы покрыты прокси-прогонами Debian 10/12, Rocky 9 и AlmaLinux 8; пакеты для них собираются и
 подписаны. ALT p11 — rolling Sisyphus, требует `glibc-pthread` (одна команда).
+
+## ARM64 — приёмка (2026-12-10, linux.5)
+
+Сборка — нативно на GitHub arm64-раннере (`ubuntu-22.04-arm`), workflow `build-linux-arm64.yml`:
+`deepseek-harness-0.2.3-alpha.4-linux.5-linux-arm64.deb` (317 369 352 байт) и
+`…-linux-aarch64.rpm` (270 675 189 байт), ALT-вариант aarch64, подписаны в общий multi-arch
+манифест вместе с amd64.
+
+Нативная приёмка (`test-arm64.yml`, прогон 48643950220) — **PASS**:
+
+- `sudo apt-get install ./deepseek-harness-linux-arm64.deb` → пакет `0.2.3~alpha.4`, Architecture `arm64`;
+- CLI: `dsh --version` → `0.2.3-alpha.4`, `dsh plugin --help` работает, встроенный Node отвечает;
+- GUI: окно приветствия открылось под Xvfb (`windows=1`), скриншот снят;
+- `rpm -qip` для aarch64-RPM: Name/Version/Architecture и Requires корректны;
+- `install.sh` выбирает `deepseek-harness-linux-arm64.deb` из подписанного манифеста (`VERIFY OK`);
+- ALT aarch64: `install.sh` выбирает `deepseek-harness-linux-alt-aarch64.rpm`.
+
+Под qemu-user (Docker `--platform linux/arm64`) установка arm64-пакетов проходит, но Electron
+падает с SIGTRAP — это ограничение эмуляции, а не пакета; поэтому GUI проверен на нативном
+arm64-раннере.
