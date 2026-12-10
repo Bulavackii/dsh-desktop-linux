@@ -16,7 +16,7 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
   ca-certificates curl xz-utils git python3 python3-venv build-essential pkg-config \
   fakeroot dpkg-dev file unzip xvfb libgtk-3-0 libnotify4 libnss3 libxtst6 xdg-utils \
-  libatspi2.0-0 libuuid1 libsecret-1-0 libgbm1 libasound2 libxss1 >/dev/null
+  libatspi2.0-0 libuuid1 libsecret-1-0 libgbm1 libasound2 libxss1 rpm >/dev/null
 echo ok
 
 NODE_ROOT=/opt/node

@@ -1,5 +1,5 @@
 /**
- * Signed in-app updates for the Linux .deb build.
+ * Signed in-app updates for the Linux packages (.deb on Debian/Ubuntu/Astra, .rpm on RED OS/ALT/ROSA).
  *
  * The official updater covers Windows and macOS only: a Linux artifact carries no update feed,
  * no embedded policy channel and no electron-updater platform integration. This module adds a
@@ -7,7 +7,8 @@
  *
  * - releases are described by a Ed25519-signed JSON manifest whose signature covers the manifest
  *   bytes; a manifest that does not verify is rejected before any field is used;
- * - the downloaded `.deb` must match the size and SHA-256 pinned by the signed manifest;
+ * - the downloaded package must match the size and SHA-256 pinned by the signed manifest, and the
+ *   manifest itself selects the artifact for the running distribution family and architecture;
  * - installation is explicit, never silent: the user confirms, and the package manager runs
  *   through PolicyKit (`pkexec apt-get install`) with an absolute file path and no shell;
  * - feeds must be HTTPS (or a local `file:` directory for air-gapped machines); plain HTTP is
@@ -19,7 +20,7 @@
  */
 import { spawn } from 'node:child_process'
 import { createHash, createPublicKey, verify as verifyEd25519 } from 'node:crypto'
-import { createReadStream } from 'node:fs'
+import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { chmod, copyFile, mkdir, mkdtemp, open, readFile, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
@@ -27,11 +28,21 @@ import { fileURLToPath } from 'node:url'
 import { app, BrowserWindow, dialog, Notification, shell, type MessageBoxOptions } from 'electron'
 import { gt, valid } from 'semver'
 import { LINUX_UPDATE_CURRENT_RELEASE, LINUX_UPDATE_PUBLIC_KEY } from './linux-update-key.ts'
+import {
+  FAMILY_PROBES,
+  familyFromOsRelease,
+  installCommands,
+  parsePackages,
+  selectPackage,
+  type DetectedFamily,
+  type ReleasePackage,
+} from './linux-update-packages.ts'
 
 const DEFAULT_GITHUB_OWNER = 'Bulavackii'
 const DEFAULT_GITHUB_REPO = 'dsh-desktop-linux'
 const MAX_MANIFEST_BYTES = 1024 * 1024
-const MAX_DEB_BYTES = 2 * 1024 * 1024 * 1024
+const MAX_PACKAGE_BYTES = 2 * 1024 * 1024 * 1024
+const OS_RELEASE_FILE = '/etc/os-release'
 const USER_AGENT = `dsh-desktop-linux/${app.getVersion()}`
 const DISABLE_ENV = 'DSH_DESKTOP_LINUX_UPDATE_DISABLE'
 const CONFIG_ENV = 'DSH_DESKTOP_LINUX_UPDATE_CONFIG'
@@ -53,7 +64,7 @@ interface UrlSource {
   readonly token?: string
 }
 
-/** Where the signed manifest and the `.deb` live. */
+/** Where the signed manifest and the packages live. */
 type UpdateSource = GitHubSource | UrlSource
 
 /** A validated local feed configuration. */
@@ -72,19 +83,26 @@ interface ReleaseManifest {
   readonly channel: string
   readonly publishedAt: string
   readonly notes: string
-  readonly deb: {
+  /**
+   * Legacy single-package field. It stays in every manifest that ships a Debian package so a
+   * client installed before multi-format releases keeps updating; new code reads `packages`.
+   */
+  readonly deb?: {
     readonly name: string
     readonly size: number
     readonly sha256: string
     readonly url?: string
   }
+  /** Every package this release ships, at least one entry. */
+  readonly packages: readonly ReleasePackage[]
 }
 
-/** A manifest that passed signature validation, plus the means to fetch its `.deb`. */
+/** A manifest that passed signature validation, plus the package chosen for this machine. */
 interface ResolvedUpdate {
   readonly manifest: ReleaseManifest
-  readonly debUrl: string
-  readonly debHeaders: Record<string, string>
+  readonly package: ReleasePackage
+  readonly packageUrl: string
+  readonly packageHeaders: Record<string, string>
 }
 
 /** Resolved state used by dialogs and notifications. */
@@ -201,19 +219,39 @@ function parseManifest(value: unknown): ReleaseManifest {
   if (typeof channel !== 'string') throw new Error('manifest: invalid channel')
   if (typeof publishedAt !== 'string') throw new Error('manifest: invalid publication time')
   if (typeof notes !== 'string') throw new Error('manifest: invalid notes')
-  if (!record(deb)) throw new Error('manifest: missing package')
-  const { name, size, sha256, url } = deb
-  if (typeof name !== 'string' || !name.endsWith('.deb') || basename(name) !== name) {
-    throw new Error('manifest: invalid package name')
+  const packages = parsePackages(value.packages)
+  let legacyDeb: ReleaseManifest['deb']
+  if (record(deb)) {
+    const { name, size, sha256, url } = deb
+    if (typeof name !== 'string' || !name.endsWith('.deb') || basename(name) !== name) {
+      throw new Error('manifest: invalid package name')
+    }
+    if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0 || size > MAX_PACKAGE_BYTES) {
+      throw new Error('manifest: invalid package size')
+    }
+    if (typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/u.test(sha256)) throw new Error('manifest: invalid checksum')
+    if (url !== undefined && typeof url !== 'string') throw new Error('manifest: invalid package URL')
+    legacyDeb = { name, size, sha256, ...(typeof url === 'string' ? { url } : {}) }
   }
-  if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0 || size > MAX_DEB_BYTES) {
-    throw new Error('manifest: invalid package size')
+  for (const entry of packages) {
+    if (entry.size > MAX_PACKAGE_BYTES) throw new Error('manifest: invalid package size')
   }
-  if (typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/u.test(sha256)) throw new Error('manifest: invalid checksum')
-  if (url !== undefined && typeof url !== 'string') throw new Error('manifest: invalid package URL')
+  /* A manifest written before multi-format releases carries only the top-level `deb` object. */
+  if (packages.length === 0 && legacyDeb !== undefined) {
+    packages.push({
+      format: 'deb',
+      arch: 'amd64',
+      name: legacyDeb.name,
+      size: legacyDeb.size,
+      sha256: legacyDeb.sha256,
+      ...(legacyDeb.url === undefined ? {} : { url: legacyDeb.url }),
+    })
+  }
+  if (packages.length === 0) throw new Error('manifest: missing package')
   return {
     schema: 1, release, upstreamVersion, channel, publishedAt, notes,
-    deb: { name, size, sha256, ...(typeof url === 'string' ? { url } : {}) },
+    ...(legacyDeb === undefined ? {} : { deb: legacyDeb }),
+    packages,
   }
 }
 
@@ -389,9 +427,10 @@ async function resolveGithub(source: GitHubSource): Promise<ResolvedUpdate> {
   const manifest = parseManifest(manifestValue)
   // Releases also carry the raw build artifact beside the release-named copy; only the exact
   // package named by the signed manifest may be downloaded.
-  const debAsset = assets.find(asset => asset.name === manifest.deb.name)
-  if (debAsset === undefined) throw new Error('release feed: the package named by the manifest is missing')
-  return { manifest, debUrl: String(debAsset.url), debHeaders: assetHeaders }
+  const chosen = choosePackage(manifest)
+  const packageAsset = assets.find(asset => asset.name === chosen.name)
+  if (packageAsset === undefined) throw new Error('release feed: the package named by the manifest is missing')
+  return { manifest, package: chosen, packageUrl: String(packageAsset.url), packageHeaders: assetHeaders }
 }
 
 /** Resolve a static signed feed, including relative package URLs beside the manifest. */
@@ -409,24 +448,28 @@ async function resolveUrlFeed(source: UrlSource): Promise<ResolvedUpdate> {
   verifyManifest(manifestBytes, signature)
   const manifestValue: unknown = JSON.parse(manifestBytes.toString('utf8'))
   const manifest = parseManifest(manifestValue)
-  let debUrl: string
-  if (manifest.deb.url !== undefined) {
-    debUrl = new URL(manifest.deb.url, feedUrl).href
+  const chosen = choosePackage(manifest)
+  let packageUrl: string
+  if (chosen.url !== undefined) {
+    packageUrl = new URL(chosen.url, feedUrl).href
   } else if (feedUrl.protocol === 'file:') {
-    debUrl = new URL(manifest.deb.name, feedUrl).href
+    packageUrl = new URL(chosen.name, feedUrl).href
   } else {
     throw new Error('release feed: manifest has no package URL')
   }
-  if (!/^https:/u.test(debUrl) && !/^file:/u.test(debUrl)) throw new Error('release feed: package URL must be https or file')
-  return { manifest, debUrl, debHeaders: auth }
+  if (!/^https:/u.test(packageUrl) && !/^file:/u.test(packageUrl)) {
+    throw new Error('release feed: package URL must be https or file')
+  }
+  return { manifest, package: chosen, packageUrl, packageHeaders: auth }
 }
 
 /** Download a verified package into a private temporary directory. */
 async function downloadPackage(update: AvailableUpdate, onProgress: (fraction: number) => void): Promise<string> {
   const directory = await mkdtemp(join(tmpdir(), 'dsh-desktop-update-'))
-  const path = join(directory, update.stub.manifest.deb.name)
-  if (update.stub.debUrl.startsWith('file:')) {
-    await copyFile(fileURLToPath(update.stub.debUrl), path)
+  const chosen = update.stub.package
+  const path = join(directory, chosen.name)
+  if (update.stub.packageUrl.startsWith('file:')) {
+    await copyFile(fileURLToPath(update.stub.packageUrl), path)
     const hash = createHash('sha256')
     let total = 0
     for await (const chunk of createReadStream(path)) {
@@ -434,16 +477,16 @@ async function downloadPackage(update: AvailableUpdate, onProgress: (fraction: n
       total += value.byteLength
       hash.update(value)
     }
-    if (total !== update.stub.manifest.deb.size) throw new Error('package download failed: size mismatch')
-    if (hash.digest('hex') !== update.stub.manifest.deb.sha256) throw new Error('package checksum mismatch')
+    if (total !== chosen.size) throw new Error('package download failed: size mismatch')
+    if (hash.digest('hex') !== chosen.sha256) throw new Error('package checksum mismatch')
     return path
   }
   const handle = await open(path, 'w', 0o600)
   const hash = createHash('sha256')
   let total = 0
   try {
-    const response = await fetch(update.stub.debUrl, {
-      headers: { 'user-agent': USER_AGENT, ...update.stub.debHeaders },
+    const response = await fetch(update.stub.packageUrl, {
+      headers: { 'user-agent': USER_AGENT, ...update.stub.packageHeaders },
       redirect: 'follow',
       signal: AbortSignal.timeout(30 * 60_000),
     })
@@ -455,10 +498,10 @@ async function downloadPackage(update: AvailableUpdate, onProgress: (fraction: n
         if (next.done) break
         const value = next.value
         total += value.byteLength
-        if (total > update.stub.manifest.deb.size) throw new Error('package download failed: size mismatch')
+        if (total > chosen.size) throw new Error('package download failed: size mismatch')
         hash.update(value)
         await handle.write(value)
-        onProgress(Math.min(1, total / update.stub.manifest.deb.size))
+        onProgress(Math.min(1, total / chosen.size))
       }
     } finally {
       reader.releaseLock()
@@ -466,8 +509,8 @@ async function downloadPackage(update: AvailableUpdate, onProgress: (fraction: n
   } finally {
     await handle.close()
   }
-  if (total !== update.stub.manifest.deb.size) throw new Error('package download failed: incomplete file')
-  if (hash.digest('hex') !== update.stub.manifest.deb.sha256) throw new Error('package checksum mismatch')
+  if (total !== chosen.size) throw new Error('package download failed: incomplete file')
+  if (hash.digest('hex') !== chosen.sha256) throw new Error('package checksum mismatch')
   return path
 }
 
@@ -482,16 +525,66 @@ function run(command: string, args: readonly string[]): Promise<{ readonly code:
 
 /** Install the downloaded package through PolicyKit; fall back to opening it in the package manager. */
 async function installPackage(path: string): Promise<{ readonly ok: boolean; readonly detail: string }> {
-  // --reinstall is required because the Debian version tracks the upstream application version:
-  // consecutive Linux releases share it, and dpkg would otherwise consider the update a no-op.
-  const result = await run('pkexec', ['apt-get', 'install', '-y', '--reinstall', '--allow-downgrades', path])
-  if (result.code === 0) return { ok: true, detail: '' }
-  return {
-    ok: false,
-    detail: result.error !== undefined
-      ? `pkexec is unavailable: ${result.error}`
-      : `apt-get exited with status ${String(result.code)}`,
+  const family = detectPackageFamily()
+  if (family === 'unknown') {
+    return { ok: false, detail: `unsupported Linux distribution: no package manager for ${path}` }
   }
+  // The Debian branch keeps --reinstall because the package version tracks the upstream application
+  // version: consecutive Linux releases share it, and dpkg would otherwise consider the update a
+  // no-op. --nogpgcheck on RPM branches is safe here: the bytes were verified against the signed
+  // manifest above, and the packages themselves are unsigned community builds.
+  const commands = installCommands(family, path, commandExists)
+  if (commands.length === 0) {
+    return { ok: false, detail: `no package manager found for ${family} packages` }
+  }
+  // PolicyKit is the supported path; `sudo -n` is a fallback for systems where the policy agent is
+  // missing but passwordless sudo is configured (common on minimal server images used as desktops).
+  const privilege = commandExists('pkexec') ? ['pkexec'] : commandExists('sudo') ? ['sudo', '-n'] : []
+  if (privilege.length === 0) {
+    return { ok: false, detail: 'pkexec (PolicyKit) and sudo are both unavailable, so the package cannot be installed automatically' }
+  }
+  let lastFailure = ''
+  for (const [command, ...args] of commands) {
+    const result = await run(privilege[0] ?? 'pkexec', [...privilege.slice(1), command ?? '', ...args])
+    if (result.code === 0) return { ok: true, detail: '' }
+    if (result.error !== undefined) return { ok: false, detail: `${privilege[0]} could not start: ${result.error}` }
+    lastFailure = `${command} exited with status ${String(result.code)}`
+  }
+  return { ok: false, detail: lastFailure }
+}
+
+/** Resolve a command through PATH, mirroring what the package manager invocation needs. */
+function commandExists(command: string): boolean {
+  const pathValue = process.env.PATH ?? ''
+  return pathValue.split(':').some(directory => {
+    if (directory.length === 0) return false
+    return existsSync(join(directory, command))
+  })
+}
+
+/** Detect the package family of the running distribution, with binary probes as the last resort. */
+function detectPackageFamily(): DetectedFamily {
+  try {
+    const family = familyFromOsRelease(readFileSync(OS_RELEASE_FILE, 'utf8'))
+    if (family !== 'unknown') return family
+  } catch {
+    /* os-release is absent on a few images; binary probes below still decide. */
+  }
+  for (const probe of FAMILY_PROBES) {
+    if (probe.paths.some(path => existsSync(path))) return probe.family
+  }
+  return 'unknown'
+}
+
+/** Choose the package this machine should download, or explain why none fits. */
+function choosePackage(manifest: ReleaseManifest): ReleasePackage {
+  const family = detectPackageFamily()
+  const chosen = selectPackage(manifest.packages, family, process.arch)
+  if (chosen !== undefined) return chosen
+  throw new Error(
+    `release feed: no package for ${family} (${process.arch}); ` +
+    `the release ships ${manifest.packages.map(entry => `${entry.format}/${entry.arch}`).join(', ')}`,
+  )
 }
 
 /** Dependencies supplied by the desktop main process. */

@@ -1,0 +1,150 @@
+name: publish-repos
+
+# Builds the signed static package repositories from the assets of an already published GitHub
+# Release and deploys them to GitHub Pages:
+#
+#   <pages-root>/            signed APT repository  (Debian, Ubuntu, Astra Linux)
+#   <pages-root>/rpm/        signed RPM repository  (RED OS, ALT Linux, ROSA, Fedora)
+#
+# Clients then update with `apt upgrade` / `dnf upgrade`.
+#
+# Required secret: APT_GPG_PRIVATE_KEY (armored private key whose fingerprint signs both repositories).
+# The matching public key is published inside each repository and imported by its install script.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (defaults to the latest release)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG:-}" ]; then
+            tag="$INPUT_TAG"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing package repositories for $tag"
+
+      - name: Download release manifest and packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'latest.json' --dir dist/release
+          DEB_NAME="$(jq -r '[(.packages // [])[] | select(.format == "deb") | .name] + [.deb.name // empty] | map(select(. != null)) | first // empty' dist/release/latest.json)"
+          RPM_NAME="$(jq -r '[(.packages // [])[] | select(.format == "rpm") | .name] | first // empty' dist/release/latest.json)"
+          echo "deb: ${DEB_NAME:-<none>}"
+          echo "rpm: ${RPM_NAME:-<none>}"
+          if [ -n "$DEB_NAME" ]; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$DEB_NAME" --dir dist/release
+          fi
+          if [ -n "$RPM_NAME" ]; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$RPM_NAME" --dir dist/release
+          fi
+          DEB_ARCH="$(jq -r '[(.packages // [])[] | select(.format == "deb") | .arch] | first // "amd64"' dist/release/latest.json)"
+          RPM_ARCH="$(jq -r '[(.packages // [])[] | select(.format == "rpm") | .arch] | first // "x86_64"' dist/release/latest.json)"
+          { echo "deb_name=$DEB_NAME"; echo "rpm_name=$RPM_NAME";
+            echo "deb_arch=$DEB_ARCH"; echo "rpm_arch=$RPM_ARCH"; } >> "$GITHUB_OUTPUT"
+          ls -la dist/release
+
+      - name: Install signing tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gnupg dpkg-dev apt-utils ca-certificates rpm createrepo-c
+
+      - name: Sign package repositories
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          DEB_NAME: ${{ steps.release.outputs.deb_name }}
+          RPM_NAME: ${{ steps.release.outputs.rpm_name }}
+          DEB_ARCH: ${{ steps.release.outputs.deb_arch }}
+          RPM_ARCH: ${{ steps.release.outputs.rpm_arch }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APT_GPG_PRIVATE_KEY:-}" ]; then
+            echo "APT_GPG_PRIVATE_KEY secret is not configured" >&2
+            exit 1
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -p "$GNUPGHOME"
+          chmod 700 "$GNUPGHOME"
+          printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          FPR="$(gpg --with-colons --list-secret-keys | awk -F: '/^fpr:/{print $10; exit}')"
+          test -n "$FPR"
+          echo "Signing key: $FPR"
+          BASE_URL="https://$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]').github.io/${REPO}"
+          echo "Base URL: $BASE_URL"
+          mkdir -p dist/pages
+          # The Pages artifact root is the APT repository, exactly as before, so existing
+          # install-apt-repo.sh links on the site keep working.
+          if [ -n "${DEB_NAME:-}" ]; then
+            bash tools/make-apt-repo.sh \
+              --deb "dist/release/$DEB_NAME" \
+              --out dist/pages \
+              --base-url "$BASE_URL" \
+              --gpg-key "$FPR" \
+              --gpg-home "$GNUPGHOME"
+            echo "--- verify APT signature ---"
+            gpg --verify dist/pages/dists/stable/InRelease
+          fi
+          if [ -n "${RPM_NAME:-}" ]; then
+            # --arch keeps the package's own spelling (x86_64 on Intel, aarch64 on ARM).
+            bash tools/make-rpm-repo.sh \
+              --rpm "dist/release/$RPM_NAME" \
+              --out dist/pages/rpm \
+              --base-url "$BASE_URL/rpm" \
+              --gpg-key "$FPR" \
+              --gpg-home "$GNUPGHOME" \
+              --arch "$RPM_ARCH"
+            echo "--- verify RPM metadata signature ---"
+            gpg --verify dist/pages/rpm/repodata/repomd.xml.asc dist/pages/rpm/repodata/repomd.xml
+          fi
+          echo "--- repository trees ---"
+          find dist/pages -maxdepth 3 -type f | sort
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/pages
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,12 +1,13 @@
-name: build-linux-deb
+name: build-linux
 
-# Builds the Ubuntu/Debian .deb from the pinned official source plus the pinned Linux port,
-# signs the update manifest, verifies the channel and publishes a GitHub Release.
+# Builds the Linux packages (.deb for Debian/Ubuntu/Astra, .rpm for RED OS/ALT/ROSA/Fedora) from the
+# pinned official source plus the pinned Linux port, runs the release-tooling tests, signs the update
+# manifest and publishes a GitHub Release.
 #
 # Required repository secrets:
 #   LINUX_UPDATE_PRIVATE_KEY  Ed25519 private key (PEM) matching overlay/files/.../linux-update-key.ts
 # Optional:
-#   APT_GPG_PRIVATE_KEY       armored GPG key used to sign a static APT repository archive
+#   APT_GPG_PRIVATE_KEY       armored GPG key used to sign the static package repositories
 
 on:
   workflow_dispatch:
@@ -35,10 +36,14 @@ concurrency:
   group: build-linux-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # One build produces both package families; the signed manifest points each distribution at its own.
+  DSH_BUILD_FORMATS: deb,rpm
+
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -57,7 +62,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             ca-certificates curl xz-utils git python3 python3-venv build-essential pkg-config \
             fakeroot dpkg-dev file unzip xvfb libgtk-3-0 libnotify4 libnss3 libxtst6 xdg-utils \
-            libatspi2.0-0 libuuid1 libsecret-1-0 libgbm1 libasound2 libxss1
+            libatspi2.0-0 libuuid1 libsecret-1-0 libgbm1 libasound2 libxss1 \
+            rpm
 
       - name: Cache pnpm store
         uses: actions/cache@v4
@@ -66,6 +72,23 @@ jobs:
           key: pnpm-${{ runner.os }}-dsh-v0.2.3-alpha.4-${{ hashFiles('vendor/port/patches/*.patch', 'pnpm-lock.yaml') }}
           restore-keys: |
             pnpm-${{ runner.os }}-dsh-v0.2.3-alpha.4-
+
+      - name: Verify release tooling and shell scripts
+        run: |
+          set -euo pipefail
+          # Line endings are correctness: the vendored port once shipped CRLF and every script failed.
+          if git ls-files --eol | grep -E 'w/(crlf|mixed)' | grep -v -E '\.(png|ico|jpg|webp|gif)$' | grep -q .; then
+            echo "CRLF line endings found in tracked files:" >&2
+            git ls-files --eol | grep -E 'w/(crlf|mixed)' >&2
+            exit 1
+          fi
+          # Every shell script must be LF and parse; the vendored port once shipped CRLF and nothing ran.
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -n1 bash -n
+          node --test overlay/test/linux-update-packages.test.mjs
+          bash build/test/release-channel.sh
+          bash build/test/install-detection.sh
+          bash build/test/install-verify.sh
+          bash build/test/glibc-gate-selftest.sh
 
       - name: Resolve release stamp
         id: release
@@ -80,9 +103,8 @@ jobs:
           else
             echo "release=0.2.3-alpha.4-linux.${GITHUB_RUN_NUMBER:-1}" >> "$GITHUB_OUTPUT"
           fi
-          echo "tag=linux-${GITHUB_RUN_NUMBER:-1}" >> "$GITHUB_OUTPUT"
 
-      - name: Build .deb
+      - name: Build packages
         env:
           DSH_BUILD_REPO: ${{ github.workspace }}
           DSH_BUILD_ROOT: ${{ github.workspace }}/.build
@@ -90,16 +112,27 @@ jobs:
           DSH_LINUX_RELEASE: ${{ steps.release.outputs.release }}
         run: bash build/ci-build.sh
 
-      - name: Inspect package
+      - name: Inspect packages
         run: |
           set -euo pipefail
-          deb="$(ls dist/artifacts/*.deb | head -n 1)"
-          echo "== control =="
-          dpkg-deb -f "$deb"
-          echo "== desktop entries =="
-          dpkg-deb -c "$deb" | grep -E 'applications/|bin/' | head -n 20
-          test -n "$(dpkg-deb -c "$deb" | grep 'applications/deepseek-harness.desktop' || true)"
-          test -n "$(dpkg-deb -c "$deb" | grep 'resources/runtime/primary-runtime' | head -n 1)"
+          ls -la dist/artifacts
+          for deb in dist/artifacts/*.deb; do
+            [ -f "$deb" ] || continue
+            echo "== deb control =="
+            dpkg-deb -f "$deb"
+            echo "== deb desktop entries =="
+            dpkg-deb -c "$deb" | grep -E 'applications/|bin/' | head -n 20
+            test -n "$(dpkg-deb -c "$deb" | grep 'applications/deepseek-harness.desktop' || true)"
+            test -n "$(dpkg-deb -c "$deb" | grep 'resources/runtime/primary-runtime' | head -n 1)"
+          done
+          for rpm in dist/artifacts/*.rpm; do
+            [ -f "$rpm" ] || continue
+            echo "== rpm metadata =="
+            rpm -qip "$rpm"
+            rpm -qlp "$rpm" | grep -E 'applications/|/usr/bin/|resources/runtime/primary-runtime' | head -n 20
+            test -n "$(rpm -qlp "$rpm" | grep 'applications/deepseek-harness.desktop' || true)"
+            test -n "$(rpm -qlp "$rpm" | grep 'resources/runtime/primary-runtime' | head -n 1)"
+          done
 
       - name: Sign update manifest
         env:
@@ -118,15 +151,23 @@ jobs:
           if [ ! -f "$notes_file" ]; then
             notes_file="docs/release-notes/DEFAULT.md"
           fi
-          deb="$(ls dist/artifacts/*.deb | head -n 1)"
-          node tools/sign-release.mjs \
-            --deb "$deb" \
-            --release "$RELEASE" \
-            --upstream "0.2.3-alpha.4" \
-            --notes-file "$notes_file" \
-            --key "$key" \
-            --out dist/update
+          args=(--release "$RELEASE" --upstream "0.2.3-alpha.4" --notes-file "$notes_file"
+                --key "$key" --out dist/update --arch amd64)
+          shopt -s nullglob
+          for deb in dist/artifacts/*-linux-amd64.deb; do args+=(--deb "$deb"); done
+          for rpm in dist/artifacts/*-linux-x86_64.rpm; do args+=(--rpm "$rpm"); done
+          shopt -u nullglob
+          node tools/sign-release.mjs "${args[@]}"
           rm -f "$key"
+
+      - name: Enforce the glibc support budget
+        run: |
+          set -euo pipefail
+          # Astra Linux SE 1.7 and RED OS 7.x are glibc 2.28 systems; the speech engine may need 2.32.
+          for package in dist/artifacts/*.deb dist/artifacts/*.rpm; do
+            [ -f "$package" ] || continue
+            bash build/test/glibc-gate.sh --package "$package" --max-glibc 2.28 --speech-max-glibc 2.32
+          done
 
       - name: Verify update channel
         run: |
@@ -136,9 +177,10 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: dsh-linux-deb-${{ steps.release.outputs.release }}
+          name: dsh-linux-packages-${{ steps.release.outputs.release }}
           path: |
             dist/artifacts/*.deb
+            dist/artifacts/*.rpm
             dist/update/*
             dist/build-info.json
           if-no-files-found: error

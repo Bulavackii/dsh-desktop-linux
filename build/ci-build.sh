@@ -10,6 +10,9 @@
 #   DSH_LINUX_RELEASE  release stamp, e.g. 0.2.3-alpha.4-linux.2
 #                      (default: upstream version + -linux.1)
 #   DSH_BUILD_NUMBER   appended to the default release stamp (default 1)
+#   DSH_BUILD_FORMATS  comma list of package formats to build: deb, rpm, appimage
+#                      (default: deb — the historic single-format output;
+#                       release CI builds deb,rpm for the Russian-OS matrix)
 #
 # The script is the single source of truth for both local Docker builds and CI.
 set -euo pipefail
@@ -20,12 +23,32 @@ OUT="${DSH_BUILD_OUT:-/out}"
 UPSTREAM_TAG="${UPSTREAM_TAG:-dsh-v0.2.3-alpha.4}"
 UPSTREAM_COMMIT="${UPSTREAM_COMMIT:-da0d9842537f4ce472691d53ad9467eaa5a0b0a8}"
 BUILD_NUMBER="${DSH_BUILD_NUMBER:-1}"
+BUILD_FORMATS="${DSH_BUILD_FORMATS:-deb}"
 
 log() { printf '\n=== [%s] %s ===\n' "$(date -u +%H:%M:%S)" "$*"; }
 
 command -v node >/dev/null || { echo 'node is required' >&2; exit 1; }
 command -v pnpm >/dev/null || { echo 'pnpm is required' >&2; exit 1; }
 command -v git >/dev/null || { echo 'git is required' >&2; exit 1; }
+
+# One machine architecture per release; the package managers spell it differently.
+case "$(uname -m)" in
+  x86_64|amd64)  DEB_ARCH="amd64"; RPM_ARCH="x86_64"; APPIMAGE_ARCH="x86_64" ;;
+  aarch64|arm64) DEB_ARCH="arm64"; RPM_ARCH="aarch64"; APPIMAGE_ARCH="aarch64" ;;
+  *) echo "unsupported build architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
+# Normalise and validate the requested formats. electron-builder spells AppImage with a capital A.
+BUILD_FORMATS="$(printf '%s' "$BUILD_FORMATS" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+[[ -n "$BUILD_FORMATS" ]] || { echo 'DSH_BUILD_FORMATS is empty' >&2; exit 1; }
+TARGET_FORMATS=""
+for format in ${BUILD_FORMATS//,/ }; do
+  case "$format" in
+    deb|rpm)   TARGET_FORMATS="${TARGET_FORMATS:+$TARGET_FORMATS,}$format" ;;
+    appimage)  TARGET_FORMATS="${TARGET_FORMATS:+$TARGET_FORMATS,}AppImage" ;;
+    *) echo "unsupported format in DSH_BUILD_FORMATS: $format (use deb, rpm, appimage)" >&2; exit 2 ;;
+  esac
+done
 
 WORK="$ROOT/dsh-linux-build"
 PORT="$WORK/port"
@@ -79,12 +102,12 @@ rm -rf "$DSH_DESKTOP_LINUX_HOME"
 mkdir -p "$DSH_DESKTOP_LINUX_HOME"
 pnpm --dir "$PORT/upstream" install --frozen-lockfile
 
-log 'build the .deb'
+log "build packages ($BUILD_FORMATS)"
 # Network fetches for the bundled runtime (Node, Python, wheels) are cached by hash; a transient
 # TLS failure only needs the same command to run again.
 BUILD_OK=0
 for attempt in 1 2 3; do
-  if bash "$PORT/scripts/build.sh" --deb; then BUILD_OK=1; break; fi
+  if bash "$PORT/scripts/build.sh" --formats "$TARGET_FORMATS"; then BUILD_OK=1; break; fi
   echo "build attempt $attempt failed; retrying in 20s" >&2
   sleep 20
 done
@@ -95,14 +118,51 @@ fi
 
 log 'collect artifacts'
 ARTIFACTS_DIR="$PORT/upstream/apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts"
-BUILT_DEB="$(find "$PORT/upstream/apps/desktop/.desktop-build" -type f -name '*.deb' | head -n 1)"
-if [[ -z "$BUILT_DEB" ]]; then
-  echo 'no .deb produced' >&2
-  exit 1
-fi
-ASSET_NAME="deepseek-harness-${RELEASE}-linux-amd64.deb"
-cp -v "$BUILT_DEB" "$OUT/artifacts/$ASSET_NAME"
-sha256sum "$OUT/artifacts/$ASSET_NAME" > "$OUT/artifacts/$ASSET_NAME.sha256"
+declare -a ASSETS=()
+
+# Copy one built package under its published name and record size/checksum for build-info.
+collect() {
+  local format="$1" pattern="$2" arch="$3" asset
+  local built
+  built="$(find "$PORT/upstream/apps/desktop/.desktop-build" -type f -name "$pattern" | head -n 1)"
+  if [[ -z "$built" ]]; then
+    echo "no $pattern produced by the build" >&2
+    exit 1
+  fi
+  asset="$(basename "$built")"
+  case "$format" in
+    deb) asset="deepseek-harness-${RELEASE}-linux-${arch}.deb" ;;
+    rpm) asset="deepseek-harness-${RELEASE}-linux-${arch}.rpm" ;;
+    appimage) asset="deepseek-harness-${RELEASE}-linux-${arch}.AppImage" ;;
+  esac
+  cp -v "$built" "$OUT/artifacts/$asset"
+  chmod 0644 "$OUT/artifacts/$asset"
+  sha256sum "$OUT/artifacts/$asset" > "$OUT/artifacts/$asset.sha256"
+  case "$format" in
+    deb)
+      if command -v dpkg-deb >/dev/null; then dpkg-deb -f "$OUT/artifacts/$asset" Package Version Architecture >/dev/null; fi
+      ;;
+    rpm)
+      if command -v rpm >/dev/null; then rpm -qip "$OUT/artifacts/$asset" >/dev/null; fi
+      ;;
+  esac
+  ASSETS+=("$asset")
+}
+
+for format in ${BUILD_FORMATS//,/ }; do
+  case "$format" in
+    deb)      collect deb      '*.deb'      "$DEB_ARCH" ;;
+    rpm)      collect rpm      '*.rpm'      "$RPM_ARCH" ;;
+    appimage) collect appimage '*.AppImage' "$APPIMAGE_ARCH" ;;
+  esac
+done
+
+I=0
+while [[ "$I" -lt "${#ASSETS[@]}" ]]; do
+  printf 'asset: %s\n' "${ASSETS[$I]}"
+  I=$((I + 1))
+done
+
 node - "$OUT/artifacts/build-info.json" <<NODE
 const { writeFileSync } = require('node:fs')
 const info = {
@@ -111,7 +171,9 @@ const info = {
   upstreamTag: ${JSON.stringify(UPSTREAM_TAG)},
   upstreamCommit: ${JSON.stringify(UPSTREAM_COMMIT)},
   port: 'ffyfox/dsh-desktop-linux (vendored, MIT)',
-  artifact: ${JSON.stringify(ASSET_NAME)},
+  formats: ${JSON.stringify(BUILD_FORMATS)},
+  architecture: { deb: ${JSON.stringify(DEB_ARCH)}, rpm: ${JSON.stringify(RPM_ARCH)} },
+  artifacts: ${JSON.stringify(ASSETS)},
   builtAt: new Date().toISOString(),
   repository: ${JSON.stringify(process.env.GITHUB_REPOSITORY ?? 'local')},
   commit: ${JSON.stringify(process.env.GITHUB_SHA ?? 'local')},
@@ -120,4 +182,4 @@ const info = {
 writeFileSync(process.argv[2], JSON.stringify(info, null, 2) + '\n')
 NODE
 cp -v "$OUT/artifacts/build-info.json" "$OUT/build-info.json"
-log "done: $OUT/artifacts/$ASSET_NAME"
+log "done: ${ASSETS[*]}"
