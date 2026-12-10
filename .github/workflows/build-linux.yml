@@ -129,6 +129,7 @@ jobs:
             [ -f "$rpm" ] || continue
             echo "== rpm metadata =="
             rpm -qip "$rpm"
+            echo "payload compressor: $(rpm -qp --qf '%{PAYLOADCOMPRESSOR}' "$rpm")"
             rpm -qlp "$rpm" | grep -E 'applications/|/usr/bin/|resources/runtime/primary-runtime' | head -n 20
             test -n "$(rpm -qlp "$rpm" | grep 'applications/deepseek-harness.desktop' || true)"
             test -n "$(rpm -qlp "$rpm" | grep 'resources/runtime/primary-runtime' | head -n 1)"

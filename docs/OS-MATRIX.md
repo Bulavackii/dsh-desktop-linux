@@ -12,6 +12,17 @@
   ещё не прогонялась (нужна VM с лицензионной копией);
 - **только сборка из исходников** — официального пакета нет.
 
+## Рекомендация по приоритетам
+
+- **Цели №1:** Astra Linux SE **1.8** (обновления 1.8.x, Debian 12, glibc 2.36) и RED OS **8** (glibc 2.36,
+  современный dnf). На них стоит направлять приёмку и подпись пакетов.
+- **Legacy:** Astra 1.7 и RED OS 7.3 (обе glibc 2.28) — ровно на полу приложения. Astra 1.7 выходит из
+  поддержки 01.01.2027, RED OS 7.3 — 31.12.2026: собирать для них можно, но новые возможности и
+  подпись под аттестованные ИС вкладывать туда не стоит.
+- **x86_64 — обязательная архитектура.** ARM64 (Байкал-М) поддерживается портом и собирается нативно,
+  но публикуемого arm64-канала пока нет: нужен отдельный runner и отдельный канал обновлений.
+  Эльбрус/e2k — только ALT 11 на платформе e2k, готовых Electron-сборок нет.
+
 ## Матрица
 
 | ОС | Версия | База | glibc | Формат | Канал обновлений | Статус |
@@ -19,16 +30,17 @@
 | Ubuntu | 22.04 LTS | — | 2.35 | deb | GitHub Releases + APT | проверено (22/22) |
 | Ubuntu | 24.04 LTS | — | 2.39 | deb | GitHub Releases + APT | проверено (22/22) |
 | Debian | 12 bookworm | — | 2.36 | deb | GitHub Releases + APT | проверено (22/22) |
-| Astra Linux SE | 1.8 | Debian 12 | 2.36 | deb | GitHub Releases + APT | упаковка готова |
-| Astra Linux SE | 1.7 | Debian 10 | 2.28 | deb | GitHub Releases + APT | упаковка готова, см. ограничения |
-| RED OS | 8.x | RHEL-совместимая | 2.36 | rpm | GitHub Releases + dnf | упаковка готова |
-| RED OS | 7.3 | EL7 (rpm 4.11) | 2.28 | rpm | GitHub Releases + dnf | упаковка готова, см. ограничения |
-| ALT Linux | 10 / 11 | ALT (apt-rpm) | 2.36+ | rpm | файл `.rpm` + `apt-get install ./…` | упаковка готова (dnf-репозитория нет) |
-| ROSA Linux | 12.x+ | RHEL-совместимая | 2.36+ | rpm | GitHub Releases + dnf | упаковка готова |
+| Astra Linux SE | 1.8 (1.8.7) | Debian 12 | 2.36 | deb | GitHub Releases + APT | упаковка готова, цель №1 |
+| Astra Linux SE | 1.7 | Debian 10 | 2.28 | deb | GitHub Releases + APT | legacy до 01.01.2027, см. ограничения |
+| RED OS | 8.x (8.0.3) | RHEL-совместимая | 2.36 | rpm | GitHub Releases + dnf | упаковка готова, цель №1 |
+| RED OS | 7.3 | EL7 (rpm 4.11) | 2.28 | rpm | GitHub Releases + dnf | legacy до 31.12.2026, см. ограничения |
+| ALT Linux | 10 (p10) / 11 (p11) | ALT (apt-rpm) | 2.32 / 2.38 | rpm | файл `.rpm` + `apt-get install ./…` | упаковка готова (dnf-репозитория нет) |
+| ROSA Linux | 12.7 / 13 | RHEL-совместимая | 2.33 / 2.40 | rpm | GitHub Releases + dnf | упаковка готова; РОСА 13 — IMA/ЗПС |
 | Fedora | 40/41 | — | 2.39 | rpm | файл `.rpm` | упаковка готова (эталон rpm-механики) |
+| ОС «Атлант» | Giant | Debian 12 | 2.36 | deb | GitHub Releases + APT (как Debian 12) | вероятно совместима, не проверялась |
 | Arch Linux | текущая | — | — | PKGBUILD | makepkg | только сборка из исходников (`vendor/port/PKGBUILD`) |
-| ARM64 (Baikal-M и др.) | — | — | — | deb/rpm arm64 | — | только сборка из исходников: порт умеет `aarch64`, публикуемых arm64-пакетов пока нет |
-| Эльбрус (e2k) | — | — | — | — | — | не поддерживается: Electron не собирается под e2k |
+| ARM64 (Байкал-М) | — | — | — | deb/rpm arm64 | — | только сборка из исходников: порт умеет `aarch64`, публикуемых arm64-пакетов пока нет |
+| Эльбрус (e2k) | — | — | — | — | — | не поддерживается: готовых Electron-сборок под e2k нет |
 
 ## Требования
 
@@ -53,7 +65,19 @@
 4. **GitHub-канал и корпоративные сети.** Подпись и SHA-256 проверяются всегда, но сам трафик идёт на
    GitHub; при TLS-инспекции и подмене ассетов защиту даёт только подпись манифеста (её проверяет
    встроенный updater). Офлайн-канал: `file:`-источник в `~/.config/dsh-desktop/update.json`.
-5. **Пакеты не подписаны GPG-ключом RPM/Debian.** Целостность обеспечивают Ed25519-подпись манифеста
+5. **Замкнутая программная среда и IMA.** В Astra (ЗПС), RED OS (контроль целостности IMA) и РОСА 13
+   (IMA-подписи «из коробки») неподписанные сторонние бинарники могут быть заблокированы политикой. Для
+   аттестованных ИС нужна подпись пакета ключами, признанными вендором ОС, а не только Ed25519-подпись
+   нашего канала. Это организационный шаг: ключи запрашиваются у вендора.
+6. **RED OS 7.3: сжатие payload.** rpm 4.11 не читает zstd-payload; проверяйте
+   `rpm -qp --qf '%{PAYLOADCOMPRESSOR}\n'` и при `zstd` пересобирайте с xz.
+7. **ALT Linux: имена rpm-зависимостей отличаются от EL** (например, пакет GTK называется иначе, чем
+   `gtk3`). Установка файла через `apt-get install ./…rpm` подтянет зависимости apt-rpm; список из
+   пакета проверяйте `apt-cache depends`.
+8. **pkexec в hardened-конфигурациях.** После PwnKit в части инсталляций Astra pkexec поставляется без
+   SUID; тогда встроенный updater честно сообщит, что установка невозможна, и предложит файл пакета —
+   это ожидаемое поведение, а не баг.
+9. **Пакеты не подписаны GPG-ключом RPM/Debian.** Целостность обеспечивают Ed25519-подпись манифеста
    и SHA-256; репозиторий RPM отдаёт подписанный `repomd.xml` (`repo_gpgcheck=1`), APT — подписанный
    `InRelease`.
 
@@ -75,3 +99,9 @@ uname -m                     # x86_64 / aarch64
 - ALT Linux: [apt-get как штатный менеджер (apt-rpm)](https://bugzilla.altlinux.org/show_bug.cgi?id=45743) — проверено 2026-12-10.
 - ROSA: [DistroWatch ROSA](https://distrowatch.com/table.php?distribution=Rosa), [ABF branding-configs (`ID=rosa`)](https://abf.rosalinux.ru/import/branding-configs/blame/accc60fd7cc6aec20d8197fd02cf53633b4fb2c3/branding-configs.spec) — проверено 2026-12-10.
 - Node.js 24: [BUILDING.md — linux-x64 собран на RHEL 8, glibc ≥ 2.28](https://github.com/nodejs/node/blob/v24.x/BUILDING.md) — проверено 2026-12-10.
+- Electron 44.11.5: собственный замер ELF-пола — `GLIBC_2.25`, то есть пол приложения задаёт Node 24 (2.28),
+  а не Electron. Официального списка российских ОС у Electron нет: [Electron README](https://github.com/electron/electron#platform-support) — проверено 2026-12-10.
+- Astra: поддержка 1.8.x и EOL 1.7 (01.01.2027), репозитории и ЗПС — [wiki.astralinux.ru](https://wiki.astralinux.ru/) — проверено 2026-12-10.
+- RED OS: 8.0.3 и поддержка 7.3 до 31.12.2026, dnf/polkit — [redos.red-soft.ru](https://redos.red-soft.ru/) — проверено 2026-12-10.
+- ALT: p10 glibc 2.32, p11 2.38, apt-rpm — [basealt.ru](https://www.basealt.ru/) — проверено 2026-12-10.
+- РОСА 12 (glibc 2.33) и РОСА 13 (2.40, IMA) — [rosalinux.ru](https://www.rosalinux.ru/) — проверено 2026-12-10.
