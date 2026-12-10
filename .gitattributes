@@ -1,0 +1,37 @@
+# Line endings are part of correctness here: the vendored Linux port ships shell scripts and patches
+# that must be byte-identical with LF, or bash and git apply fail on Linux (they did before this
+# file existed — the whole vendor/port/scripts tree had CRLF line endings in git).
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.bash text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.patch text eol=lf
+*.diff text eol=lf
+PKGBUILD text eol=lf
+*.desktop text eol=lf
+*.spec text eol=lf
+
+# Windows-only helpers stay CRLF if they are ever added.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Artifacts and images are binary; never rewrite them.
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.deb binary
+*.rpm binary
+*.AppImage binary
+*.gz binary
+*.xz binary
+*.zip binary

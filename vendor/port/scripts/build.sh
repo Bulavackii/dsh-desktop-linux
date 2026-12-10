@@ -52,6 +52,9 @@ case "$MODE" in
   --deb)      SCRIPT="package:linux:$ARCH";     FORMATS="deb" ;;
   --rpm)      SCRIPT="package:linux:$ARCH";     FORMATS="rpm" ;;
   --all)      SCRIPT="package:linux:$ARCH";     FORMATS="AppImage,deb,rpm" ;;
+  # Local extension (dsh-desktop-linux project): build exactly the named formats in one pass, so a
+  # release can ship deb+rpm without paying for the whole build twice.
+  --formats)  SCRIPT="package:linux:$ARCH";     FORMATS="${2:?--formats needs e.g. deb,rpm}" ;;
   *) echo "未知参数：$MODE" >&2; exit 2 ;;
 esac
 
