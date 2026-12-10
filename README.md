@@ -8,6 +8,12 @@ Electron-клиент из MIT-исходников DeepSeek Harness, порти
 > распространяется по лицензии MIT; Linux-порт основан на MIT-наборе патчей
 > `ffyfox/dsh-desktop-linux`, включённом в `vendor/port/`.
 
+![DSH Desktop для Linux — интерфейс клиента: боковая панель сессий, рабочая область и правые панели «Файлы», «Терминал», «Браузер»](docs/assets/readme/hero.png)
+
+> **Комплект плагинов.** Рекомендуемый набор для клиента — [`dsh-desktop-kit`](https://www.npmjs.com/package/dsh-desktop-kit):
+> 22 плагина и 38 навыков для DeepSeek Harness (миссия качества с гейтами, `browser_qa`, 14 ролей).
+> [Как поставить комплект](#комплект-плагинов-dsh-desktop-kit).
+
 ## Что внутри
 
 | Возможность | Как реализовано |
@@ -116,6 +122,34 @@ dpkg -I deepseek-harness-*.deb | head
 без интернета: скачайте `.tgz` плагина и установите через Plugin Manager или `dsh plugin add
 ./plugin.tgz`. Плагины и настройки лежат в `$DSH_HOME` (`~/.dsh`) и не перезаписываются обновлением
 приложения.
+
+### Комплект плагинов dsh-desktop-kit
+
+[![dsh-desktop-kit: версия на npm](https://img.shields.io/npm/v/dsh-desktop-kit?color=4d6bfe&label=dsh-desktop-kit)](https://www.npmjs.com/package/dsh-desktop-kit) [![dsh-desktop-kit: лицензия MIT](https://img.shields.io/npm/l/dsh-desktop-kit?color=4d6bfe)](https://www.npmjs.com/package/dsh-desktop-kit)
+
+[`dsh-desktop-kit`](https://www.npmjs.com/package/dsh-desktop-kit) — 22 плагина и 38 навыков для
+DeepSeek Harness в одном npm-пакете: миссия качества с фазами и гейтами G0–G13, браузерная проверка
+`browser_qa` (сценарии, WCAG 2.2 AA, перф-бюджеты, пиксельный дифф), 14 ролей и 7 пресетов роя, MCP
+с OAuth, token lab, Skills Studio, память проекта, guardrails и перенос профиля. Внешних
+runtime-зависимостей нет.
+
+| Слой | Что даёт |
+|---|---|
+| Качество | миссия с фазами, гейты G0–G13, evidence-трейл, приёмка и handoff |
+| Проверка UI | `browser_qa`: audit, interact, a11y WCAG 2.2 AA, перф-бюджеты, пиксельный дифф |
+| Команда | 14 ролей, 7 пресетов роя, общая доска, worktrees, фоновые задачи |
+| Контур проекта | бриф и референсы, IA и контент, план с зависимостями, риски, релиз, откат |
+| Платформа | MCP с OAuth, token lab, Skills Studio, память проекта, guardrails, уточнённые переводы |
+
+Ставится в профиль `desktop`, который использует клиент:
+
+```sh
+dsh plugin --profile desktop add dsh-desktop-kit
+```
+
+CLI `dsh` включается из меню **«Управление командой dsh…»**; без него — **Settings → Plugins → Add
+plugin** и npm-имя `dsh-desktop-kit`. После установки перезапустите окно (`Ctrl+R`). Требования —
+DSH 0.2.x и Node.js ≥ 20: в клиенте уже есть. Лицензия MIT.
 
 ## Сборка из исходников
 
