@@ -17,7 +17,7 @@ PACKAGE=""
 DIR=""
 MAX_GLIBC="2.28"
 SPEECH_MAX_GLIBC="2.32"
-SPEECH_PATTERN="speech|vosk|whisper|stt|recogni"
+SPEECH_PATTERN="sherpa|onnx|speech|vosk|whisper|stt|recogni"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
