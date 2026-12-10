@@ -1,0 +1,11 @@
+# Clean-distribution acceptance image for the RPM family (and the legacy Debian bases).
+# Only the GUI test tools and fonts are baked in; the application's runtime dependencies are
+# resolved by the distribution package manager during the run, exactly as on a user machine.
+ARG BASE=fedora:40
+FROM ${BASE}
+ARG FAMILY=fedora
+ENV DEBIAN_FRONTEND=noninteractive
+COPY qa-provision.sh /tmp/qa-provision.sh
+RUN bash /tmp/qa-provision.sh "$FAMILY"
+RUN useradd -m -s /bin/bash tester || true
+CMD ["bash"]

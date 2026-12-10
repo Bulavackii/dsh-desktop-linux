@@ -32,6 +32,7 @@ const { values } = parseArgs({
   options: {
     deb: { type: 'string' },
     rpm: { type: 'string' },
+    'rpm-alt': { type: 'string' },
     appimage: { type: 'string' },
     package: { type: 'string', multiple: true },
     arch: { type: 'string' },
@@ -93,6 +94,11 @@ for (const format of ['deb', 'rpm', 'appimage']) {
   const arch = normalizeArch(format, values.arch ?? DEFAULT_ARCH[format] ?? 'amd64')
   requested.push({ format, arch, path: file })
 }
+if (values['rpm-alt'] !== undefined) {
+  // ALT's apt-rpm cannot resolve SONAME capability Requires: this second RPM names ALT packages.
+  const arch = normalizeArch('rpm', values.arch ?? DEFAULT_ARCH.rpm ?? 'x86_64')
+  requested.push({ format: 'rpm', arch, path: values['rpm-alt'], variant: 'alt' })
+}
 if (requested.length === 0) {
   console.error('nothing to sign: pass --deb and/or --rpm (or explicit --package format:arch:path)')
   process.exit(2)
@@ -136,12 +142,14 @@ for (const request of requested) {
   const extension = EXTENSIONS[request.format]
   const assetName = request.format === 'deb' && values.name !== undefined
     ? values.name
-    : `deepseek-harness-${values.release}-linux-${request.arch}.${extension}`
+    : request.variant === 'alt'
+      ? `deepseek-harness-${values.release}-linux-alt-${request.arch}.${extension}`
+      : `deepseek-harness-${values.release}-linux-${request.arch}.${extension}`
   if (!assetName.endsWith(`.${extension}`)) {
     console.error(`asset name does not end in .${extension}: ${assetName}`)
     process.exit(2)
   }
-  packages.push({ format: request.format, arch: request.arch, assetName, source: request.path, size, sha256 })
+  packages.push({ format: request.format, arch: request.arch, assetName, source: request.path, size, sha256, variant: request.variant })
 }
 
 const legacyDeb = packages.find(entry => entry.format === 'deb')
@@ -162,6 +170,7 @@ const manifest = {
     name: entry.assetName,
     size: entry.size,
     sha256: entry.sha256,
+    ...(entry.variant === undefined ? {} : { variant: entry.variant }),
   })),
 }
 const manifestBytes = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
@@ -179,7 +188,9 @@ for (const entry of packages) {
   // A stable, version-free asset name gives users one permanent download URL
   // (/releases/latest/download/deepseek-harness-linux-amd64.deb) with a checksum beside it.
   const extension = EXTENSIONS[entry.format]
-  const stableName = `deepseek-harness-linux-${entry.arch}.${extension}`
+  const stableName = entry.variant === 'alt'
+    ? `deepseek-harness-linux-alt-${entry.arch}.${extension}`
+    : `deepseek-harness-linux-${entry.arch}.${extension}`
   await copyFile(entry.source, join(values.out, stableName))
   await writeFile(join(values.out, `${stableName}.sha256`), `${entry.sha256}  ${stableName}\n`, { mode: 0o644 })
   checksums.push(`${entry.sha256}  ${stableName}`)
@@ -189,6 +200,6 @@ await writeFile(join(values.out, 'SHA256SUMS'), `${checksums.join('\n')}\n`, { m
 console.log(JSON.stringify({
   release: values.release,
   arch: [...architectures][0],
-  packages: packages.map(entry => ({ format: entry.format, name: entry.assetName, size: entry.size })),
+  packages: packages.map(entry => ({ format: entry.format, name: entry.assetName, size: entry.size, variant: entry.variant })),
   out: values.out,
 }, null, 2))

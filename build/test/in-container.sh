@@ -8,8 +8,11 @@
 # exercises the packaged CLI.
 set -uo pipefail
 
-DEB="$(find /debs -maxdepth 1 -type f -name '*.deb' | head -n 1)"
-[[ -n "$DEB" ]] || { echo 'no .deb mounted under /debs' >&2; exit 1; }
+PKG="$(find /debs -maxdepth 1 -type f \( -name '*.deb' -o -name '*.rpm' \) | head -n 1)"
+[[ -n "$PKG" ]] || { echo 'no .deb or .rpm mounted under /debs' >&2; exit 1; }
+FORMAT=deb
+case "$PKG" in *.rpm) FORMAT=rpm ;; esac
+PKG_NAME="$(basename "$PKG")"
 mkdir -p /out
 export DEBIAN_FRONTEND=noninteractive
 PASS=0
@@ -19,38 +22,93 @@ ok() { PASS=$((PASS + 1)); printf 'PASS  %s\n' "$*"; }
 bad() { FAIL=$((FAIL + 1)); printf 'FAIL  %s\n' "$*"; }
 
 note 'system test tools'
-echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
+if [[ "$FORMAT" == deb ]]; then
+  echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
+fi
 if ! command -v xvfb-run >/dev/null 2>&1; then
-  apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 update -qq
-  apt-get install -y -qq --no-install-recommends xvfb xauth xdotool imagemagick x11-utils dbus-x11 >/dev/null
+  if command -v apt-get >/dev/null 2>&1; then
+    apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 update -qq
+    apt-get install -y -qq --no-install-recommends xvfb xauth xdotool imagemagick x11-utils dbus-x11 openbox fontconfig fonts-dejavu-core >/dev/null
+  elif command -v dnf >/dev/null 2>&1; then
+    dnf install -y --setopt=install_weak_deps=False xorg-x11-server-Xvfb xauth xdotool ImageMagick openbox fontconfig dejavu-sans-fonts >/dev/null
+  elif command -v yum >/dev/null 2>&1; then
+    yum install -y xorg-x11-server-Xvfb xauth xdotool ImageMagick openbox fontconfig dejavu-sans-fonts >/dev/null
+  fi
 fi
 useradd -m -s /bin/bash tester 2>/dev/null || true
 mkdir -p /out/screens
 chown -R tester:tester /out/screens
 
-note 'install package'
-apt-get install -y -qq --no-download "$DEB" >/tmp/install.log 2>&1 || apt-get install -y -qq "$DEB" >>/tmp/install.log 2>&1
-INSTALL_RC=$?
-if [[ $INSTALL_RC -eq 0 ]]; then ok 'apt install ./deb'; else bad "apt install failed ($INSTALL_RC)"; tail -50 /tmp/install.log; fi
+note "install package ($FORMAT: $PKG_NAME)"
+INSTALL_RC=0
+if [[ "$FORMAT" == deb ]]; then
+  if ! apt-get install -y -qq "$PKG" >/tmp/install.log 2>&1; then
+    # The clean image may have no package lists after provisioning; refresh and retry so the
+    # run also proves the declared dependencies resolve from the distribution's own repositories.
+    apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=30 >>/tmp/install.log 2>&1 || true
+    apt-get install -y -qq "$PKG" >>/tmp/install.log 2>&1 || INSTALL_RC=$?
+  fi
+elif command -v dnf >/dev/null 2>&1; then
+  dnf install -y "$PKG" >/tmp/install.log 2>&1 || INSTALL_RC=$?
+elif command -v yum >/dev/null 2>&1; then
+  yum install -y "$PKG" >/tmp/install.log 2>&1 || INSTALL_RC=$?
+elif command -v apt-get >/dev/null 2>&1; then
+  apt-get update -qq >/dev/null 2>&1 || true
+  apt-get install -y "$PKG" >/tmp/install.log 2>&1 || INSTALL_RC=$?
+else
+  INSTALL_RC=127
+fi
+if [[ $INSTALL_RC -eq 0 ]]; then ok "$FORMAT install ./package"; else bad "$FORMAT install failed ($INSTALL_RC)"; tail -50 /tmp/install.log; fi
 
 note 'package metadata'
-dpkg-deb -f "$DEB" Package Version Depends Maintainer Homepage | sed 's/^/    /'
-[[ "$(dpkg-deb -f "$DEB" Package)" == 'deepseek-harness' ]] && ok 'package name' || bad 'package name'
-[[ -n "$(dpkg-deb -f "$DEB" Depends)" ]] && ok 'declared runtime dependencies' || bad 'no Depends'
+if [[ "$FORMAT" == deb ]]; then
+  dpkg-deb -f "$PKG" Package Version Depends Maintainer Homepage | sed 's/^/    /'
+  [[ "$(dpkg-deb -f "$PKG" Package)" == 'deepseek-harness' ]] && ok 'package name' || bad 'package name'
+  [[ -n "$(dpkg-deb -f "$PKG" Depends)" ]] && ok 'declared runtime dependencies' || bad 'no Depends'
+else
+  rpm -qip "$PKG" 2>/dev/null | sed -n '1,14p' | sed 's/^/    /'
+  echo '    requires:'
+  rpm -qp --requires "$PKG" 2>/dev/null | sed 's/^/      /' | head -20
+  echo "    payload compressor: $(rpm -qp --qf '%{PAYLOADCOMPRESSOR}' "$PKG" 2>/dev/null)"
+  [[ "$(rpm -qp --qf '%{NAME}' "$PKG" 2>/dev/null)" == 'deepseek-harness' ]] && ok 'package name' || bad 'package name'
+  [[ -n "$(rpm -qp --requires "$PKG" 2>/dev/null)" ]] && ok 'declared runtime dependencies' || bad 'no Requires'
+fi
 
 note 'installed layout'
-for path in /usr/bin/deepseek-harness /usr/share/applications/deepseek-harness.desktop; do
+if [[ "$FORMAT" == deb ]]; then
+  DESKTOP_FILE=/usr/share/applications/deepseek-harness.desktop
+  APP_DIR="/opt/DeepSeek Harness"
+  [[ -d "$APP_DIR" ]] || APP_DIR="/opt/deepseek-harness"
+else
+  QL="$(rpm -ql deepseek-harness 2>/dev/null || true)"
+  DESKTOP_FILE="$(printf '%s\n' "$QL" | grep -m1 -E 'applications/[^/]+\.desktop$' || true)"
+  APP_DIR="$(printf '%s\n' "$QL" | sed -n 's|^\(.*\)/resources/runtime/primary-runtime$|\1|p' | head -n 1)"
+  [[ -n "$APP_DIR" ]] || APP_DIR="/opt/DeepSeek Harness"
+  echo "$QL" | grep -E '^(/usr/bin/|/usr/share/applications/|/opt/[^/]+/resources$)' | head -5 | sed 's/^/    /'
+fi
+RES="$APP_DIR/resources"
+for path in /usr/bin/deepseek-harness "$DESKTOP_FILE"; do
   if [[ -e "$path" ]]; then ok "present $path"; else bad "missing $path"; fi
 done
-CLI_DIR="/opt/DeepSeek Harness/resources/runtime/cli/bin/dsh"
-[[ -x "$CLI_DIR" ]] && ok "bundled CLI launcher $CLI_DIR" || bad 'bundled CLI launcher missing'
-APP_DIR="/opt/DeepSeek Harness"
-[[ -d "$APP_DIR" ]] || APP_DIR="/opt/deepseek-harness"
 if [[ -d "$APP_DIR" ]]; then ok "application directory $APP_DIR"; else bad 'application directory not found'; fi
-RES="$APP_DIR/resources"
+CLI_DIR="$RES/runtime/cli/bin/dsh"
+[[ -x "$CLI_DIR" ]] && ok "bundled CLI launcher $CLI_DIR" || bad 'bundled CLI launcher missing'
 if [[ -d "$RES/runtime/primary-runtime" ]]; then ok 'bundled primary runtime'; else bad 'bundled primary runtime missing'; fi
 if [[ -f "$RES/editor/index.html" && -f "$RES/editor/editor.bundle.js" ]]; then ok 'bundled code editor assets'; else bad 'editor assets missing'; fi
 if [[ -x "$RES/runtime/primary-runtime/dependencies/node/bin/node" ]]; then ok 'bundled Node runtime executable'; else bad 'bundled Node missing'; fi
+
+# Some distributions ship ImageMagick 7 where the legacy `import` entry point is only reachable
+# through `magick import`; the GUI helpers below always call `import`.
+if ! command -v import >/dev/null 2>&1 && command -v magick >/dev/null 2>&1; then
+  printf '#!/bin/sh\nexec magick import "$@"\n' > /usr/local/bin/import
+  chmod 755 /usr/local/bin/import
+fi
+
+note 'runtime library resolution'
+if [[ -x "$APP_DIR/deepseek-harness" ]]; then
+  MISSING_LIBS="$(ldd "$APP_DIR/deepseek-harness" 2>/dev/null | grep 'not found' || true)"
+  if [[ -z "$MISSING_LIBS" ]]; then ok 'no missing shared libraries for the launcher'; else bad 'launcher has missing shared libraries'; printf '%s\n' "$MISSING_LIBS"; fi
+fi
 
 
 note 'GUI boot under Xvfb (welcome window)'

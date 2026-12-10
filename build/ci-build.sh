@@ -87,6 +87,7 @@ sed -i "s/__LINUX_RELEASE__/$RELEASE/g" "$PORT/upstream/apps/desktop/src/linux-u
 log 'apply in-app updater patch'
 git -C "$PORT/upstream" apply "$REPO/overlay/patches/0100-linux-update.patch"
 git -C "$PORT/upstream" apply "$REPO/overlay/patches/0101-linux-editor-packaging.patch"
+git -C "$PORT/upstream" apply "$REPO/overlay/patches/0102-rpm-capabilities.patch"
 
 # Some networks cannot reach files.pythonhosted.org. Every wheel keeps its pinned SHA-256, so a
 # mirror only changes where the bytes come from; hashes still decide whether they are accepted.
@@ -120,21 +121,30 @@ log 'collect artifacts'
 ARTIFACTS_DIR="$PORT/upstream/apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts"
 declare -a ASSETS=()
 
+# ALT's apt-rpm cannot resolve SONAME capability requirements, so a second RPM is built from the
+# same tree with ALT package names (DSH_RPM_ALT_DEPS=1 read by overlay/patches/0102).
+ALT_RPM_SRC=""
+if [[ ",$BUILD_FORMATS," == *",rpm,"* ]]; then
+  log 'build ALT Linux rpm variant'
+  NORMAL_RPM_SRC="$(find "$PORT/upstream/apps/desktop/.desktop-build" -type f -name '*.rpm' | head -n 1)"
+  [[ -n "$NORMAL_RPM_SRC" ]] || { echo 'no rpm produced by the primary build' >&2; exit 1; }
+  cp "$NORMAL_RPM_SRC" /tmp/dsh-normal.rpm
+  ALT_OK=0
+  for attempt in 1 2 3; do
+    if DSH_RPM_ALT_DEPS=1 bash "$PORT/scripts/build.sh" --formats rpm; then ALT_OK=1; break; fi
+    echo "ALT rpm attempt $attempt failed; retrying in 20s" >&2
+    sleep 20
+  done
+  [[ "$ALT_OK" == 1 ]] || { echo 'ALT rpm build failed' >&2; exit 1; }
+  ALT_RPM_SRC="$(find "$PORT/upstream/apps/desktop/.desktop-build" -type f -name '*.rpm' | head -n 1)"
+  [[ -n "$ALT_RPM_SRC" ]] || { echo 'no ALT rpm produced' >&2; exit 1; }
+  cp "$ALT_RPM_SRC" /tmp/dsh-alt.rpm
+  cp /tmp/dsh-normal.rpm "$NORMAL_RPM_SRC"
+fi
+
 # Copy one built package under its published name and record size/checksum for build-info.
-collect() {
-  local format="$1" pattern="$2" arch="$3" asset
-  local built
-  built="$(find "$PORT/upstream/apps/desktop/.desktop-build" -type f -name "$pattern" | head -n 1)"
-  if [[ -z "$built" ]]; then
-    echo "no $pattern produced by the build" >&2
-    exit 1
-  fi
-  asset="$(basename "$built")"
-  case "$format" in
-    deb) asset="deepseek-harness-${RELEASE}-linux-${arch}.deb" ;;
-    rpm) asset="deepseek-harness-${RELEASE}-linux-${arch}.rpm" ;;
-    appimage) asset="deepseek-harness-${RELEASE}-linux-${arch}.AppImage" ;;
-  esac
+publish_file() {
+  local built="$1" asset="$2" format="$3"
   cp -v "$built" "$OUT/artifacts/$asset"
   chmod 0644 "$OUT/artifacts/$asset"
   sha256sum "$OUT/artifacts/$asset" > "$OUT/artifacts/$asset.sha256"
@@ -149,10 +159,30 @@ collect() {
   ASSETS+=("$asset")
 }
 
+# Find the single package matching a pattern and publish it under its release name.
+collect() {
+  local format="$1" pattern="$2" arch="$3" asset built
+  built="$(find "$PORT/upstream/apps/desktop/.desktop-build" -type f -name "$pattern" | head -n 1)"
+  if [[ -z "$built" ]]; then
+    echo "no $pattern produced by the build" >&2
+    exit 1
+  fi
+  case "$format" in
+    deb) asset="deepseek-harness-${RELEASE}-linux-${arch}.deb" ;;
+    rpm) asset="deepseek-harness-${RELEASE}-linux-${arch}.rpm" ;;
+    appimage) asset="deepseek-harness-${RELEASE}-linux-${arch}.AppImage" ;;
+  esac
+  publish_file "$built" "$asset" "$format"
+}
+
 for format in ${BUILD_FORMATS//,/ }; do
   case "$format" in
     deb)      collect deb      '*.deb'      "$DEB_ARCH" ;;
-    rpm)      collect rpm      '*.rpm'      "$RPM_ARCH" ;;
+    rpm)
+      [[ -n "${NORMAL_RPM_SRC:-}" && -n "$ALT_RPM_SRC" ]] || { echo 'rpm variants were not built' >&2; exit 1; }
+      publish_file /tmp/dsh-normal.rpm "deepseek-harness-${RELEASE}-linux-${RPM_ARCH}.rpm" rpm
+      publish_file /tmp/dsh-alt.rpm "deepseek-harness-${RELEASE}-linux-alt-${RPM_ARCH}.rpm" rpm
+      ;;
     appimage) collect appimage '*.AppImage' "$APPIMAGE_ARCH" ;;
   esac
 done

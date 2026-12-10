@@ -58,6 +58,13 @@ OS_NAME="$(os_field PRETTY_NAME)"
 OS_VERSION="$(os_field VERSION_ID)"
 [[ -n "$OS_NAME" ]] || OS_NAME="${OS_ID:-unknown distribution}"
 
+# ALT's apt-rpm cannot resolve SONAME capability Requires, so ALT gets its own RPM variant whose
+# dependencies are spelled with ALT package names (libgtk+3, libalsa, …).
+ALT_VARIANT=0
+case " $OS_LIKE $OS_ID " in
+  *" alt "*|*" altlinux "*|*" alt-linux "*) ALT_VARIANT=1 ;;
+esac
+
 DEB_FAMILY_IDS=" debian ubuntu astra mos moses linuxmint pop kali astra-linux debian-gnu-linux "
 RPM_FAMILY_IDS=" rhel redhat redos red-os fedora centos almalinux rocky ol altlinux alt rosa opensuse opensuse-leap opensuse-tumbleweed suse basalt "
 
@@ -88,7 +95,11 @@ case "$FAMILY" in
     ASSET="deepseek-harness-linux-${DEB_ARCH}.deb"
     PACKAGE_MANAGER="apt" ;;
   rpm)
-    ASSET="deepseek-harness-linux-${RPM_ARCH}.rpm"
+    if [[ "$ALT_VARIANT" == "1" ]]; then
+      ASSET="deepseek-harness-linux-alt-${RPM_ARCH}.rpm"
+    else
+      ASSET="deepseek-harness-linux-${RPM_ARCH}.rpm"
+    fi
     if command -v dnf >/dev/null 2>&1; then PACKAGE_MANAGER="dnf"
     elif command -v yum >/dev/null 2>&1; then PACKAGE_MANAGER="yum"
     elif command -v apt-get >/dev/null 2>&1; then PACKAGE_MANAGER="apt-rpm"
@@ -181,7 +192,14 @@ manifest_sha() {
   ' "$MANIFEST"
 }
 
-if [[ "$FAMILY" == "deb" ]]; then EXPECTED="$(manifest_sha deb "$DEB_ARCH")"; else EXPECTED="$(manifest_sha rpm "$RPM_ARCH")"; fi
+if [[ "$ALT_VARIANT" == "1" ]]; then
+  # The ALT variant is published beside the manifest; its checksum comes from the release asset.
+  EXPECTED=""
+elif [[ "$FAMILY" == "deb" ]]; then
+  EXPECTED="$(manifest_sha deb "$DEB_ARCH")"
+else
+  EXPECTED="$(manifest_sha rpm "$RPM_ARCH")"
+fi
 if [[ -z "$EXPECTED" ]] && ! grep -q '"packages"' "$MANIFEST"; then
   # Manifest written before multi-package releases: the single deb object is the only package.
   EXPECTED="$(grep -o '"sha256": "[0-9a-f]*"' "$MANIFEST" 2>/dev/null | head -n 1 | cut -d'"' -f4)"

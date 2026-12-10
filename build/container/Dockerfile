@@ -19,3 +19,6 @@ ENV PATH=/opt/node/bin:$PATH
 RUN npm install -g "pnpm@${PNPM_VERSION}" --silent && node -v && pnpm -v
 
 WORKDIR /build
+# Bundled Electron libraries must not emit /usr/lib/.build-id links: their build-ids collide with
+# system packages (e.g. libXau on AlmaLinux 8) and rpm refuses the transaction with a file conflict.
+RUN printf '%%_build_id_links none\n' > /root/.rpmmacros

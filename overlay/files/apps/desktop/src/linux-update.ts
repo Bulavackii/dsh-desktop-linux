@@ -30,6 +30,7 @@ import { gt, valid } from 'semver'
 import { LINUX_UPDATE_CURRENT_RELEASE, LINUX_UPDATE_PUBLIC_KEY } from './linux-update-key.ts'
 import {
   FAMILY_PROBES,
+  distroIdFromOsRelease,
   familyFromOsRelease,
   installCommands,
   parsePackages,
@@ -579,7 +580,13 @@ function detectPackageFamily(): DetectedFamily {
 /** Choose the package this machine should download, or explain why none fits. */
 function choosePackage(manifest: ReleaseManifest): ReleasePackage {
   const family = detectPackageFamily()
-  const chosen = selectPackage(manifest.packages, family, process.arch)
+  let distroId: string | undefined
+  try {
+    distroId = distroIdFromOsRelease(readFileSync(OS_RELEASE_FILE, 'utf8'))
+  } catch {
+    /* os-release is optional; the generic rpm variant is the fallback. */
+  }
+  const chosen = selectPackage(manifest.packages, family, process.arch, distroId)
   if (chosen !== undefined) return chosen
   throw new Error(
     `release feed: no package for ${family} (${process.arch}); ` +

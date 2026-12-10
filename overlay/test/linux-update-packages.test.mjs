@@ -104,6 +104,20 @@ test('selectPackage matches the family and the architecture of the machine', () 
   assert.equal(selectPackage(packages, 'unknown', 'x64'), undefined)
 })
 
+test('ALT gets its own rpm variant while EL/Fedora keep the capability rpm', () => {
+  const variantPackages = [
+    pkg({ format: 'rpm', arch: 'x86_64', name: 'dsh.rpm' }),
+    pkg({ format: 'rpm', arch: 'x86_64', name: 'dsh-alt.rpm', variant: 'alt' }),
+  ]
+  const parsed = parsePackages(variantPackages)
+  assert.equal(parsed.find(entry => entry.variant === 'alt')?.name, 'dsh-alt.rpm')
+  assert.equal(selectPackage(parsed, 'rpm', 'x64', 'alt').name, 'dsh-alt.rpm')
+  assert.equal(selectPackage(parsed, 'rpm', 'x64', 'altlinux').name, 'dsh-alt.rpm')
+  assert.equal(selectPackage(parsed, 'rpm', 'x64', 'fedora').name, 'dsh.rpm')
+  assert.equal(selectPackage(parsed, 'rpm', 'x64').name, 'dsh.rpm')
+  assert.throws(() => parsePackages([pkg({ variant: 'alt' })]), /invalid package variant/u)
+})
+
 test('installCommands uses apt on Debian and prefers dnf on RPM systems', () => {
   const exists = command => ['dnf', 'rpm'].includes(command)
   assert.deepEqual(installCommands('deb', '/tmp/p.deb', exists), [

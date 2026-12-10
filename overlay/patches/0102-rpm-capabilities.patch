@@ -1,0 +1,21 @@
+--- a/apps/desktop/scripts/electron-builder-config.mjs
++++ b/apps/desktop/scripts/electron-builder-config.mjs
+@@ -328,8 +328,16 @@
+     rpm: {
+       packageName: 'deepseek-harness',
+       packageCategory: 'Development/Tools',
+-      depends: ['gtk3', 'libnotify', 'nss', 'libXtst', 'xdg-utils', 'at-spi2-core', 'libuuid',
+-        'libsecret', 'alsa-lib', 'libdbusmenu-glib'],
++      // Two variants ship from one source tree. EL/Fedora/RED OS/ROSA resolve SONAME capabilities
++      // (their package names are gtk3/alsa-lib, which ALT does not use); ALT's apt-rpm does not
++      // understand capability Requires, so the second build names ALT packages explicitly.
++      depends: process.env.DSH_RPM_ALT_DEPS === '1'
++        ? ['libgtk+3', 'libnotify', 'libnss', 'libXtst', 'xdg-utils', 'at-spi2-core', 'libuuid',
++            'libsecret', 'libalsa', 'libdbusmenu', 'libgbm']
++        : ['libgtk-3.so.0()(64bit)', 'libnotify.so.4()(64bit)', 'libnss3.so()(64bit)',
++            'libXtst.so.6()(64bit)', 'libatspi.so.0()(64bit)', 'libuuid.so.1()(64bit)',
++            'libsecret-1.so.0()(64bit)', 'libasound.so.2()(64bit)', 'libdbusmenu-glib.so.4()(64bit)',
++            'libgbm.so.1()(64bit)', 'xdg-utils'],
+     },
+     nsis: {
+       uninstallDisplayName: '${productName}',

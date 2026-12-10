@@ -173,6 +173,7 @@ jobs:
           shopt -s nullglob
           for deb in dist/artifacts/*-linux-amd64.deb; do args+=(--deb "$deb"); done
           for rpm in dist/artifacts/*-linux-x86_64.rpm; do args+=(--rpm "$rpm"); done
+          for rpm in dist/artifacts/*-linux-alt-x86_64.rpm; do args+=(--rpm-alt "$rpm"); done
           shopt -u nullglob
           node tools/sign-release.mjs "${args[@]}"
           rm -f "$key"

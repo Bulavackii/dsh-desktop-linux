@@ -27,10 +27,15 @@ export interface ReleasePackage {
   readonly size: number
   readonly sha256: string
   readonly url?: string
+  /** ALT Linux gets its own RPM because its apt-rpm cannot resolve capability Requires. */
+  readonly variant?: 'alt'
 }
 
 /** Package family detected for the running machine. */
 export type DetectedFamily = PackageFormat | 'unknown'
+
+/** Distributions whose rpm package manager cannot resolve SONAME capability Requires. */
+const ALT_DISTRO_IDS = new Set(['alt', 'altlinux', 'alt-linux'])
 
 const DEB_ARCHES = new Set(['amd64', 'arm64', 'i386'])
 const RPM_ARCHES = new Set(['x86_64', 'aarch64', 'i686'])
@@ -68,7 +73,10 @@ export function parsePackages(value: unknown): ReleasePackage[] {
     const record = entry as Record<string, unknown>
     const format = record.format
     if (format !== 'deb' && format !== 'rpm') throw new Error('manifest: invalid package format')
-    const { arch, name, size, sha256, url } = record
+    const { arch, name, size, sha256, url, variant } = record
+    if (variant !== undefined && (variant !== 'alt' || format !== 'rpm')) {
+      throw new Error('manifest: invalid package variant')
+    }
     if (typeof arch !== 'string' || !(format === 'deb' ? DEB_ARCHES : RPM_ARCHES).has(arch)) {
       throw new Error('manifest: invalid package architecture')
     }
@@ -91,6 +99,7 @@ export function parsePackages(value: unknown): ReleasePackage[] {
       size,
       sha256,
       ...(typeof url === 'string' ? { url } : {}),
+      ...(variant === 'alt' ? { variant } : {}),
     })
   }
   return packages
@@ -106,10 +115,15 @@ export function selectPackage(
   packages: readonly ReleasePackage[],
   family: DetectedFamily,
   nodeArch: string,
+  distroId?: string,
 ): ReleasePackage | undefined {
   if (family === 'unknown') return undefined
   const wanted = archFor(family, nodeArch)
-  return packages.find(entry => entry.format === family && entry.arch === wanted)
+  const candidates = packages.filter(entry => entry.format === family && entry.arch === wanted)
+  if (family === 'rpm' && distroId !== undefined && ALT_DISTRO_IDS.has(distroId.toLowerCase())) {
+    return candidates.find(entry => entry.variant === 'alt') ?? candidates.find(entry => entry.variant === undefined)
+  }
+  return candidates.find(entry => entry.variant === undefined) ?? candidates[0]
 }
 
 /** Parse an os-release document into its identity fields. */
@@ -170,6 +184,11 @@ const RPM_FAMILY_IDS = new Set([
   'basalt',
   'mos-rpm',
 ])
+
+/** Distribution ID from os-release, lower-cased (used to pick the ALT rpm variant). */
+export function distroIdFromOsRelease(text: string): string {
+  return parseOsRelease(text).id
+}
 
 /**
  * Detect the package family from an os-release document.
