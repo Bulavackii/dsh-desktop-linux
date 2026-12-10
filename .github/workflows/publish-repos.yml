@@ -59,6 +59,7 @@ jobs:
           echo "Publishing package repositories for $tag"
 
       - name: Download release manifest and packages
+        id: packages
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
@@ -93,10 +94,10 @@ jobs:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
-          DEB_NAME: ${{ steps.release.outputs.deb_name }}
-          RPM_NAME: ${{ steps.release.outputs.rpm_name }}
-          DEB_ARCH: ${{ steps.release.outputs.deb_arch }}
-          RPM_ARCH: ${{ steps.release.outputs.rpm_arch }}
+          DEB_NAME: ${{ steps.packages.outputs.deb_name }}
+          RPM_NAME: ${{ steps.packages.outputs.rpm_name }}
+          DEB_ARCH: ${{ steps.packages.outputs.deb_arch }}
+          RPM_ARCH: ${{ steps.packages.outputs.rpm_arch }}
         run: |
           set -euo pipefail
           if [ -z "${APT_GPG_PRIVATE_KEY:-}" ]; then
