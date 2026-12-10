@@ -31,6 +31,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: build-linux-${{ github.ref }}
@@ -225,3 +226,15 @@ jobs:
               --title "DSH Desktop Linux ${RELEASE}" \
               --notes-file "$RUNNER_TEMP/notes.md"
           fi
+      - name: Dispatch the package-repository publication
+        # A release created with GITHUB_TOKEN does not emit a `release` event that could start
+        # another workflow ('recursive workflow' protection), so the repository publication is
+        # dispatched explicitly instead of relying on `on: release`.
+        if: ${{ inputs.publish || github.ref_type == 'tag' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ steps.release.outputs.release }}
+        run: |
+          set -euo pipefail
+          gh workflow run publish-repos.yml --repo "$GITHUB_REPOSITORY" --ref master -f "tag=v${RELEASE}"
+
