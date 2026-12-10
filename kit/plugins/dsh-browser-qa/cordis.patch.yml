@@ -1,0 +1,4 @@
+# Host half of the browser-QA plugin.
+- insert:
+    - id: dsh-browser-qa
+      name: dsh-browser-qa

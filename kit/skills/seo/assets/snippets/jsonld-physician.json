@@ -1,0 +1,46 @@
+{
+  "@context": "https://schema.org",
+  "@type": ["Physician", "Person"],
+  "@id": "https://example.org/vrachi/ivanov-ivan/#physician",
+  "name": "Иванов Иван Иванович",
+  "jobTitle": "Врач-кардиолог",
+  "description": "Кардиолог, кандидат медицинских наук. Диагностика и лечение артериальной гипертензии, ИБС, нарушений ритма.",
+  "url": "https://example.org/vrachi/ivanov-ivan/",
+  "image": "https://example.org/upload/vrachi/ivanov-ivan.jpg",
+  "telephone": "+7-495-000-00-01",
+  "medicalSpecialty": "https://schema.org/Cardiovascular",
+  "availableService": [
+    {
+      "@type": "MedicalProcedure",
+      "name": "Электрокардиография (ЭКГ)"
+    },
+    {
+      "@type": "MedicalProcedure",
+      "name": "Эхокардиография"
+    },
+    {
+      "@type": "MedicalProcedure",
+      "name": "Холтеровское мониторирование ЭКГ"
+    }
+  ],
+  "worksFor": {
+    "@id": "https://example.org/#organization"
+  },
+  "hospitalAffiliation": {
+    "@id": "https://example.org/#organization"
+  },
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "Российский национальный исследовательский медицинский университет им. Н. И. Пирогова"
+  },
+  "memberOf": {
+    "@type": "Organization",
+    "name": "Российское кардиологическое общество"
+  },
+  "knowsAbout": [
+    "Артериальная гипертензия",
+    "Ишемическая болезнь сердца",
+    "Нарушения ритма сердца"
+  ],
+  "isAcceptingNewPatients": true
+}

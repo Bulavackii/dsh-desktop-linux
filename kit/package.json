@@ -1,0 +1,131 @@
+{
+  "name": "dsh-desktop-kit",
+  "version": "2.40.1",
+  "description": "DeepSeek Harness desktop kit — 22 plugins and 38 skills: quality mission with phases, gates G0..G13, a pre-work layer (product brief, measured references, IA/content inventory, plan with dependencies, risks and blockers), an art-direction brief with variants, a release pipeline and remote_ops (typed ssh/scp with host state diff), units of work and an evidence trail; browser QA with 18 actions (interaction scenarios, accessibility WCAG 2.2 AA, performance budgets, element locate, pixel-diff baselines, palette contrast matrix, cross-page consistency, interactive-state and content checks, design report, reference take), plus an i18n dictionary pipeline; 14 project agents including ui-critic, a11y, cms-ops and a worktree builder; phase-aware skill routing with a token budget; MCP with OAuth 2.1, sampling and elicitation; read-only/writer swarm with a shared board; token lab, Skills Studio, project memory, guardrails, repo map, checkpoints, plan mode, GitHub review, hooks/commands, Russian UI and profile transfer. Includes local marketplace, localhost IDE bridge and an honest sandbox audit.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "bundle",
+    "russian-ui",
+    "skills",
+    "tokens",
+    "context",
+    "skills-studio",
+    "token-lab",
+    "memory-bridge",
+    "project-memory",
+    "github-sync",
+    "guardrails",
+    "repo-map",
+    "checkpoints",
+    "plan-mode",
+    "browser-qa",
+    "github-review",
+    "usb",
+    "mcp",
+    "oauth",
+    "sampling",
+    "elicitation",
+    "agents",
+    "worktrees",
+    "swarm",
+    "team-board",
+    "quality-gates",
+    "mission",
+    "accessibility",
+    "wcag",
+    "acceptance",
+    "evidence"
+  ],
+  "license": "MIT",
+  "author": "DSH Desktop Kit contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bulavackii/dsh-desktop-kit.git"
+  },
+  "homepage": "https://github.com/Bulavackii/dsh-desktop-kit#readme",
+  "bugs": {
+    "url": "https://github.com/Bulavackii/dsh-desktop-kit/issues"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": {
+      "default": "./index.js"
+    },
+    "./client": {
+      "default": "./client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "doctor.ps1",
+    "install.ps1",
+    "uninstall.ps1",
+    "tools/*.ps1",
+    "tools/*.mjs",
+    "uninstall.sh",
+    "doctor.sh",
+    "install.sh",
+    "lib/**",
+    "docs/**",
+    "!docs/analysis/**",
+    "skills-baseline.json",
+    "plugins/*/package.json",
+    "plugins/*/*.js",
+    "plugins/*/cordis.patch.yml",
+    "plugins/*/lib/**",
+    "plugins/*/locale/**",
+    "plugins/*/bootstrap/**",
+    "plugins/*/icon.svg",
+    "plugins/*/README.md",
+    "plugins/*/screenshots/**",
+    "skills/**",
+    "tools/skill-cost.mjs",
+    "plugins/*/docs/images/**",
+    "integrations/**",
+    "tools/update.mjs"
+  ],
+  "scripts": {
+    "build:client": "node tools/build-client.mjs",
+    "build:skills": "node tools/build-skill-manifest.mjs",
+    "build:baseline": "node tools/build-baseline.mjs",
+    "check:client": "node tools/check-client.mjs client.js",
+    "test": "node tools/run-tests.mjs --parallel",
+    "skills:cost": "node tools/skill-cost.mjs",
+    "skills:check": "node tools/skill-cost.mjs --check",
+    "release": "node tools/release.mjs",
+    "verify:release": "node tools/verify-release.mjs",
+    "measure": "node tools/measure.mjs",
+    "check:release": "node tools/check-release-consistency.mjs",
+    "test:steps": "node tools/integrations-tests.mjs && node tools/smoke-tests.mjs && node tools/memory-tests.mjs && node tools/skills-sync-tests.mjs && node tools/editorial-tests.mjs && node tools/optimization-tests.mjs && node tools/kit-upgrade-tests.mjs && node plugins/dsh-profile-transfer/test/transfer.test.mjs && node tools/profile-transfer-worker-tests.mjs && node --test plugins/dsh-memory-bridge/test/bridge.test.mjs plugins/dsh-memory-bridge/test/github.test.mjs plugins/dsh-memory-bridge/test/merge.test.mjs plugins/dsh-memory-bridge/test/user-specific.test.mjs && node tools/repo-map-tests.mjs && node tools/checkpoints-tests.mjs && node tools/plan-mode-tests.mjs && node tools/quality-pipeline-tests.mjs && node tools/remote-ops-tests.mjs && node tools/i18n-tests.mjs && node tools/autopilot-route-tests.mjs && node tools/browser-qa-tests.mjs && node tools/browser-qa-extras-tests.mjs && node tools/ui-gate-tests.mjs && node tools/agent-extensions-tests.mjs && node tools/research-ledger-tests.mjs && node tools/research-eval.mjs && node tools/citation-eval.mjs && node tools/mcp-manager-tests.mjs && node tools/github-review-tests.mjs && node tools/mcp-catalog-tests.mjs && node tools/mcp-bootstrap-tests.mjs && node tools/instructions-tests.mjs && node tools/mcp-elicitation-tests.mjs && node tools/mcp-sampling-tests.mjs && node tools/mcp-oauth-tests.mjs && node tools/worktrees-tests.mjs && node tools/transcripts-tests.mjs && node tools/team-messages-tests.mjs && node tools/rc3-compat-tests.mjs && node tools/swarm-tests.mjs && node tools/team-presets-tests.mjs && node tools/team-board-tests.mjs && node tools/team-agents-tests.mjs && node tools/background-agents-tests.mjs && node tools/permissions-ui-tests.mjs && node plugins/dsh-guardrails/tools/guardrails-tests.mjs && node tools/kit-diagnostics-tests.mjs && node tools/onboarding-tests.mjs && node tools/check-release-consistency.mjs && node tools/agent-roles-tests.mjs && node tools/browser-qa-lossless-tests.mjs && node tools/session-insights-tests.mjs && node tools/checkpoints-nongit-tests.mjs && node tools/kit-update-tests.mjs && node tools/kit-diagnostics-projects-tests.mjs && node tools/guardrails-explain-tests.mjs && node tools/mcp-local-tests.mjs && node --test tools/kit-crossplatform-tests.mjs",
+    "test:parallel": "node tools/run-tests.mjs --parallel",
+    "test:serial": "node tools/run-tests.mjs",
+    "test:crossplatform": "node --test tools/kit-crossplatform-tests.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}

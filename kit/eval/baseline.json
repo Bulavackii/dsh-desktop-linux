@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "createdAt": "2026-11-09T18:05:53.945Z",
+  "durationMs": 2258,
+  "meta": {
+    "kitVersion": "2.7.1",
+    "skills": 30,
+    "bundleBytes": 598663
+  },
+  "cases": [
+    {
+      "name": "skills",
+      "ok": true,
+      "ms": 45,
+      "tail": "OK: 30 навыков, frontmatter и ссылки в порядке."
+    },
+    {
+      "name": "repo-map",
+      "ok": true,
+      "ms": 45,
+      "tail": "repo-map tests: OK"
+    },
+    {
+      "name": "checkpoints",
+      "ok": true,
+      "ms": 1220,
+      "tail": "checkpoints tests: OK"
+    },
+    {
+      "name": "plan-mode",
+      "ok": true,
+      "ms": 46,
+      "tail": "plan-mode tests: OK"
+    },
+    {
+      "name": "guardrails",
+      "ok": true,
+      "ms": 662,
+      "tail": " | guardrails tests: OK (39 tests)"
+    },
+    {
+      "name": "smoke",
+      "ok": true,
+      "ms": 130,
+      "tail": "[dsh-desktop-kit] browser part 4 failed to start slot missing | [dsh-desktop-kit] browser part 5 failed to start slot missing"
+    },
+    {
+      "name": "profile-transfer",
+      "ok": true,
+      "ms": 109,
+      "tail": " | 52 passed, 0 failed"
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "ok": true
+}

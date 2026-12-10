@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="ru" data-preset="aurora" data-preset-allow>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora — дизайн-система для DSH</title>
+<meta name="description" content="Aurora — дизайн-система DSH: пять пресетов, две темы, типографика Lora и Golos Text, компоненты на токенах.">
+<script>
+(function(){try{var d=document.documentElement;var t=localStorage.getItem('aurora-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t);if(d.hasAttribute('data-preset-allow')){var p=localStorage.getItem('aurora-preset');if(p){d.setAttribute('data-preset',p)}}}catch(e){}})();
+</script>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="page-shell">
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+<!-- Инлайн-спрайт иконок: один набор, stroke 1.6, 24×24 -->
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H4"/><path d="m10 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="m6 14 6 6 6-6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V4"/><path d="m6 10 6-6 6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16l-6 7v6l-4-2v-4L4 6Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6 6 0 0 1 3 5.5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V5M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6Z"/><path d="M12 5v2M12 11v2M12 17v2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H4V4Z"/><path d="M20 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7V4Z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6V3Z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.2A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a18 18 0 0 1-3.2 3.9"/><path d="M6.1 7.6C3.5 9.5 2 12 2 12s3.6 6 10 6a10.4 10.4 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z"/></symbol>
+  <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8"/><path d="M21 17h-6v-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13h4l1.5 3h5L16 13h4"/><path d="M6 4h12l2 9v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6l2-9Z"/></symbol>
+</svg>
+
+<header class="site-header" data-scrolled-header>
+  <div class="container-wide site-header__inner">
+    <a class="site-header__brand" href="showcase.html">
+      <span class="site-header__mark" aria-hidden="true">A</span>
+      <span class="site-header__word"><b>Aurora</b><span>дизайн-система</span></span>
+    </a>
+    <nav class="site-header__nav" aria-label="Разделы витрины">
+      <a class="site-header__link" href="#palette">Палитра</a>
+      <a class="site-header__link" href="#typography">Типографика</a>
+      <a class="site-header__link" href="#scales">Шкалы</a>
+      <a class="site-header__link" href="#components">Компоненты</a>
+      <a class="site-header__link" href="#patterns">Паттерны</a>
+    </nav>
+    <div class="preset-switch" role="group" aria-label="Пресет дизайн-системы">
+      <button class="preset-switch__btn" type="button" data-preset-set="aurora" aria-pressed="true">Aurora</button>
+      <button class="preset-switch__btn" type="button" data-preset-set="graphite" aria-pressed="false">Graphite</button>
+      <button class="preset-switch__btn" type="button" data-preset-set="editorial" aria-pressed="false">Editorial</button>
+      <button class="preset-switch__btn" type="button" data-preset-set="warm" aria-pressed="false">Warm</button>
+      <button class="preset-switch__btn" type="button" data-preset-set="swiss" aria-pressed="false">Swiss</button>
+    </div>
+    <div class="site-header__actions">
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Включить тёмную тему">
+        <svg class="icon icon--sm icon-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon icon--sm icon-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <a class="btn btn--secondary btn--sm site-header__cta" href="pages/hospital.html" aria-label="Клиника — эталонная страница">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+        <span class="btn__label">Клиника</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ==================== HERO ==================== -->
+  <section class="show-hero container-wide">
+    <div class="show-hero__grid">
+      <div>
+        <p class="eyebrow reveal">Дизайн-система DSH · v1.0</p>
+        <h1 class="show-hero__title reveal" data-delay="1">Aurora<em>.</em></h1>
+        <p class="show-hero__lead lead reveal" data-delay="2">
+          Пять пресетов, две темы и один набор компонентов на токенах — чтобы интерфейс
+          выглядел дорого с первого раза, а не после десятой правки.
+        </p>
+        <div class="show-hero__meta reveal" data-delay="3">
+          <span class="badge badge--outline">5 пресетов</span>
+          <span class="badge badge--outline">Light + dark</span>
+          <span class="badge badge--outline">WCAG AA</span>
+          <span class="badge badge--outline">0 зависимостей</span>
+        </div>
+        <div class="hero__actions reveal" data-delay="4">
+          <a class="btn btn--primary" href="#components">
+            Смотреть компоненты
+            <svg class="icon icon--sm icon--arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="pages/dashboard.html">
+            Эталонный дашборд
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <aside class="specimen reveal" data-delay="2" aria-label="Типографский образец Aurora">
+        <div class="specimen__top">
+          <span class="specimen__eyebrow">Специмен · 01</span>
+          <span class="specimen__code">v1.0 / 2026</span>
+        </div>
+        <div class="specimen__type">
+          <span class="specimen__glyph" aria-hidden="true">Aa<span class="specimen__glyph-cyr">Бб</span></span>
+          <span class="specimen__side">
+            <b>Lora · display</b>
+            <span>500 · −0.018em</span>
+            <span>Golos Text · body</span>
+          </span>
+        </div>
+        <dl class="specimen__rows">
+          <div class="specimen__row"><dt>--font-display</dt><dd>Lora</dd></div>
+          <div class="specimen__row"><dt>--font-body</dt><dd>Golos Text</dd></div>
+          <div class="specimen__row"><dt>--display-xl</dt><dd>clamp 3 → 6.25rem</dd></div>
+          <div class="specimen__row"><dt>--measure</dt><dd>66ch</dd></div>
+        </dl>
+        <div class="specimen__chips" aria-hidden="true">
+          <span class="specimen__chip" style="--chip-color:var(--accent)"></span>
+          <span class="specimen__chip" style="--chip-color:var(--copper)"></span>
+          <span class="specimen__chip" style="--chip-color:var(--ink)"></span>
+          <span class="specimen__chip" style="--chip-color:var(--line-strong)"></span>
+          <span class="specimen__chip" style="--chip-color:var(--bg-alt)"></span>
+        </div>
+        <p class="specimen__caption"><span>Типографика — главный герой</span><span>01 / 06</span></p>
+      </aside>
+    </div>
+
+    <div class="principles reveal" data-delay="2">
+      <article class="principle">
+        <span class="principle__num">01</span>
+        <h2 class="principle__title">Типографика — герой</h2>
+        <p class="principle__text">Крупный serif-display, капс-надзаголовки с трекингом и спокойный body. 80&nbsp;% впечатления — здесь.</p>
+      </article>
+      <article class="principle">
+        <span class="principle__num">02</span>
+        <h2 class="principle__title">Воздух — материал</h2>
+        <p class="principle__text">Секции 96–128&nbsp;px, строка 60–72&nbsp;ch, волосяные линии вместо рамок. Ничего не «прилипает».</p>
+      </article>
+      <article class="principle">
+        <span class="principle__num">03</span>
+        <h2 class="principle__title">Движение — шёпот</h2>
+        <p class="principle__text">Reveal 700&nbsp;ms с мягкой кривой, hover 180&nbsp;ms. Анимация объясняет, а не развлекает.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== ПАЛИТРА ==================== -->
+  <section class="section section--tight container-wide" id="palette">
+    <div class="spec-head reveal">
+      <span class="spec-num">01</span>
+      <h2>Палитра</h2>
+      <p>Один акцент и нейтрали. Цвет работает на иерархию, а не на эффект. Клик по свотчу копирует значение.</p>
+    </div>
+
+    <div class="palette-group reveal">
+      <div class="palette-group__head">
+        <h3 class="palette-group__title">Нейтрали</h3>
+        <span class="palette-group__note">бумага · поверхность · чернила</span>
+      </div>
+      <div class="palette">
+        <button class="swatch" type="button" style="--swatch:var(--bg)" data-copy="--bg" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Бумага</span><span class="swatch__hex" data-swatch-var="--bg">#F4F1EA</span><span class="swatch__var">--bg</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--surface)" data-copy="--surface" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Поверхность</span><span class="swatch__hex" data-swatch-var="--surface">#FFFFFF</span><span class="swatch__var">--surface</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--bg-alt)" data-copy="--bg-alt" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Бумага глубже</span><span class="swatch__hex" data-swatch-var="--bg-alt">#ECE7DC</span><span class="swatch__var">--bg-alt</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--ink)" data-copy="--ink" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Чернила</span><span class="swatch__hex" data-swatch-var="--ink">#14181A</span><span class="swatch__var">--ink</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--ink-2)" data-copy="--ink-2" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Текст 2</span><span class="swatch__hex" data-swatch-var="--ink-2">#3A4244</span><span class="swatch__var">--ink-2</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--muted)" data-copy="--muted" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Приглушённый</span><span class="swatch__hex" data-swatch-var="--muted">#6C7375</span><span class="swatch__var">--muted</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="palette-group reveal">
+      <div class="palette-group__head">
+        <h3 class="palette-group__title">Акцент и семантика</h3>
+        <span class="palette-group__note">акцент — только для действий, статусов и линий</span>
+      </div>
+      <div class="palette">
+        <button class="swatch" type="button" style="--swatch:var(--accent)" data-copy="--accent" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Изумруд · акцент</span><span class="swatch__hex" data-swatch-var="--accent">#0E6E5E</span><span class="swatch__var">--accent</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--copper)" data-copy="--copper" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Медь</span><span class="swatch__hex" data-swatch-var="--copper">#B36A43</span><span class="swatch__var">--copper</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--danger)" data-copy="--danger" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Ошибка</span><span class="swatch__hex" data-swatch-var="--danger">#B4412F</span><span class="swatch__var">--danger</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--warning)" data-copy="--warning" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Внимание</span><span class="swatch__hex" data-swatch-var="--warning">#94661C</span><span class="swatch__var">--warning</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--success)" data-copy="--success" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Успех</span><span class="swatch__hex" data-swatch-var="--success">#1F7A57</span><span class="swatch__var">--success</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+        <button class="swatch" type="button" style="--swatch:var(--info)" data-copy="--info" >
+          <span class="swatch__color"></span>
+          <span class="swatch__meta"><span class="swatch__name">Информация</span><span class="swatch__hex" data-swatch-var="--info">#2C5F8A</span><span class="swatch__var">--info</span><span class="sr-only">Скопировать значение</span></span>
+        </button>
+      </div>
+    </div>
+    <p class="demo-caption reveal">Тёмная тема — отдельная палитра: фон глубже, акцент светлее, тени сильнее. Переключите тему в шапке и свотчи пересчитаются.</p>
+  </section>
+
+  <!-- ==================== ТИПОГРАФИКА ==================== -->
+  <section class="section container-wide" id="typography">
+    <div class="spec-head reveal">
+      <span class="spec-num">02</span>
+      <h2>Типографика</h2>
+      <p>Контраст масштабов: 12&nbsp;px служебный текст против 96&nbsp;px заголовка. Не «всё по 16».</p>
+    </div>
+
+    <div class="type-specimen reveal">
+      <div class="type-row">
+        <div class="type-row__meta"><b>display-xl</b>заголовок обложки</div>
+        <div class="type-row__sample type-row__sample--display display-xl">Тишина и точность</div>
+        <div class="type-row__specs">clamp 3→6.25rem<br>lh .98 · ls −.018em</div>
+      </div>
+      <div class="type-row">
+        <div class="type-row__meta"><b>display-l</b>hero страницы</div>
+        <div class="type-row__sample type-row__sample--display display-l">Сложные диагнозы</div>
+        <div class="type-row__specs">clamp 2.75→4.75rem<br>lh 1.02</div>
+      </div>
+      <div class="type-row">
+        <div class="type-row__meta"><b>display-m</b>заголовок секции</div>
+        <div class="type-row__sample type-row__sample--display display-m">Понятные решения</div>
+        <div class="type-row__specs">clamp 2.25→3.5rem<br>lh 1.06</div>
+      </div>
+      <div class="type-row">
+        <div class="type-row__meta"><b>h2 / display-s</b>секция</div>
+        <div class="type-row__sample type-row__sample--display display-s">Путь пациента</div>
+        <div class="type-row__specs">clamp 1.75→2.5rem<br>lh 1.1</div>
+      </div>
+      <div class="type-row">
+        <div class="type-row__meta"><b>h3</b>карточка</div>
+        <div class="type-row__sample" style="font-size:var(--text-2xl);font-weight:600;letter-spacing:-.015em">Елена Воронова, кардиолог</div>
+        <div class="type-row__specs">Golos 600 · 1.5rem<br>lh 1.2</div>
+      </div>
+      <div class="type-row">
+        <div class="type-row__meta"><b>body</b>основной текст</div>
+        <div class="type-row__sample" style="font-size:var(--text-md);line-height:1.65;color:var(--ink-2);max-width:var(--measure)">
+          Приём ведут 34 отделения: от кардиологии и онкологии до нейрохирургии. Направление можно
+          взять у терапевта или записаться на первичную консультацию.
+        </div>
+        <div class="type-row__specs">Golos 400 · 1rem<br>66ch · lh 1.65</div>
+      </div>
+      <div class="type-row">
+        <div class="type-row__meta"><b>eyebrow</b>надзаголовок</div>
+        <div class="type-row__sample"><span class="eyebrow">Направления · 01–08</span></div>
+        <div class="type-row__specs">caps 600 · .75rem<br>ls .14em</div>
+      </div>
+      <div class="type-row">
+        <div class="type-row__meta"><b>mono</b>данные и цифры</div>
+        <div class="type-row__sample mono tnum" style="font-size:var(--text-sm)">SLA 94,2&nbsp;% · 14 мин · SD-1043 · 12.11.2026</div>
+        <div class="type-row__specs">tabular-nums<br>не «прыгает» при обновлении</div>
+      </div>
+    </div>
+
+    <div class="measure-demo reveal">
+      <p>Хорошая строка — это 60–72 знака. Длинная строка утомляет, короткая рвёт ритм. Поэтому основной текст живёт в колонке <span class="mono">66ch</span>, а лиды — не шире <span class="mono">52ch</span>.</p>
+      <span class="measure-demo__label">66ch</span>
+    </div>
+  </section>
+
+  <!-- ==================== ШКАЛЫ ==================== -->
+  <section class="section container-wide" id="scales">
+    <div class="spec-head reveal">
+      <span class="spec-num">03</span>
+      <h2>Шкалы</h2>
+      <p>Один шаг отступов, радиусы по пресету и четыре слоя теней. Числа не «на глаз».</p>
+    </div>
+
+    <div class="scale-grid reveal">
+      <div class="scale-block">
+        <div class="scale-block__head"><h3 class="scale-block__title">Отступы · 4&nbsp;px база</h3><span class="scale-block__note">--sp-1 … --sp-14</span></div>
+        <div class="spacing-rail">
+          <span class="spacing-bar"><i style="width:var(--sp-1)"></i><span>1·4</span></span>
+          <span class="spacing-bar"><i style="width:var(--sp-2)"></i><span>2·8</span></span>
+          <span class="spacing-bar"><i style="width:var(--sp-3)"></i><span>3·12</span></span>
+          <span class="spacing-bar"><i style="width:var(--sp-4)"></i><span>4·16</span></span>
+          <span class="spacing-bar"><i style="width:var(--sp-6)"></i><span>6·24</span></span>
+          <span class="spacing-bar"><i style="width:var(--sp-8)"></i><span>8·40</span></span>
+          <span class="spacing-bar"><i style="width:var(--sp-10)"></i><span>10·64</span></span>
+          <span class="spacing-bar"><i style="width:var(--sp-12)"></i><span>12·96</span></span>
+          <span class="spacing-bar"><i style="width:var(--sp-13)"></i><span>13·128</span></span>
+        </div>
+      </div>
+      <div class="scale-block">
+        <div class="scale-block__head"><h3 class="scale-block__title">Радиусы</h3><span class="scale-block__note">по пресету · не «всё 24»</span></div>
+        <div class="radii-row">
+          <span class="radius-tile radius-tile--sm"><i></i><span>sm</span></span>
+          <span class="radius-tile radius-tile--control"><i></i><span>control</span></span>
+          <span class="radius-tile radius-tile--card"><i></i><span>card</span></span>
+          <span class="radius-tile radius-tile--lg"><i></i><span>lg</span></span>
+          <span class="radius-tile radius-tile--pill"><i></i><span>pill</span></span>
+        </div>
+      </div>
+      <div class="scale-block">
+        <div class="scale-block__head"><h3 class="scale-block__title">Тени</h3><span class="scale-block__note">слоистые · низкая непрозрачность</span></div>
+        <div class="shadow-row">
+          <div class="shadow-tile shadow-tile--xs"><b>xs</b><span>границы</span></div>
+          <div class="shadow-tile shadow-tile--sm"><b>sm</b><span>hover карточки</span></div>
+          <div class="shadow-tile shadow-tile--md"><b>md</b><span>поповеры</span></div>
+          <div class="shadow-tile shadow-tile--lg"><b>lg</b><span>модалки</span></div>
+        </div>
+      </div>
+      <div class="scale-block">
+        <div class="scale-block__head"><h3 class="scale-block__title">Сетка</h3><span class="scale-block__note">12 колонок · 1200/1360/760</span></div>
+        <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:4px" aria-hidden="true">
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+          <span style="height:40px;background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 30%,transparent);border-radius:2px"></span>
+        </div>
+        <p class="demo-caption">Gutter <span class="mono">clamp(20px, 4.5vw, 56px)</span>, 7/5 и 8/4 для асимметричных сплитов, волосяные разделители.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== КОМПОНЕНТЫ ==================== -->
+  <section class="section container-wide" id="components">
+    <div class="spec-head reveal">
+      <span class="spec-num">04</span>
+      <h2>Компоненты</h2>
+      <p>Не сухой каталог: каждый компонент показан в контексте и во всех состояниях.</p>
+    </div>
+
+    <!-- Кнопки -->
+    <article class="comp-section reveal" aria-labelledby="comp-buttons">
+      <div class="spec-head">
+        <h2 id="comp-buttons" class="display-s">Кнопки</h2>
+        <p>Одно действие — один primary. Secondary рядом, ghost — для второстепенных, danger — для необратимых.</p>
+      </div>
+      <div class="frame frame--tinted">
+        <span class="frame__label">variants</span>
+        <div class="cta-row" style="margin-bottom:var(--sp-5)">
+          <button class="btn btn--primary" type="button">Записаться на приём</button>
+          <button class="btn btn--secondary" type="button">Все направления</button>
+          <button class="btn btn--ghost" type="button">Подробнее</button>
+          <button class="btn btn--danger" type="button">Отменить заявку</button>
+        </div>
+        <div class="hr-soft"></div>
+        <div class="cta-row" style="margin-bottom:var(--sp-5)">
+          <button class="btn btn--primary btn--sm" type="button">sm · 36px</button>
+          <button class="btn btn--primary" type="button">md · 46px</button>
+          <button class="btn btn--primary btn--lg" type="button">lg · 54px</button>
+          <button class="btn btn--secondary btn--icon" type="button" aria-label="Фильтр">
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-filter"/></svg>
+          </button>
+          <button class="btn btn--primary" type="button">
+            <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg>
+            Новая заявка
+          </button>
+        </div>
+        <div class="hr-soft"></div>
+        <div class="state-matrix">
+          <div class="state-cell">
+            <button class="btn btn--primary" type="button">Default</button>
+            <span>default</span>
+          </div>
+          <div class="state-cell">
+            <button class="btn btn--primary is-focus" type="button">Focus</button>
+            <span>focus-visible</span>
+          </div>
+          <div class="state-cell">
+            <button class="btn btn--primary" type="button" disabled>Disabled</button>
+            <span>disabled</span>
+          </div>
+          <div class="state-cell">
+            <button class="btn btn--primary" type="button" data-demo-loading="Запись создана" data-demo-text="Демонстрация: кнопка вернулась обычного размера, кнопка недоступна во время запроса.">Отправить</button>
+            <span>loading — нажмите</span>
+          </div>
+          <div class="state-cell">
+            <button class="btn btn--secondary" type="button" data-demo-loading="Готово" data-demo-text="Secondary + loading: спиннер берёт цвет акцента.">Проверить</button>
+            <span>loading · secondary</span>
+          </div>
+        </div>
+        <p class="demo-caption"><b>Состояния обязательны у каждого действия.</b> Hover и active — 120–180&nbsp;ms; loading блокирует повторный клик и сообщает <span class="mono">aria-busy</span>.</p>
+      </div>
+    </article>
+
+    <!-- Формы -->
+    <article class="comp-section reveal" aria-labelledby="comp-forms">
+      <div class="spec-head">
+        <h2 id="comp-forms" class="display-s">Поля и формы</h2>
+        <p>Подпись сверху, подсказка снизу, ошибка — у поля и с решением. Никаких «плейсхолдер вместо label».</p>
+      </div>
+      <div class="comp-grid">
+        <div class="frame">
+          <span class="frame__label">форма · контекст</span>
+          <form class="form-grid" style="grid-template-columns:1fr" onsubmit="return false">
+            <div class="field">
+              <label class="label" for="f-name">ФИО <span class="label__hint">обязательно</span></label>
+              <input class="input" id="f-name" type="text" placeholder="Соловьёва Марина Игоревна" autocomplete="name">
+            </div>
+            <div class="field">
+              <label class="label" for="f-phone">Телефон</label>
+              <div class="input-group">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg>
+                <input class="input" id="f-phone" type="tel" value="+7 (999) 412-08-31" autocomplete="tel">
+              </div>
+              <span class="field__hint">Напомним за день до приёма. Без звонков по выходным.</span>
+            </div>
+            <div class="field">
+              <label class="label" for="f-department">Направление</label>
+              <div class="select-wrap">
+                <select class="select" id="f-department">
+                  <option>Кардиология</option>
+                  <option>Онкология</option>
+                  <option>Нейрохирургия</option>
+                  <option>Травматология</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="f-note">Комментарий <span class="label__hint">необязательно</span></label>
+              <textarea class="textarea" id="f-note" rows="3" placeholder="Что важно знать врачу"></textarea>
+            </div>
+            <div class="field">
+              <span class="label">Способ записи</span>
+              <div class="check-group">
+                <label class="check check--radio"><input type="radio" name="visit" checked><span class="check__text">Первичный приём по направлению</span></label>
+                <label class="check check--radio"><input type="radio" name="visit"><span class="check__text">Повторная консультация</span></label>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked>
+              <span class="switch__text">Напоминание о приёме<span class="switch__meta">SMS и в личный кабинет</span></span>
+            </label>
+            <label class="check">
+              <input type="checkbox" checked>
+              <span class="check__text">Согласен на обработку персональных данных<span class="check__meta">152-ФЗ · политика конфиденциальности</span></span>
+            </label>
+            <div class="form-actions">
+              <button class="btn btn--primary" type="button" data-demo-loading="Заявка отправлена" data-demo-text="Мы перезвоним в течение 15 минут в рабочее время.">Отправить заявку</button>
+              <button class="btn btn--ghost" type="button">Сохранить черновик</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="comp-stack">
+          <div class="frame">
+            <span class="frame__label">состояния поля</span>
+            <div class="comp-stack">
+              <div class="field">
+                <label class="label" for="f-1">Электронная почта</label>
+                <input class="input" id="f-1" type="email" placeholder="name@example.ru">
+                <span class="field__hint">Нужна для отправки подтверждения записи.</span>
+              </div>
+              <div class="field field--invalid">
+                <label class="label" for="f-2">Телефон</label>
+                <input class="input" id="f-2" type="tel" value="+7 (999" aria-invalid="true" aria-describedby="f-2-err">
+                <span class="field__error" id="f-2-err">
+                  <svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert-circle"/></svg>
+                  Не хватает цифр — всего 10 после +7
+                </span>
+              </div>
+              <div class="field">
+                <label class="label" for="f-3">Направление</label>
+                <div class="select-wrap">
+                  <select class="select" id="f-3" disabled><option>Недоступно до выбора врача</option></select>
+                </div>
+                <span class="field__hint">Поле станет активным после выбора специальности.</span>
+              </div>
+              <div class="field">
+                <span class="label">Приоритет заявки</span>
+                <div class="check-group">
+                  <label class="check"><input type="checkbox" checked><span class="check__text">Срочная<span class="check__meta">ответ в течение 15 минут</span></span></label>
+                  <label class="check"><input type="checkbox" disabled><span class="check__text">Согласована с руководителем</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="frame">
+            <span class="frame__label">поиск и ⌘K</span>
+            <div class="field">
+              <label class="label sr-only" for="f-search">Поиск</label>
+              <div class="input-group input-group--trailing">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="input" id="f-search" type="search" placeholder="Поиск заявки, темы, исполнителя">
+                <span class="input-group__trailing"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>
+              </div>
+            </div>
+            <p class="demo-caption">Полный набор: input, select, textarea, checkbox, radio, switch, поиск, ошибка, disabled.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Бейджи и статусы -->
+    <article class="comp-section reveal" aria-labelledby="comp-badges">
+      <div class="spec-head">
+        <h2 id="comp-badges" class="display-s">Бейджи и статусы</h2>
+        <p>Цвет не единственный носитель смысла: статус дублируется текстом, точка — текстом рядом.</p>
+      </div>
+      <div class="frame frame--tinted">
+        <span class="frame__label">statuses</span>
+        <div class="cluster" style="margin-bottom:var(--sp-4)">
+          <span class="badge badge--info badge--dot">Открыта</span>
+          <span class="badge badge--warning badge--dot">В работе</span>
+          <span class="badge badge--success badge--dot">Решена</span>
+          <span class="badge badge--danger badge--dot">Просрочена</span>
+          <span class="badge badge--neutral">Черновик</span>
+          <span class="badge badge--accent">Срочно</span>
+        </div>
+        <div class="cluster" style="margin-bottom:var(--sp-4)">
+          <span class="status status--open">Открыта</span>
+          <span class="status status--work">В работе</span>
+          <span class="status status--done">Решена</span>
+          <span class="status status--late">Просрочена</span>
+          <span class="status status--wait">Ожидает ответа</span>
+          <span class="status status--muted">Черновик</span>
+        </div>
+        <div class="cluster">
+          <span class="badge badge--outline badge--mono">SD-1043</span>
+          <span class="badge badge--copper">Высокий приоритет</span>
+          <span class="badge badge--danger">Критический</span>
+          <span class="badge badge--neutral">Низкий</span>
+          <span class="chip chip--active">Все заявки <span class="chip__count">128</span></span>
+          <span class="chip">Мои <span class="chip__count">14</span></span>
+          <span class="chip">Просроченные <span class="chip__count">6</span></span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Карточки -->
+    <article class="comp-section reveal" aria-labelledby="comp-cards">
+      <div class="spec-head">
+        <h2 id="comp-cards" class="display-s">Карточки</h2>
+        <p>Три разные карточки вместо трёх одинаковых: контентная, человек и показатель.</p>
+      </div>
+      <div class="comp-grid--3 comp-grid">
+        <article class="card">
+          <div class="card__body">
+            <span class="badge badge--accent">Кардиология</span>
+            <h3 class="card__title" style="margin-top:var(--sp-4)">Новый ангиограф: 2 400 исследований в год</h3>
+            <p class="muted" style="margin-top:var(--sp-3);font-size:var(--text-sm);line-height:1.6">Отделение рентгенохирургии перешло на цифровую ангиографию с уменьшенной лучевой нагрузкой.</p>
+            <div class="between" style="margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:1px solid var(--line)">
+              <span class="caps-label">12.11.2026</span>
+              <a class="link" href="#patterns">Читать<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__body">
+            <div class="cluster cluster--tight" style="margin-bottom:var(--sp-4)">
+              <span class="avatar avatar--xl avatar--square avatar--accent" aria-hidden="true">ЕВ</span>
+              <div>
+                <h3 class="card__title" style="font-size:var(--text-lg)">Елена Воронова</h3>
+                <p class="muted" style="font-size:var(--text-xs)">д.м.н., кардиолог · 24 года</p>
+              </div>
+            </div>
+            <p style="font-size:var(--text-sm);color:var(--ink-2);line-height:1.6">«Сначала разговор, потом назначения. Пациент должен понимать, что с ним происходит».</p>
+            <div class="between" style="margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:1px solid var(--line)">
+              <span class="caps-label">Приём · 90 мин</span>
+              <a class="btn btn--secondary btn--sm" href="#components">Записаться</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="kpi kpi--accent">
+          <div class="kpi__head">
+            <span class="kpi__label">SLA за 30 дней</span>
+            <span class="kpi__icon"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-activity"/></svg></span>
+          </div>
+          <span class="kpi__value">94,2<span class="kpi__unit">%</span></span>
+          <div class="kpi__foot">
+            <span class="kpi__delta kpi__delta--up">
+              <svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend-up"/></svg>
+              1,8 % <span class="kpi__delta-note">к прошлому месяцу</span>
+            </span>
+            <svg class="kpi__spark" viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true">
+              <path class="spark__area" d="M0 28 L10 25 L20 26 L30 21 L40 22 L50 16 L60 18 L70 11 L80 13 L90 7 L96 8 L96 34 L0 34 Z"/>
+              <path class="spark__line" d="M0 28 L10 25 L20 26 L30 21 L40 22 L50 16 L60 18 L70 11 L80 13 L90 7 L96 8"/>
+              <circle class="spark__dot" cx="96" cy="8" r="2.4"/>
+            </svg>
+          </div>
+        </article>
+      </div>
+    </article>
+
+    <!-- Таблица -->
+    <article class="comp-section reveal" aria-labelledby="comp-table">
+      <div class="spec-head">
+        <h2 id="comp-table" class="display-s">Таблица</h2>
+        <p>Sticky header, табличные цифры, hover-действия и горизонтальный скролл на мобильном внутри карточки.</p>
+      </div>
+      <div class="table-wrap table-showcase">
+        <table class="table table--compact">
+          <caption>Очередь заявок · 12 ноября · обновлено 2 минуты назад</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Тема</th>
+              <th scope="col">Статус</th>
+              <th scope="col">Приоритет</th>
+              <th scope="col">Исполнитель</th>
+              <th scope="col" class="num">SLA</th>
+              <th scope="col"><span class="sr-only">Действия</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">SD-1043</td>
+              <td><span class="table__title">Нет доступа к корпоративной почте</span><span class="table__sub">Обновление · 12.11, 09:14</span></td>
+              <td><span class="badge badge--warning badge--dot">В работе</span></td>
+              <td><span class="badge badge--copper">Высокий</span></td>
+              <td><span class="table__person"><span class="avatar avatar--sm avatar--accent">МК</span>Марина Ковалёва</span></td>
+              <td class="num"><span class="status status--work">2 ч 14 мин</span></td>
+              <td>
+                <div class="table__actions row-actions">
+                  <button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1043"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+                  <button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1043"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="mono">SD-1042</td>
+              <td><span class="table__title">Печать на принтере в 412 кабинете</span><span class="table__sub">Заявка · 12.11, 08:41</span></td>
+              <td><span class="badge badge--info badge--dot">Открыта</span></td>
+              <td><span class="badge badge--neutral">Средний</span></td>
+              <td><span class="table__person"><span class="avatar avatar--sm">АП</span>Артём Павлов</span></td>
+              <td class="num"><span class="status status--open">4 ч 02 мин</span></td>
+              <td>
+                <div class="table__actions row-actions">
+                  <button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1042"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+                  <button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1042"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="mono">SD-1038</td>
+              <td><span class="table__title">Продление лицензии на АРМ врача</span><span class="table__sub">Заявка · 11.11, 17:20</span></td>
+              <td><span class="badge badge--success badge--dot">Решена</span></td>
+              <td><span class="badge badge--neutral">Низкий</span></td>
+              <td><span class="table__person"><span class="avatar avatar--sm avatar--copper">ЕС</span>Елена Сорокина</span></td>
+              <td class="num"><span class="status status--done">в срок</span></td>
+              <td>
+                <div class="table__actions row-actions">
+                  <button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1038"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+                  <button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1038"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="mono">SD-1031</td>
+              <td><span class="table__title">Восстановление доступа в 1С</span><span class="table__sub">Инцидент · 11.11, 14:05</span></td>
+              <td><span class="badge badge--danger badge--dot">Просрочена</span></td>
+              <td><span class="badge badge--danger">Критический</span></td>
+              <td><span class="table__person"><span class="avatar avatar--sm avatar--dark">ДБ</span>Дмитрий Белов</span></td>
+              <td class="num"><span class="status status--late">−1 ч 12 мин</span></td>
+              <td>
+                <div class="table__actions row-actions">
+                  <button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Открыть SD-1031"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+                  <button class="icon-btn" style="width:32px;height:32px" type="button" aria-label="Ещё действия SD-1031"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg>Прокрутите таблицу по горизонтали — страница не «поедет».</p>
+    </article>
+
+    <!-- Tabs -->
+    <article class="comp-section reveal" aria-labelledby="comp-tabs">
+      <div class="spec-head">
+        <h2 id="comp-tabs" class="display-s">Tabs</h2>
+        <p>Клавиатура: ← → Home End. Активная панель объявлена через <span class="mono">aria-controls</span>.</p>
+      </div>
+      <div class="frame">
+        <span class="frame__label">tabpanel</span>
+        <div data-tabs>
+          <div class="tabs" role="tablist" aria-label="Детали заявки">
+            <button class="tab" id="tab-1" type="button" role="tab" aria-selected="true" aria-controls="panel-1">Заявка <span class="tab__count">12</span></button>
+            <button class="tab" id="tab-2" type="button" role="tab" aria-selected="false" aria-controls="panel-2" tabindex="-1">История</button>
+            <button class="tab" id="tab-3" type="button" role="tab" aria-selected="false" aria-controls="panel-3" tabindex="-1">Настройки SLA</button>
+          </div>
+          <div class="tab-panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+            <div class="list">
+              <div class="list__item">
+                <span class="avatar avatar--sm avatar--accent">МК</span>
+                <div class="list__main"><p class="list__title">Марина Ковалёва взяла заявку в работу</p><p class="list__meta">сегодня, 09:21 · SLA до 11:14</p></div>
+                <span class="badge badge--warning badge--dot">В работе</span>
+              </div>
+              <div class="list__item">
+                <span class="avatar avatar--sm">АП</span>
+                <div class="list__main"><p class="list__title">Пользователь подтвердил восстановление доступа</p><p class="list__meta">сегодня, 09:18 · канал: портал</p></div>
+                <span class="badge badge--info">Открыта</span>
+              </div>
+            </div>
+          </div>
+          <div class="tab-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+            <div class="timeline">
+              <div class="timeline__item">
+                <span class="timeline__dot timeline__dot--accent"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span>
+                <div class="timeline__body"><p class="timeline__title">Заявка зарегистрирована</p><p class="timeline__time">09:14 · портал</p></div>
+              </div>
+              <div class="timeline__item">
+                <span class="timeline__dot"></span>
+                <div class="timeline__body"><p class="timeline__title">Назначен исполнитель: Марина Ковалёва</p><p class="timeline__time">09:21 · автоматически</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
+            <div class="comp-stack">
+              <label class="switch"><input type="checkbox" checked><span class="switch__text">Учитывать календарь отделения<span class="switch__meta">SLA не идёт в нерабочие часы</span></span></label>
+              <label class="check"><input type="checkbox" checked><span class="check__text">Эскалация руководителю при 80&nbsp;% лимита</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Алерты и toast -->
+    <article class="comp-section reveal" aria-labelledby="comp-alerts">
+      <div class="spec-head">
+        <h2 id="comp-alerts" class="display-s">Алерты и toast</h2>
+        <p>Алерт — состояние страницы. Toast — короткий отклик на действие, 4 секунды и не перекрывает работу.</p>
+      </div>
+      <div class="comp-grid">
+        <div class="comp-stack">
+          <div class="alert alert--info">
+            <svg class="icon icon--sm alert__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+            <div class="alert__body"><span class="alert__title">Плановые работы</span><span>В субботу с 02:00 до 04:00 портал будет недоступен.</span></div>
+          </div>
+          <div class="alert alert--success">
+            <svg class="icon icon--sm alert__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-circle"/></svg>
+            <div class="alert__body"><span class="alert__title">Резервная копия создана</span><span>PostgreSQL · 4,2 ГБ · проверка целостности пройдена.</span></div>
+          </div>
+          <div class="alert alert--warning">
+            <svg class="icon icon--sm alert__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert-triangle"/></svg>
+            <div class="alert__body"><span class="alert__title">Лимит SLA почти исчерпан</span><span>До эскалации 18 минут. Проверьте заявку SD-1031.</span></div>
+          </div>
+          <div class="alert alert--danger">
+            <svg class="icon icon--sm alert__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-alert-circle"/></svg>
+            <div class="alert__body"><span class="alert__title">Не удалось отправить файл</span><span>Файл больше 20 МБ. <a class="alert__link" href="#components">Сжать или загрузить в облако</a>.</span></div>
+          </div>
+        </div>
+        <div class="frame frame--tinted">
+          <span class="frame__label">live demo</span>
+          <div class="comp-stack">
+            <p class="demo-caption" style="margin:0">Нажмите — получите реальный toast. Уведомление можно закрыть или дождаться автозакрытия.</p>
+            <div class="cta-row">
+              <button class="btn btn--secondary" type="button" data-demo-toast="success" data-demo-toast-title="Заявка создана" data-demo-toast-text="SD-1044 · назначена Марине Ковалёвой.">Успех</button>
+              <button class="btn btn--secondary" type="button" data-demo-toast="info" data-demo-toast-title="Черновик сохранён" data-demo-toast-text="Вернуться к нему можно из раздела «Мои».">Информация</button>
+              <button class="btn btn--secondary" type="button" data-demo-toast="danger" data-demo-toast-title="Ошибка загрузки" data-demo-toast-text="Проверьте соединение и повторите попытку.">Ошибка</button>
+            </div>
+            <div class="hr-soft"></div>
+            <p class="demo-caption" style="margin:0">Toast — это <span class="mono">role="status"</span> в <span class="mono">aria-live="polite"</span>: скринридер прочитает его, не перебивая пользователя.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Модалка, меню, tooltip -->
+    <article class="comp-section reveal" aria-labelledby="comp-overlays">
+      <div class="spec-head">
+        <h2 id="comp-overlays" class="display-s">Модалка, меню, tooltip</h2>
+        <p>Escape закрывает, фокус возвращается на триггер, Tab не уходит за пределы диалога.</p>
+      </div>
+      <div class="comp-grid--3 comp-grid">
+        <div class="card card--pad">
+          <h3 class="card__title">Модальное окно</h3>
+          <p class="muted" style="font-size:var(--text-sm);margin-top:var(--sp-2);line-height:1.6">Подтверждение необратимого действия. Одна модалка — одно решение.</p>
+          <div class="cta-row" style="margin-top:var(--sp-5)">
+            <button class="btn btn--danger" type="button" data-modal-open="#demo-modal">Удалить заявку</button>
+            <button class="btn btn--ghost" type="button" data-modal-open="#demo-modal">Открыть демо</button>
+          </div>
+        </div>
+        <div class="card card--pad">
+          <div class="between" style="margin-bottom:var(--sp-4)">
+            <h3 class="card__title">Dropdown</h3>
+            <div class="dropdown" data-dropdown>
+              <button class="icon-btn icon-btn--outline" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true" aria-label="Действия с заявкой">
+                <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-more"/></svg>
+              </button>
+              <div class="menu" role="menu" style="min-width:200px">
+                <span class="menu__label">Действия</span>
+                <button class="menu__item" type="button" role="menuitem"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg>Назначить исполнителя</button>
+                <button class="menu__item" type="button" role="menuitem"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Изменить срок<span class="menu__shortcut">⌥T</span></button>
+                <div class="menu__sep"></div>
+                <button class="menu__item menu__item--danger" type="button" role="menuitem"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>Удалить</button>
+              </div>
+            </div>
+          </div>
+          <p class="muted" style="font-size:var(--text-sm);line-height:1.6">Открывается по клику, закрывается по Escape и клику вне меню.</p>
+          <div class="menu menu--static" role="menu" aria-label="Статичное меню" style="margin-top:var(--sp-4)">
+            <span class="menu__label">Статичное меню</span>
+            <button class="menu__item" type="button" role="menuitemradio" aria-checked="true"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Все заявки<span class="menu__shortcut">12</span></button>
+            <button class="menu__item" type="button" role="menuitem"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-users"/></svg>Мои заявки<span class="menu__shortcut">4</span></button>
+            <div class="menu__sep"></div>
+            <button class="menu__item" type="button" role="menuitem"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Экспорт CSV</button>
+          </div>
+        </div>
+        <div class="card card--pad">
+          <h3 class="card__title">Tooltip</h3>
+          <p class="muted" style="font-size:var(--text-sm);margin-top:var(--sp-2);line-height:1.6">Подсказка по наведению и фокусу. Только для иконок и сокращений.</p>
+          <div class="cta-row" style="margin-top:var(--sp-5)">
+            <span class="tip"><button class="icon-btn icon-btn--outline" type="button" aria-label="Обновить данные" data-tooltip="Обновить данные"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg></button></span>
+            <span class="tip"><button class="btn btn--ghost btn--sm" type="button" data-tooltip="Среднее время реакции за 30 дней"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg>Что это?</button></span>
+          </div>
+          <p class="demo-caption">Смысловая подсказка, а не дубль заголовка.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Навигация -->
+    <article class="comp-section reveal" aria-labelledby="comp-nav">
+      <div class="spec-head">
+        <h2 id="comp-nav" class="display-s">Навигация</h2>
+        <p>Хлебные крошки, пагинация и сегментированный переключатель — на одних токенах.</p>
+      </div>
+      <div class="frame frame--tinted nav-demo">
+        <span class="frame__label">breadcrumbs · pager · segment</span>
+        <nav class="crumbs" aria-label="Хлебные крошки">
+          <a href="#components">Сервис-деск</a>
+          <span class="crumbs__sep" aria-hidden="true">/</span>
+          <a href="#components">Заявки</a>
+          <span class="crumbs__sep" aria-hidden="true">/</span>
+          <span aria-current="page">SD-1043</span>
+        </nav>
+        <div class="between" style="flex-wrap:wrap">
+          <nav class="pager" aria-label="Пагинация">
+            <button class="pager__btn" type="button" aria-label="Предыдущая страница" disabled><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button class="pager__btn" type="button" aria-current="page">1</button>
+            <button class="pager__btn" type="button">2</button>
+            <button class="pager__btn" type="button">3</button>
+            <span class="pager__gap">…</span>
+            <button class="pager__btn" type="button">18</button>
+            <button class="pager__btn" type="button" aria-label="Следующая страница"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </nav>
+          <div class="segment" role="group" aria-label="Плотность таблицы">
+            <button class="segment__btn" type="button" aria-pressed="true">Плотно</button>
+            <button class="segment__btn" type="button" aria-pressed="false">Свободно</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Состояния данных -->
+    <article class="comp-section reveal" aria-labelledby="comp-states">
+      <div class="spec-head">
+        <h2 id="comp-states" class="display-s">Состояния данных</h2>
+        <p>Skeleton вместо спиннера, честное пустое состояние, прогресс и таймлайн.</p>
+      </div>
+      <div class="comp-grid">
+        <div class="frame">
+          <span class="frame__label">loading · skeleton</span>
+          <div class="list" aria-hidden="true">
+            <div class="list__item" style="align-items:center">
+              <span class="skeleton skeleton--circle" style="width:36px;height:36px"></span>
+              <div class="list__main" style="display:flex;flex-direction:column;gap:8px">
+                <span class="skeleton skeleton--text" style="--w:64%"></span>
+                <span class="skeleton skeleton--text" style="--w:42%"></span>
+              </div>
+              <span class="skeleton skeleton--text" style="--w:72px"></span>
+            </div>
+            <div class="list__item" style="align-items:center">
+              <span class="skeleton skeleton--circle" style="width:36px;height:36px"></span>
+              <div class="list__main" style="display:flex;flex-direction:column;gap:8px">
+                <span class="skeleton skeleton--text" style="--w:78%"></span>
+                <span class="skeleton skeleton--text" style="--w:36%"></span>
+              </div>
+              <span class="skeleton skeleton--text" style="--w:72px"></span>
+            </div>
+            <div class="list__item" style="align-items:center">
+              <span class="skeleton skeleton--circle" style="width:36px;height:36px"></span>
+              <div class="list__main" style="display:flex;flex-direction:column;gap:8px">
+                <span class="skeleton skeleton--text" style="--w:56%"></span>
+                <span class="skeleton skeleton--text" style="--w:48%"></span>
+              </div>
+              <span class="skeleton skeleton--text" style="--w:72px"></span>
+            </div>
+          </div>
+          <p class="demo-caption">Скелетон повторяет форму контента — поэтому layout не «прыгает».</p>
+        </div>
+
+        <div class="comp-stack">
+          <div class="empty">
+            <span class="empty__icon"><svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-inbox"/></svg></span>
+            <h3 class="empty__title">Заявок пока нет</h3>
+            <p class="empty__text">Когда поступит первая заявка, она появится здесь. Пока можно настроить SLA и уведомления.</p>
+            <div class="empty__actions">
+              <button class="btn btn--primary btn--sm" type="button">Создать заявку</button>
+              <a class="btn btn--ghost btn--sm" href="#components">Настроить SLA</a>
+            </div>
+          </div>
+          <div class="card card--pad">
+            <div style="display:flex;flex-direction:column;gap:var(--sp-4)">
+              <div>
+                <div class="progress-meta"><span>Использовано памяти</span><strong>68 %</strong></div>
+                <div class="progress" style="--progress:68%"><div class="progress__bar" style="width:68%"></div></div>
+              </div>
+              <div>
+                <div class="progress-meta"><span>SLA сегодня</span><strong>94 %</strong></div>
+                <div class="progress progress--success" style="--progress:94%"><div class="progress__bar" style="width:94%"></div></div>
+              </div>
+              <div>
+                <div class="progress-meta"><span>Заявки в очереди</span><strong>82 %</strong></div>
+                <div class="progress progress--warning" style="--progress:82%"><div class="progress__bar" style="width:82%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="cluster">
+            <div class="avatar-stack">
+              <span class="avatar avatar--sm avatar--accent">МК</span>
+              <span class="avatar avatar--sm avatar--copper">АП</span>
+              <span class="avatar avatar--sm">ЕС</span>
+              <span class="avatar avatar--sm avatar--dark">ДБ</span>
+            </div>
+            <span class="muted" style="font-size:var(--text-xs)">4 исполнителя на смене</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="frame" style="margin-top:var(--sp-5)">
+        <span class="frame__label">timeline · активность</span>
+        <div class="timeline">
+          <div class="timeline__item">
+            <span class="timeline__dot timeline__dot--accent"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <div class="timeline__body">
+              <p class="timeline__title">Марина Ковалёва закрыла SD-1038 «Продление лицензии»</p>
+              <p class="timeline__time">12 минут назад · SLA соблюдён</p>
+              <p class="timeline__text">Исполнитель оставил комментарий: «Лицензия продлена до 12.11.2027, ключ отправлен на рабочую почту».</p>
+            </div>
+          </div>
+          <div class="timeline__item">
+            <span class="timeline__dot timeline__dot--done"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+            <div class="timeline__body">
+              <p class="timeline__title">Новая заявка из портала: SD-1043</p>
+              <p class="timeline__time">сегодня, 09:14 · канал «Портал пациента»</p>
+              <p class="timeline__text">«Нет доступа к корпоративной почте после смены пароля».</p>
+            </div>
+          </div>
+          <div class="timeline__item">
+            <span class="timeline__dot"></span>
+            <div class="timeline__body">
+              <p class="timeline__title">Система назначила исполнителя</p>
+              <p class="timeline__time">сегодня, 09:21 · правило маршрутизации №4</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- KPI -->
+    <article class="comp-section reveal" aria-labelledby="comp-kpi">
+      <div class="spec-head">
+        <h2 id="comp-kpi" class="display-s">KPI и графики</h2>
+        <p>Цифра — крупно, дельта — рядом, sparkline — тихо. Данные прежде декора.</p>
+      </div>
+      <div class="kpi-demo">
+        <article class="kpi">
+          <div class="kpi__head">
+            <span class="kpi__label">Открытые заявки</span>
+            <span class="kpi__icon"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+          </div>
+          <span class="kpi__value">128</span>
+          <div class="kpi__foot">
+            <span class="kpi__delta kpi__delta--up"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend-up"/></svg> 12 <span class="kpi__delta-note">за неделю</span></span>
+            <svg class="kpi__spark" viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true">
+              <path class="spark__area" d="M0 26 L12 24 L24 27 L36 20 L48 22 L60 15 L72 18 L84 10 L96 12 L96 34 L0 34 Z"/>
+              <path class="spark__line" d="M0 26 L12 24 L24 27 L36 20 L48 22 L60 15 L72 18 L84 10 L96 12"/>
+              <circle class="spark__dot" cx="96" cy="12" r="2.4"/>
+            </svg>
+          </div>
+        </article>
+        <article class="kpi">
+          <div class="kpi__head">
+            <span class="kpi__label">Средняя реакция</span>
+            <span class="kpi__icon"><svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></span>
+          </div>
+          <span class="kpi__value">14<span class="kpi__unit">мин</span></span>
+          <div class="kpi__foot">
+            <span class="kpi__delta kpi__delta--down"><svg class="icon icon--xs" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trend-down"/></svg> 3 мин <span class="kpi__delta-note">быстрее</span></span>
+            <svg class="kpi__spark spark--copper" viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true">
+              <path class="spark__area spark__area" d="M0 10 L12 14 L24 11 L36 18 L48 15 L60 21 L72 19 L84 24 L96 22 L96 34 L0 34 Z"/>
+              <path class="spark__line" d="M0 10 L12 14 L24 11 L36 18 L48 15 L60 21 L72 19 L84 24 L96 22"/>
+              <circle class="spark__dot" cx="96" cy="22" r="2.4"/>
+            </svg>
+          </div>
+        </article>
+      </div>
+      <div class="frame" style="margin-top:var(--sp-4)">
+        <span class="frame__label">sparkline · 30 дней</span>
+        <div class="spark-chart"><div class="spark-chart__axis" aria-hidden="true"><span>60</span><span>45</span><span>30</span></div><svg class="spark-wide" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Обращения в день за 30 дней: рост с 32 до 61"><g class="chart__grid" aria-hidden="true"><line x1="0" y1="20" x2="600" y2="20"/><line x1="0" y1="60" x2="600" y2="60"/><line x1="0" y1="100" x2="600" y2="100"/></g><path class="spark__area" d="M0 92 L30 88 L60 90 L90 80 L120 83 L150 72 L180 76 L210 64 L240 68 L270 58 L300 62 L330 52 L360 55 L390 44 L420 48 L450 38 L480 42 L510 34 L540 37 L570 28 L600 30 L600 120 L0 120 Z"/><path class="spark__line" d="M0 92 L30 88 L60 90 L90 80 L120 83 L150 72 L180 76 L210 64 L240 68 L270 58 L300 62 L330 52 L360 55 L390 44 L420 48 L450 38 L480 42 L510 34 L540 37 L570 28 L600 30"/><circle class="spark__dot" cx="600" cy="30" r="2.6"/></svg></div>
+        <div class="between" style="margin-top:var(--sp-2);font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--muted)"><span>01.10</span><span>15.10</span><span>30.10</span></div>
+      </div>
+    </article>
+
+    <!-- Паттерны -->
+    <article class="comp-section reveal" id="patterns" aria-labelledby="comp-patterns">
+      <div class="spec-head">
+        <span class="spec-num">05</span>
+        <h2 id="comp-patterns" class="display-s">Паттерны</h2>
+        <p>Готовые композиции для эталонных страниц.</p>
+      </div>
+      <div class="pattern-hero">
+        <div class="pattern-hero__inner">
+          <div>
+            <p class="eyebrow">Паттерн · hero 7/5</p>
+            <p class="pattern-hero__title">Сложные диагнозы —<br>понятные решения.</p>
+            <p class="lead" style="margin-top:var(--sp-4);font-size:var(--text-md)">34 отделения, 1&nbsp;200 коек и команда, которая идёт рядом — от первого приёма до выписки.</p>
+            <div class="hero__actions" style="margin-top:var(--sp-5)">
+              <a class="btn btn--primary" href="pages/hospital.html">Записаться на приём</a>
+              <a class="btn btn--ghost" href="pages/hospital.html">Все направления<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+          <div class="pattern-hero__side">
+            <div class="proof" style="margin:0;padding:0;border:0">
+              <div class="proof__item"><span class="proof__value">1 200</span><span class="proof__label">коек</span></div>
+              <div class="proof__item"><span class="proof__value">34</span><span class="proof__label">отделения</span></div>
+              <div class="proof__item"><span class="proof__value">24/7</span><span class="proof__label">приёмное отделение</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="editorial-list" style="margin-top:var(--sp-6)">
+        <a class="editorial-list__row" href="pages/hospital.html">
+          <span class="editorial-list__num">01</span>
+          <span class="editorial-list__title">Кардиология</span>
+          <span class="editorial-list__note">ангиография · кардиохирургия</span>
+        </a>
+        <a class="editorial-list__row" href="pages/hospital.html">
+          <span class="editorial-list__num">02</span>
+          <span class="editorial-list__title">Онкология</span>
+          <span class="editorial-list__note">хирургия · химиотерапия</span>
+        </a>
+        <a class="editorial-list__row" href="pages/hospital.html">
+          <span class="editorial-list__num">03</span>
+          <span class="editorial-list__title">Нейрохирургия</span>
+          <span class="editorial-list__note">МРТ 3 Тл · ангиограф</span>
+        </a>
+      </div>
+    </article>
+  </section>
+</main>
+
+<!-- Модалка демо -->
+<div class="modal" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title" aria-describedby="demo-modal-text" inert>
+  <div class="modal__backdrop" data-modal-close="true"></div>
+  <div class="modal__dialog">
+    <div class="modal__head">
+      <div>
+        <h2 class="modal__title" id="demo-modal-title">Удалить заявку SD-1043?</h2>
+        <p class="modal__sub">Действие нельзя отменить</p>
+      </div>
+      <button class="icon-btn" type="button" data-modal-close="true" aria-label="Закрыть окно">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="modal__body" id="demo-modal-text">
+      <p>Заявка «Нет доступа к корпоративной почте» и вся история переписки будут удалены. Исполнитель Марина Ковалёва получит уведомление.</p>
+      <p class="muted" style="font-size:var(--text-xs)">Фокус удерживается внутри окна, Escape закрывает, после закрытия фокус возвращается на кнопку.</p>
+    </div>
+    <div class="modal__foot modal__foot--split">
+      <span class="modal__note">SD-1043 · 12.11.2026</span>
+      <div class="cluster cluster--tight">
+        <button class="btn btn--ghost" type="button" data-modal-close="true">Отмена</button>
+        <button class="btn btn--danger" type="button" data-modal-close="true" data-demo-toast="danger" data-demo-toast-title="Демонстрация" data-demo-toast-text="Заявка удалена — но только в этом демо.">Удалить заявку</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="show-footer">
+  <div class="container-wide">
+    <div class="show-footer__grid">
+      <div>
+        <p class="show-footer__title">Aurora <span class="muted" style="font-size:var(--text-sm)">· дизайн-система DSH</span></p>
+        <p class="show-footer__text">Токены, компоненты и эталонные страницы для портативного пакета. Локальные шрифты, никаких CDN и внешних запросов.</p>
+      </div>
+      <div class="show-footer__col">
+        <b>Страницы</b>
+        <a href="showcase.html" aria-current="page">Витрина</a>
+        <a href="pages/hospital.html">Клиника · aurora</a>
+        <a href="pages/dashboard.html">Дашборд · graphite</a>
+      </div>
+      <div class="show-footer__col">
+        <b>Основа</b>
+        <a href="assets/css/tokens.css">tokens.css</a>
+        <a href="assets/css/components.css">components.css</a>
+        <a href="assets/css/pages.css">pages.css</a>
+        <a href="README.md">README · как переиспользовать</a>
+      </div>
+    </div>
+    <div class="show-footer__bottom">
+      <span>Aurora v1.0 · <span data-year>2026</span> · Golos Text, Lora, Unbounded (OFL)</span>
+      <span>5 пресетов · 2 темы · WCAG AA</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/kit.js" defer></script>
+</body>
+</html>

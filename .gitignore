@@ -13,3 +13,6 @@ secrets/
 
 # Local DSH workspace state
 .dsh/
+
+# Kit scratch (see kit/.gitignore for the in-directory rules)
+kit/release/

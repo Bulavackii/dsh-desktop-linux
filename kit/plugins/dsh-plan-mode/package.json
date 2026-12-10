@@ -1,0 +1,18 @@
+{
+  "name": "dsh-plan-mode",
+  "version": "1.0.0",
+  "description": "PLAN.md workflow for DSH: create/read/update a project plan and block code changes until the user explicitly approves it.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib": "./lib/plan.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "lib/**", "cordis.patch.yml", "README.md"],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}

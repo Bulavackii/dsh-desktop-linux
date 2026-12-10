@@ -1,0 +1,30 @@
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": "https://example.org/uslugi/mrt-golovy/#breadcrumb",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Главная",
+      "item": "https://example.org/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Услуги",
+      "item": "https://example.org/uslugi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "МРТ",
+      "item": "https://example.org/uslugi/mrt/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "МРТ головного мозга"
+    }
+  ]
+}

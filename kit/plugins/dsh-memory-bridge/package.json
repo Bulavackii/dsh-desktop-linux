@@ -1,0 +1,67 @@
+{
+  "name": "dsh-memory-bridge",
+  "version": "2.3.1",
+  "description": "GitHub-only synchronisation of DSH project-memory dossiers between workstations through each user's own private repository: three-way merge, mouse-only Settings page, no commands needed.",
+  "license": "MIT",
+  "author": "dsh-memory-bridge contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bulavackii/dsh-memory-bridge.git"
+  },
+  "homepage": "https://github.com/Bulavackii/dsh-memory-bridge#readme",
+  "bugs": {
+    "url": "https://github.com/Bulavackii/dsh-memory-bridge/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "project-memory",
+    "github",
+    "sync",
+    "merge",
+    "skills"
+  ],
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs/images/**",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}
+
+

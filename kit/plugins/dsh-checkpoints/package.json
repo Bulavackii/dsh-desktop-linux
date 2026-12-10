@@ -1,0 +1,25 @@
+{
+  "name": "dsh-checkpoints",
+  "version": "1.0.0",
+  "description": "Safe git-backed workspace checkpoints for DSH coding agents: create a snapshot before risky edits, list and restore it without losing unrelated work.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib": "./lib/checkpoints.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

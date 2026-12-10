@@ -1,0 +1,62 @@
+{
+  "steps": [
+    {
+      "name": "visible-session",
+      "value": {
+        "key": "session:session-73e5c76d-f3ae-43db-ac82-64e23969f6e4",
+        "id": "session-73e5c76d-f3ae-43db-ac82-64e23969f6e4",
+        "title": "БегЛокальная база знаний по проектам для ИИ1мин"
+      }
+    },
+    {
+      "name": "axe-dialog",
+      "value": {
+        "violations": []
+      }
+    },
+    {
+      "name": "viewport-390",
+      "value": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "dialogWidth": 342,
+        "viewport": 390
+      }
+    },
+    {
+      "name": "dark-theme",
+      "value": {
+        "source": "system",
+        "background": "rgb(21, 21, 23)"
+      }
+    },
+    {
+      "name": "dialog-closed",
+      "value": true
+    },
+    {
+      "name": "drag-highlight",
+      "value": {
+        "dragInfo": {
+          "ok": true
+        },
+        "visible": false
+      }
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "%USERPROFILE%/Documents/deepseek-harness/default-workspace/projects/dsh-session-move/screenshots/01-row-menu-1440-light.png",
+    "%USERPROFILE%/Documents/deepseek-harness/default-workspace/projects/dsh-session-move/screenshots/02-dialog-1440-light.png",
+    "%USERPROFILE%/Documents/deepseek-harness/default-workspace/projects/dsh-session-move/screenshots/03-dialog-390-light.png",
+    "%USERPROFILE%/Documents/deepseek-harness/default-workspace/projects/dsh-session-move/screenshots/04-dialog-1440-dark.png",
+    "%USERPROFILE%/Documents/deepseek-harness/default-workspace/projects/dsh-session-move/screenshots/05-drag-highlight-1440-light.png"
+  ],
+  "axe": {
+    "violations": []
+  },
+  "logs": [
+    "[info] [session-move] ready",
+    "[error] [deepseek-account] account read failed {field: profile}"
+  ]
+}

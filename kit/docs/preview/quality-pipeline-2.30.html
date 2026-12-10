@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=2000, initial-scale=1">
+<title>DSH Desktop Kit 2.30 — quality pipeline</title>
+<link rel="stylesheet" href="readme-visuals.css">
+<style>
+  .quality { width: 2000px; height: 1060px; padding: 56px 84px 38px; display: flex; flex-direction: column; }
+  .head { display: flex; justify-content: space-between; gap: 60px; align-items: flex-start; }
+  .head h1 { font-size: 70px; line-height: 1.02; letter-spacing: -0.035em; max-width: 1080px; }
+  .head h1 em { font-style: normal; color: var(--mint); }
+  .head .lead { margin-top: 16px; max-width: 980px; color: var(--muted); font-size: 23px; line-height: 1.45; }
+  .head .lead b { color: var(--text); font-weight: 500; }
+  .stamp { flex-shrink: 0; text-align: right; }
+  .stamp b { display: block; font-family: "Unbounded", sans-serif; font-size: 44px; font-weight: 500; letter-spacing: -0.04em; color: var(--mint); }
+  .stamp span { color: var(--dim); font-family: var(--mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .prework { margin-top: 26px; display: grid; grid-template-columns: 230px repeat(5, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .prework > div { padding: 12px 14px; border-right: 1px solid var(--line); }
+  .prework > div:last-child { border-right: 0; }
+  .prework .label { color: var(--dim); font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; display: flex; align-items: center; }
+  .prework b { display: block; font-size: 17px; font-weight: 500; color: var(--text); }
+  .prework small { display: block; color: var(--dim); font-size: 13px; margin-top: 3px; }
+  .phases { margin-top: 24px; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+  .phase { padding: 14px 14px 16px; border-right: 1px solid var(--line); min-height: 268px; display: flex; flex-direction: column; }
+  .phase:last-child { border-right: 0; }
+  .phase.active { background: rgba(115, 230, 187, 0.05); }
+  .ph-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ph-name { font-family: "Unbounded", sans-serif; font-size: 23px; font-weight: 500; letter-spacing: -0.02em; }
+  .ph-index { color: var(--dim); font-family: var(--mono); font-size: 12px; }
+  .ph-desc { margin-top: 6px; color: var(--dim); font-size: 14px; line-height: 1.4; min-height: 42px; }
+  .gates { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .g { min-width: 48px; height: 31px; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--dim); font-family: var(--mono); font-size: 14px; }
+  .g.done { color: var(--mint); border-color: #2d5c4a; background: #10251d; }
+  .g.active { color: #08130e; background: var(--mint); border-color: var(--mint); font-weight: 600; }
+  .g.warn { color: var(--copper); border-color: #5a452d; background: #21170f; }
+  .ph-side { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .ph-side b { color: var(--text); font-weight: 500; }
+  .bottom { margin-top: auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: #0b110e; }
+  .box h3 { font-size: 15px; font-family: var(--mono); font-weight: 500; letter-spacing: 0.08em; color: var(--dim); text-transform: uppercase; }
+  .profiles { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .profile { display: grid; grid-template-columns: 100px 1fr; gap: 10px; font-size: 15px; color: var(--muted); }
+  .profile b { color: var(--text); font-family: var(--mono); font-weight: 500; }
+  .rules { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 15px; }
+  .rules b { color: var(--text); font-weight: 500; }
+  .rules .warn { color: var(--copper); }
+  .footer { display: flex; justify-content: space-between; align-items: center; padding-top: 18px; color: var(--dim); font-family: var(--mono); font-size: 14px; letter-spacing: 0.04em; }
+  .footer .sig { color: var(--mint); }
+</style>
+</head>
+<body>
+<div class="page quality">
+  <header class="head">
+    <div>
+      <p class="kicker">Quality mission · G0 — G13</p>
+      <h1>Гейт нельзя закрыть <em>словами.</em></h1>
+      <p class="lead">Миссия качества — это состояние, а не пожелание: фаза не начинается без зелёных гейтов, гейт не закрывается без <b>evidence ≥ 12 символов</b>, handoff — без PASS приёмки.</p>
+    </div>
+    <div class="stamp"><b>14</b><span>гейтов · 7 фаз</span></div>
+  </header>
+
+  <div class="prework">
+    <div class="label">PRE-WORK<br>ДО КОДА</div>
+    <div><b>Продуктовый бриф</b><small>G0 · пользователи и метрики</small></div>
+    <div><b>Референсы</b><small>G1 · 2+ замера + take</small></div>
+    <div><b>IA и контент</b><small>G0 · страницы → единицы</small></div>
+    <div><b>План DAG</b><small>G2 · зависимости и риски</small></div>
+    <div><b>Арт-бриф</b><small>G3 · палитра и выбор</small></div>
+  </div>
+
+  <div class="phases">
+    <section class="phase">
+      <div class="ph-top"><span class="ph-name">research</span><span class="ph-index">01</span></div>
+      <p class="ph-desc">Понять продукт и снять мерки с реальных референсов.</p>
+      <div class="gates"><span class="g done">G0</span><span class="g done">G1</span></div>
+      <p class="ph-side"><b>blockers</b><br>механические блокеры в плане</p>
+    </section>
+    <section class="phase">
+      <div class="ph-top"><span class="ph-name">plan</span><span class="ph-index">02</span></div>
+      <p class="ph-desc">Прямой и обратный план, пре-мортем, риски.</p>
+      <div class="gates"><span class="g done">G2</span></div>
+      <p class="ph-side"><b>P0</b><br>открытый блокер — стоп сборки</p>
+    </section>
+    <section class="phase">
+      <div class="ph-top"><span class="ph-name">system</span><span class="ph-index">03</span></div>
+      <p class="ph-desc">Токены, шкала, палитра, состояния до страниц.</p>
+      <div class="gates"><span class="g done">G3</span></div>
+      <p class="ph-side"><b>2–3 варианта</b><br>и явный выбор направления</p>
+    </section>
+    <section class="phase active">
+      <div class="ph-top"><span class="ph-name">build</span><span class="ph-index">04</span></div>
+      <p class="ph-desc">Единицы работы с DoD; аудит каждой единицы.</p>
+      <div class="gates"><span class="g active">G4</span><span class="g">G5</span><span class="g">G6</span></div>
+      <p class="ph-side"><b>audit matrix=full</b><br>overflow 0 · console 0</p>
+    </section>
+    <section class="phase">
+      <div class="ph-top"><span class="ph-name">verify</span><span class="ph-index">05</span></div>
+      <p class="ph-desc">Интеракции, доступность, перф, SEO, админка, право.</p>
+      <div class="gates"><span class="g">G5</span><span class="g">G6</span><span class="g">G7</span><span class="g">G8</span><span class="g">G9</span><span class="g">G10</span></div>
+      <p class="ph-side"><b>18 действий</b><br>browser_qa: interact/a11y/perf</p>
+    </section>
+    <section class="phase">
+      <div class="ph-top"><span class="ph-name">fix</span><span class="ph-index">06</span></div>
+      <p class="ph-desc">Возврат в build по findings; два падения — эскалация.</p>
+      <div class="gates"><span class="g warn">loop</span></div>
+      <p class="ph-side"><b>ESCALATE</b><br>сменить подход, не третий круг</p>
+    </section>
+    <section class="phase">
+      <div class="ph-top"><span class="ph-name">handoff</span><span class="ph-index">07</span></div>
+      <p class="ph-desc">Приёмка, отчёт, runbook и релиз.</p>
+      <div class="gates"><span class="g">G11</span><span class="g">G12</span><span class="g">G13</span></div>
+      <p class="ph-side"><b>acceptance PASS</b><br>+ release для turnkey</p>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <div class="box">
+      <h3>Профили</h3>
+      <div class="profiles">
+        <div class="profile"><b>fast</b><span>G0 · G4 · G11</span></div>
+        <div class="profile"><b>standard</b><span>G0 · G1 · G2 · G4 · G5 · G6 · G11</span></div>
+        <div class="profile"><b>turnkey</b><span>все 14: G0–G13, включая релиз</span></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Что считается доказательством</h3>
+      <div class="rules">
+        <span><b>команда</b> · метрика · путь к отчёту</span>
+        <span>evidence <b>≥ 12 символов</b>; «готово» — нет</span>
+        <span class="warn">команды без shell: <b>; | &amp; &gt; $</b> запрещены</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mission.json · evidence.jsonl · acceptance · G0–G13</span>
+    <span class="sig">EVIDENCE OR IT DIDN'T HAPPEN</span>
+  </footer>
+</div>
+</body>
+</html>

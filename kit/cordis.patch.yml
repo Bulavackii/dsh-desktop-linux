@@ -1,0 +1,5 @@
+# One Host row for the whole kit: index.js mounts every bundled plugin as a
+# child plugin, so disabling the kit disables all of them at once.
+- insert:
+    - id: dsh-desktop-kit
+      name: dsh-desktop-kit

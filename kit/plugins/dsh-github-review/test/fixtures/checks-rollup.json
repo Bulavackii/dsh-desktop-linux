@@ -1,0 +1,39 @@
+[
+  {
+    "__typename": "CheckRun",
+    "name": "build",
+    "workflow": "CI",
+    "status": "COMPLETED",
+    "conclusion": "SUCCESS",
+    "detailsUrl": "https://github.com/Bulavackii/dsh-desktop-kit/actions/runs/1001",
+    "startedAt": "2026-11-09T10:01:00Z",
+    "completedAt": "2026-11-09T10:03:00Z"
+  },
+  {
+    "__typename": "CheckRun",
+    "name": "test (18.x)",
+    "workflow": "CI",
+    "status": "COMPLETED",
+    "conclusion": "FAILURE",
+    "detailsUrl": "https://github.com/Bulavackii/dsh-desktop-kit/actions/runs/1002",
+    "startedAt": "2026-11-09T10:01:00Z",
+    "completedAt": "2026-11-09T10:04:00Z"
+  },
+  {
+    "__typename": "CheckRun",
+    "name": "e2e",
+    "workflow": "CI",
+    "status": "IN_PROGRESS",
+    "conclusion": null,
+    "detailsUrl": "https://github.com/Bulavackii/dsh-desktop-kit/actions/runs/1003",
+    "startedAt": "2026-11-09T10:01:00Z",
+    "completedAt": null
+  },
+  {
+    "__typename": "StatusContext",
+    "context": "ci/circleci: deploy",
+    "state": "FAILURE",
+    "targetUrl": "https://circleci.com/gh/Bulavackii/dsh-desktop-kit/99",
+    "description": "deploy failed"
+  }
+]

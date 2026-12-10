@@ -1,0 +1,192 @@
+# DSH Desktop Kit 2.40.1
+
+[Русский](README.md) · **English**
+
+**Agents, swarms and MCP for DeepSeek Harness — with evidence, not promises.**
+
+22 plugins and 38 skills in one npm package: a quality mission with phases and G0..G13 gates, browser QA with interactions/accessibility/performance, 14 project roles (ui-critic, a11y, cms-ops, release-ops, builder in a worktree), phase-aware skill routing with a token budget, a read-only swarm with a shared board, a research ledger with source checks, MCP with OAuth 2.1 / sampling / elicitation, a local marketplace, an IDE bridge, guardrails, project memory, checkpoints, `/kit doctor|plan|tune`, and a Russian-first UI.
+
+![DSH Desktop Kit: fast lane and parallel workflows](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.40.1/docs/images/hero-2.39.png)
+
+> The Russian [README.md](README.md) is the canonical document. This page is a compact English map for npm and GitHub readers.
+
+## What's new in 2.40.1
+
+Cross-platform: Linux and macOS are supported now, 23 audit findings addressed.
+
+- **browser_qa works on Linux again (P0).** The Chromium profile lives in `~/Snap/chromium/dsh-browser-qa`
+  (override with `DSH_BROWSER_QA_TMP`): snap-confined Chromium cannot see `/tmp`, which made every
+  browser_qa action fail with "did not expose a DevTools port". Chrome now runs in its own process
+  group, so the exit guard no longer leaves dozens of processes behind.
+- **Install, diagnose and uninstall on Linux/macOS:** `install.sh`, `doctor.sh`, `uninstall.sh` plus
+  `tools/{install,doctor,kit-env,uninstall}.mjs`; the PowerShell drivers delegate to the Node driver
+  when `tools/kit-env.ps1` is missing (npm installs always failed before).
+- **`/kit doctor`** finds the `dsh` CLI and Chromium through POSIX paths (snap, deb, flatpak, macOS).
+- **MCP catalog** builds `npx` presets per platform (`cmd.exe /d /s /c` on Windows only).
+- **`quality_gate accept/release`** on Windows: `\` in paths is no longer an escape, `.cmd` shims run
+  through ComSpec, shell metacharacters stay rejected.
+- **PowerShell 5.1 + Cyrillic:** manifests are read as UTF-8, so `C:\Users\Иван\...` stays intact.
+- **Skills:** the wow-design check step uses the cross-platform `browser_qa`; the seo scripts require
+  `playwright-core` explicitly and find Chrome on Linux/macOS.
+- Node.js requirement is **22+** (WebSocket/zstd). Tests: `npm run test:crossplatform`.
+
+## What's new in 2.40.0
+
+**Built from an analysis of 147 chats: less friction, more evidence.**
+
+- **Roles heal themselves:** `/kit roles` lists stale `.dsh/agents/*.md`, `/kit roles --fix` adds missing tools (`skill`, `read_image`, `web_fetch`, `browser_qa`, `glob`…), preserves user edits and backs up every file. This addresses 108 allowlist errors from the history.
+- **`browser_qa` cannot fail on lossless JSON:** `NaN`/`Infinity` are normalised; new `visual` (text visual brief for models without vision) and `rules` (project design rules) actions.
+- **Search and digest across all chats:** new `dsh-session-insights` plugin with `session_insights` (`search`/`digest`/`list`), local-only, with token/path redaction.
+- **Safe update:** `/kit update` and `tools/update.mjs` print a plan, detach a junction without recursive delete, back up the profile and roll back on failure.
+- **Non-git checkpoints:** `checkpoint` snapshots plain folders and restore never deletes later files.
+- **`/kit doctor` checks project roots** from `projects-memory/registry.json`.
+- **`guardrails action=explain`** shows which rule fired; **`/mcp add <id> <command> …`** registers a local MCP server.
+- 22 plugins, 38 skills. New tests: roles, lossless JSON, session insights, non-git checkpoints, update, project roots, explain, MCP add.
+
+## What's new in 2.39.6
+
+- **Dialog closes with `inert`, not `aria-hidden`:** the kit demo no longer leaves focusable children in a hidden block, so a static a11y audit does not report a false `serious`.
+- **Sharper a11y audit:** `browser_qa` ignores `aria-hidden` blocks that are not rendered (`display:none`/`visibility:hidden`) and no longer prints FAIL for programmatic-only focus that is not keyboard-visible.
+
+## What's new in 2.38.0
+
+- **ComfyUI first for images:** the autopilot routes image requests to `visual-studio`; `content-writing`, `skills-router` and `visual-studio` know the local ComfyUI as the first route.
+- **Old installs heal:** `skills-sync` recognises a kit copy from any released version (per-version baseline + provenance marker) and updates it with a backup; a real user edit stays untouched.
+- **`build:baseline`:** `tools/build-baseline.mjs` records a released-version baseline so old copies are adopted instead of staying "user-owned" forever.
+- **Release consistency gate:** `tools/check-release-consistency.mjs` runs inside `npm test` and compares versions across package/README/CHANGELOG/measured/manifest plus skill hashes before packing.
+- **CRLF fix:** `hashSkillDir` hashes text with LF line endings and keeps binary bytes; `hashSkillDirRaw` still recognises copies installed before the fix. A Windows checkout with `core.autocrlf=true` no longer reports a fake manifest drift or a fake user edit.
+- **2.38.0:** the manifest and baseline were rebuilt on EOL-independent hashes; 21 plugins, 38 skills.
+
+## What's new in 2.37.0
+
+- **`editorial-pipeline` skill:** brief → references and style map → fact table → draft → fact-check → legal/ethics → SEO → visual → delivery; modes for article, story, review, press release and government post.
+- **`visual-studio` skill:** art direction, design route without AI, API generation, local ComfyUI, provenance, licensing and QA.
+- **`tools/visual-studio.mjs`:** local cover/card generator (editorial/dark/quote/stat), HTML + PNG through Chrome, `visual.json` provenance; no network, no AI.
+- **Fact and style gates:** `fact-ledger`, `style` and `gov-public` fix sources, voice type and taboos; "interesting" means structure, specifics and rhythm, not decoration.
+- **Government/medical/reviews gate:** official sources, 118н/152-ФЗ/38-ФЗ, no invented reviews or personal data.
+- **Visual ethics:** an AI image is never passed off as a documentary photo; provenance, license, cost and label live next to the file.
+- **Tests:** `tools/editorial-tests.mjs` checks skills, manifest and cover generation; added to the 44-step runner.
+
+## What's new in 2.34.1
+
+- **Package description has no hardcoded version.** The DSH plugin card shows the real `version` (2.34.1) instead of a stale "2.31.0" in `description`; release consistency now rejects a semver string in the description.
+- **New 2.34.1 hero** (`docs/images/hero-2.34.1.png`, 2400×1260, no overflow, no console errors) and synchronized H1/alt/docs.
+
+## What's new in 2.34.0
+
+- **Race-free writer locks:** O_EXCL acquire, 30s heartbeat, PID liveness and stale-lock takeover; two `project_agent` writers can no longer start in one root.
+- **Reliable test runner:** `npm test` runs `node tools/run-tests.mjs`, so no PowerShell/`&&` wrapper hides the failing step.
+- **Release waits for the registry:** `release.mjs --publish` polls the packument for up to 10 minutes and distinguishes visible / still-processing / staged instead of treating npm exit 0 as live.
+- **Atomic checkpoints with secret scan:** snapshot goes to a temporary directory and is renamed; files with detected secrets are skipped; the last 20 snapshots are kept.
+- **Critical-scenario coverage:** with `.dsh/quality/ui.json`, one passing `interact` is not enough; each listed scenario needs its own run.
+- **Runtime survives restart:** `guardrails action=runtime` persists a bounded snapshot in `~/.dsh/agent-extensions/runtime.json`; command text is still not stored.
+- **Role budget/isolation:** `max_turns` and `skills` are injected into the role prompt; `isolation: worktree` creates a worktree for a single run.
+- **Manifest version gate:** release consistency now checks `skills/manifest.json` against `package.json`.
+
+## What's new in 2.33.0
+
+- **`guardrails action=runtime`** classifies a call (`read/write/external/destructive/credential`) and records ask/deny decisions (level, mode, rule, fingerprint); command text is never stored.
+- **Instruction validator** checks `AGENTS.md`/`CLAUDE.md` for broken `@import`, stale skills, duplicate root files and size; warnings appear in `<instructions-warning>`, and `/instructions` prints the report.
+- **`project_memory action=health`** reports git, `.dsh`, `PROJECT.md`, AGENTS/CLAUDE, scan warnings and scan age.
+- **Writer locks** stop two `project_agent` writers from starting in the same root: lock under `~/.dsh/agent-extensions/locks`, 15-minute TTL, another owner cannot release it.
+- **Project OS dashboard**: `/doctor` and `/project health` show agents, instructions, locks, quality mission, hooks and checkpoints.
+
+## What's new in 2.32.0
+
+- **All 14 roles can load skills.** Added `skill`, `read_image`, `web_fetch` and `list_agents` where they belong; `disallowed_tools` is enforced by the child policy.
+- **The UI gate now requires behaviour, not just geometry.** Strict mode needs `audit matrix=full` + `a11y serious 0` + a passing `interact` scenario; a clean audit alone no longer closes the turn.
+- **Checkpoints work without git.** A non-git folder gets a file snapshot; restore never deletes files created later. Git checkpoints still leave HEAD and the user index untouched.
+- **`/quality start`** creates a quality mission on demand instead of only auto-starting on a web turn.
+- **Intake-first-pass** for unfamiliar tasks (PDF/DOCX/photo/maps): triage, one question round, brief freeze, source↔output verification. Spec: [docs/analysis/INTAKE-PROTOCOL.md](docs/analysis/INTAKE-PROTOCOL.md).
+
+## What it is
+
+The kit is a bundle for [DeepSeek Harness](https://deepseek.com) (DSH) that installs as one package and mounts 21 child plugins. It adds workflow, not a model: gates, roles, evidence, diagnostics and safe defaults.
+
+| Area | What you get |
+|---|---|
+| Quality mission | `quality_gate` state machine: phases, gates G0..G13, units of work, acceptance checks, evidence log |
+| Browser QA | `browser_qa`: responsive audit, interaction scenarios, WCAG 2.2 AA checks, LCP/INP/CLS budgets, pixel diff, palette contrast, cross-page consistency |
+| Agents and swarms | 14 project roles, read-only swarm with a shared board, writer worktrees, team presets |
+| Skills | 35 compact skill cores (`SKILL.md`) plus on-demand references; a phase-aware router with a token budget |
+| Research | `research_ledger`, research-first policy, citation and source-date checks |
+| Safety | Guardrails for dangerous commands, `.env`, `.ssh`, keys; sandbox audit; MCP trust default `off` |
+| Memory | Project dossiers in `~/.dsh/projects-memory`, GitHub memory bridge, USB export/import |
+| Diagnostics | `/kit doctor`, `/kit plan`, `/kit tune` (since 2.31.0) |
+| Release | `remote_ops` (typed ssh/scp with host state diff), release pipeline, i18n dictionary pipeline |
+
+## Requirements
+
+- Windows 11 (primary tested platform); DSH `0.2.x`, Node.js `>= 20`.
+- No runtime dependencies and no telemetry.
+
+## Install
+
+From npm:
+
+```powershell
+dsh plugin --profile desktop add dsh-desktop-kit@2.40.1
+```
+
+From a local clone, with the interactive installer (Windows):
+
+```powershell
+git clone https://github.com/Bulavackii/dsh-desktop-kit.git "$env:USERPROFILE\dsh-desktop-kit"
+.\install.ps1 -Plan          # print the environment and the plan, change nothing
+.\install.ps1                # one question, then install
+.\install.ps1 -Yes           # non-interactive (scripts and CI)
+```
+
+`01-INSTALL.cmd` is the double-click entry point: it shows the same plan and asks one question. It launches PowerShell with `-ExecutionPolicy Bypass`; in a manual shell use `powershell -ExecutionPolicy Bypass -File install.ps1`.
+
+Restart the DSH window after installation (`Ctrl+R`).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/kit status` | Installed version, mounted plugins, skill sync state, conflicts |
+| `/kit doctor` | Read-only environment and profile diagnostics (dsh/Node/git/gh, Chrome/Edge, disk, MCP trust, pinned packages); home paths are printed as `%DSH_HOME%` |
+| `/kit plan` | What an install/update will change, step by step, including a blocked environment; writes nothing; `--json` for machines |
+| `/kit tune` | Measurements: skill catalog cost, heaviest core, 30-day skill usage, MCP and disk; writes `~/.dsh/kit-tune.json`; `--apply` records the measurements in `kit.settings.json` after a backup |
+| `/kit sync` / `/kit conflicts` / `/kit force` | Skill synchronisation without overwriting your edits; conflict list; forced update with a backup |
+
+## Checks
+
+```powershell
+npm test                          # full suite, includes diagnostics/onboarding/consistency
+npm run skills:check              # every skill core stays under the 6 000-token budget
+npm run build:baseline            # rebuild the released-version baseline (git tags + published npm versions)
+npm run measure                   # refresh docs/measured.json + docs/MEASURED.md
+npm run measure -- --check        # the stored measurements match package.json
+npm run check:release             # versions agree across READMEs, measured.json and CHANGELOG
+npm run verify:release -- 2.39.6  # verify the published npm artifact (after publishing)
+```
+
+## Measured, not claimed
+
+Every number in [docs/MEASURED.md](docs/MEASURED.md) is reproducible: the command, the machine, the date and the kit version are recorded, and the raw data lives in [docs/measured.json](docs/measured.json). `npm run check:release` blocks a release when the version drifts between `package.json`, `README.md`, `README.en.md`, `CHANGELOG.md` and `measured.json`.
+
+## Compatibility and security
+
+- DSH `0.2.1-rc.5`, `0.2.2-rc.1` are verified on Windows 11; DSH `0.2.2-rc.3` is supported since 2.23.27.
+- npm versions are immutable; update by installing a newer version.
+- The kit ships no telemetry and no external runtime dependencies. MCP servers start only with `trusted: true`; project-level servers additionally require `.dsh/mcp.trusted`.
+- Sandbox: Job Objects limit processes, memory and time. Filesystem and network isolation are **not** claimed.
+
+## Documentation
+
+- [README.md](README.md) — canonical Russian documentation (features, screenshots, FAQ)
+- [CHANGELOG.md](CHANGELOG.md)
+- [docs/MEASURED.md](docs/MEASURED.md)
+- [docs/AGENT-HARNESS.md](docs/AGENT-HARNESS.md)
+- [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)
+- [docs/UPGRADING.md](docs/UPGRADING.md)
+- [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)
+- [docs/ROADMAP-3.0.md](docs/ROADMAP-3.0.md)
+
+## License
+
+MIT. Built for DeepSeek Harness; no external runtime dependencies and no telemetry.
+
+**2.40.1** · 22 plugins · 38 skills · 14 roles · 7 presets · 14 gates · Windows 11 · DSH 0.2.x

@@ -1,0 +1,29 @@
+{
+  "name": "dsh-i18n",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Localization pipeline for DSH agents: dictionary audit, usage coverage, translation batches, placeholder validation and safe write-back with backups.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib/lang": "./lib/lang.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

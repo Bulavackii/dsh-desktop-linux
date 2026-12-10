@@ -1,0 +1,218 @@
+/* ==========================================================================
+   AURORA DESIGN TOKENS · v1.0 · 2026-11-04
+   Свет/тьма + 5 пресетов. Все компоненты используют ТОЛЬКО эти переменные.
+   Пресет:  <html data-preset="aurora|graphite|editorial|warm|swiss">
+   Тема:    <html data-theme="light|dark">
+   ========================================================================== */
+
+/* ---------- 1. Инвариантная шкала ---------- */
+:root{
+  /* типошкала */
+  --text-2xs:.6875rem; --text-xs:.75rem; --text-sm:.875rem; --text-md:1rem;
+  --text-lg:1.0625rem; --text-xl:1.25rem; --text-2xl:1.5rem; --text-3xl:1.875rem;
+  --text-4xl:2.25rem;  --text-5xl:2.75rem;
+  --display-s:clamp(1.75rem,2.8vw,2.5rem);
+  --display-m:clamp(2.25rem,4.2vw,3.5rem);
+  --display-l:clamp(2.75rem,5.8vw,4.75rem);
+  --display-xl:clamp(3rem,7.2vw,6.25rem);
+  --lh-none:.98; --lh-tight:1.05; --lh-snug:1.2; --lh-normal:1.5; --lh-relaxed:1.65;
+  --measure:66ch; --measure-narrow:48ch;
+
+  /* отступы (4px база) */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+  --sp-7:32px; --sp-8:40px; --sp-9:48px; --sp-10:64px; --sp-11:80px; --sp-12:96px;
+  --sp-13:128px; --sp-14:160px;
+  --section-y:clamp(64px,8vw,128px);
+  --gap-inline:clamp(16px,2.2vw,28px);
+
+  /* сетка/контейнеры */
+  --container:1200px; --container-wide:1360px; --container-narrow:760px;
+  --gutter:clamp(20px,4.5vw,56px);
+  --header-h:76px;
+
+  /* радиусы (переопределяются пресетом) */
+  --radius-sm:6px; --radius-control:10px; --radius-card:14px; --radius-lg:20px;
+  --radius-pill:999px;
+
+  /* контролы */
+  --control-h:46px; --control-h-sm:36px; --control-h-lg:54px;
+
+  /* движение */
+  --dur-fast:120ms; --dur:180ms; --dur-slow:280ms; --dur-reveal:700ms;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --reveal-shift:14px;
+
+  /* z-index */
+  --z-base:0; --z-sticky:20; --z-header:40; --z-overlay:60; --z-modal:80; --z-toast:90;
+
+  /* типографика по умолчанию */
+  --font-body:'Golos Text','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
+  --font-mono:ui-monospace,'Cascadia Mono','Cascadia Code','Consolas',monospace;
+  --display-tracking:-.015em;
+  --display-weight:500;
+}
+
+/* ---------- 2. Пресеты (светлая тема) ---------- */
+:root,
+[data-preset="aurora"]{
+  color-scheme:light;
+  --bg:#F4F1EA; --bg-alt:#ECE7DC; --surface:#FFFFFF; --surface-2:#FAF8F3;
+  --ink:#14181A; --ink-2:#3A4244; --muted:#5F6668; --faint:#9AA0A0;
+  --line:#DCD6CA; --line-strong:#C6BEAE;
+  --line-input:color-mix(in oklab,var(--ink) 32%,transparent);
+  --accent:#0E6E5E; --accent-hover:#0A5A4D; --accent-press:#084A40;
+  --accent-soft:#DDEBE5; --accent-ink:#0A4A40; --accent-contrast:#FFFFFF;
+  --copper:#B36A43; --copper-soft:#F1DED2;
+  --danger:#B4412F;  --danger-soft:#F6DFD9;
+  --warning:#94661C; --warning-soft:#F5E8CC;
+  --success:#1F7A57; --success-soft:#DDEDE5;
+  --info:#2C5F8A;    --info-soft:#DDE9F2;
+  --font-display:'Lora',Georgia,'Times New Roman',serif;
+  --display-weight:500; --display-tracking:-.018em;
+  --radius-sm:6px; --radius-control:10px; --radius-card:14px; --radius-lg:20px;
+}
+
+[data-preset="graphite"]{
+  color-scheme:light;
+  --bg:#F4F6F5; --bg-alt:#EAEFED; --surface:#FFFFFF; --surface-2:#F7F9F8;
+  --ink:#0F1414; --ink-2:#39423F; --muted:#667270; --faint:#98A29F;
+  --line:#D9DFDD; --line-strong:#BEC8C5;
+  --accent:#0E7C66; --accent-hover:#0A6754; --accent-press:#085343;
+  --accent-soft:#D7F0E9; --accent-ink:#064B3D; --accent-contrast:#FFFFFF;
+  --copper:#A9703F; --copper-soft:#F0E3D6;
+  --danger:#B2412F; --danger-soft:#F5DED9;
+  --warning:#8F651C; --warning-soft:#F4E8CD;
+  --success:#1E7556; --success-soft:#DCEDE6;
+  --info:#2B5D86;  --info-soft:#DCE8F1;
+  --font-display:'Unbounded','Golos Text',system-ui,sans-serif;
+  --display-weight:500; --display-tracking:-.03em;
+  --radius-sm:4px; --radius-control:8px; --radius-card:11px; --radius-lg:16px;
+}
+
+[data-preset="editorial"]{
+  color-scheme:light;
+  --bg:#F8F5EF; --bg-alt:#F1EBE1; --surface:#FFFFFF; --surface-2:#F4EFE7;
+  --ink:#171310; --ink-2:#3E3732; --muted:#6E665E; --faint:#9C948A;
+  --line:#DCD4C7; --line-strong:#C7BCAA;
+  --accent:#C8442A; --accent-hover:#AE3720; --accent-press:#932D19;
+  --accent-soft:#F4DDD5; --accent-ink:#8E2B18; --accent-contrast:#FFF7F2;
+  --copper:#9C6B3F; --copper-soft:#EFE1D2;
+  --danger:#B23A25; --danger-soft:#F5DDD6;
+  --warning:#8F6218; --warning-soft:#F4E8CE;
+  --success:#1F7550; --success-soft:#DCEBE3;
+  --info:#2D5B80;  --info-soft:#DCE6EE;
+  --font-display:'Lora',Georgia,'Times New Roman',serif;
+  --display-weight:500; --display-tracking:-.024em;
+  --radius-sm:2px; --radius-control:3px; --radius-card:5px; --radius-lg:8px;
+}
+
+[data-preset="warm"]{
+  color-scheme:light;
+  --bg:#FBF5EC; --bg-alt:#F4EADC; --surface:#FFFFFF; --surface-2:#FDFAF4;
+  --ink:#241B14; --ink-2:#4A3C31; --muted:#7A6B5E; --faint:#A79A8C;
+  --line:#E4D9C8; --line-strong:#CDBEA8;
+  --accent:#B85C38; --accent-hover:#A34E2D; --accent-press:#8C4225;
+  --accent-soft:#F5E0D6; --accent-ink:#7A3A20; --accent-contrast:#FFF8F3;
+  --copper:#9B7B4A; --copper-soft:#EFE3D0;
+  --danger:#AE4028; --danger-soft:#F5DCD4;
+  --warning:#8C641C; --warning-soft:#F4E8CC;
+  --success:#2B7050; --success-soft:#DFEDE4;
+  --info:#2F5C7E;  --info-soft:#DDE8F0;
+  --font-display:'Lora',Georgia,'Times New Roman',serif;
+  --display-weight:500; --display-tracking:-.012em;
+  --radius-sm:8px; --radius-control:12px; --radius-card:18px; --radius-lg:24px;
+}
+
+[data-preset="swiss"]{
+  color-scheme:light;
+  --bg:#FFFFFF; --bg-alt:#F4F4F2; --surface:#FFFFFF; --surface-2:#FAFAF8;
+  --ink:#0E0E0E; --ink-2:#3A3A38; --muted:#6B6B67; --faint:#9C9C97;
+  --line:#E2E2DE; --line-strong:#C6C6C0;
+  --accent:#E0301E; --accent-hover:#C62817; --accent-press:#A82213;
+  --accent-soft:#FBE3DF; --accent-ink:#9C1F10; --accent-contrast:#FFFFFF;
+  --copper:#8A6A3C; --copper-soft:#EFE6D8;
+  --danger:#B32618; --danger-soft:#F6DDDA;
+  --warning:#7F5A17; --warning-soft:#F3E8CF;
+  --success:#186B4C; --success-soft:#DBEBE3;
+  --info:#24547A;  --info-soft:#DBE5EC;
+  --font-display:'Golos Text','Segoe UI',system-ui,sans-serif;
+  --display-weight:700; --display-tracking:-.04em;
+  --radius-sm:1px; --radius-control:2px; --radius-card:3px; --radius-lg:4px;
+}
+
+/* ---------- 3. Тёмная тема ---------- */
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B0F0F; --bg-alt:#0F1414; --surface:#121718; --surface-2:#161D1D;
+  --ink:#F2EFE7; --ink-2:#C6CCC9; --muted:#8D9693; --faint:#6A7370;
+  --line:#26302E; --line-strong:#34413E;
+  --accent:#5AD2B7; --accent-hover:#74E0C8; --accent-press:#3FBCA2;
+  --accent-soft:#12302A; --accent-ink:#A7F0DF; --accent-contrast:#07231D;
+  --copper:#E09A70; --copper-soft:#33241C;
+  --danger:#E27662;  --danger-soft:#3A1F1A;
+  --warning:#D9A65A; --warning-soft:#33280F;
+  --success:#63C99B; --success-soft:#123026;
+  --info:#7FB4DC;    --info-soft:#162A38;
+}
+
+[data-theme="dark"][data-preset="graphite"]{
+  --bg:#080B0B; --bg-alt:#0C1010; --surface:#0F1414; --surface-2:#141A19;
+  --ink:#EFF5F2; --ink-2:#BFC9C5; --muted:#83908B; --faint:#5F6B66;
+  --line:#1F2926; --line-strong:#2E3B37;
+  --accent:#6EE7C8; --accent-hover:#8BF0D5; --accent-press:#4DD4B1;
+  --accent-soft:#0F302A; --accent-ink:#BFF7E8; --accent-contrast:#04211A;
+}
+
+[data-theme="dark"][data-preset="editorial"]{
+  --bg:#121110; --bg-alt:#171411; --surface:#1A1613; --surface-2:#201B17;
+  --ink:#F5EFE6; --ink-2:#D2C8BC; --muted:#9C9084; --faint:#746A5F;
+  --line:#2D2620; --line-strong:#3E352C;
+  --accent:#F06A4D; --accent-hover:#FF8167; --accent-press:#D9583C;
+  --accent-soft:#3A1F18; --accent-ink:#FFC6B8; --accent-contrast:#2A0D07;
+}
+
+[data-theme="dark"][data-preset="warm"]{
+  --bg:#14100D; --bg-alt:#191410; --surface:#1D1712; --surface-2:#241C16;
+  --ink:#F6EDE3; --ink-2:#D6C7B8; --muted:#A08F7E; --faint:#786A5C;
+  --line:#322820; --line-strong:#45382D;
+  --accent:#E8835C; --accent-hover:#F79A74; --accent-press:#D06C46;
+  --accent-soft:#3A241A; --accent-ink:#FFC7AC; --accent-contrast:#2A1208;
+}
+
+[data-theme="dark"][data-preset="swiss"]{
+  --bg:#0D0D0D; --bg-alt:#121212; --surface:#151515; --surface-2:#1B1B1A;
+  --ink:#F5F5F2; --ink-2:#CFCFCA; --muted:#9A9A94; --faint:#6E6E69;
+  --line:#272725; --line-strong:#383834;
+  --accent:#FF5B47; --accent-hover:#FF7666; --accent-press:#E2452F;
+  --accent-soft:#3A1813; --accent-ink:#FFC3B9; --accent-contrast:#1F0703;
+}
+
+/* ---------- 4. Производные эффекты ---------- */
+:root{
+  --shadow-xs:0 1px 1px rgb(20 24 26 / .04);
+  --shadow-sm:0 1px 2px rgb(20 24 26 / .05),0 2px 6px -2px rgb(20 24 26 / .06);
+  --shadow-md:0 2px 4px rgb(20 24 26 / .04),0 14px 32px -18px rgb(20 24 26 / .28);
+  --shadow-lg:0 4px 8px rgb(20 24 26 / .03),0 32px 72px -32px rgb(20 24 26 / .35);
+  --focus-ring:0 0 0 2px var(--bg),0 0 0 4px color-mix(in oklab,var(--accent) 55%,transparent);
+  --hairline:1px solid var(--line);
+  --selection-bg:color-mix(in oklab,var(--accent) 22%,transparent);
+  --scrim:rgb(8 10 10 / .55);
+  --grain-opacity:.022;
+  --grid-line:color-mix(in oklab,var(--ink) 7%,transparent);
+}
+[data-theme="dark"]{
+  --shadow-xs:0 1px 1px rgb(0 0 0 / .3);
+  --shadow-sm:0 1px 2px rgb(0 0 0 / .35),0 2px 6px -2px rgb(0 0 0 / .4);
+  --shadow-md:0 2px 4px rgb(0 0 0 / .3),0 14px 32px -18px rgb(0 0 0 / .7);
+  --shadow-lg:0 4px 8px rgb(0 0 0 / .3),0 32px 72px -32px rgb(0 0 0 / .85);
+  --grain-opacity:.03;
+  --scrim:rgb(0 0 0 / .68);
+  --grid-line:color-mix(in oklab,var(--ink) 9%,transparent);
+}
+
+/* Fallback для браузеров без color-mix (не критично, но аккуратно) */
+@supports not (color:color-mix(in oklab,red 50%,blue)){
+  :root{--focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--accent);--selection-bg:var(--accent-soft)}
+}

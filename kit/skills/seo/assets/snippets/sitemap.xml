@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ПРИМЕР sitemap-индекса для example.org (большой сайт: услуги/врачи/статьи/новости отдельно).
+  Если сайт небольшой (<50 000 URL) — можно один urlset без индекса:
+  см. sitemap-urlset-example.xml.
+  Требования:
+    • только URL с ответом 200 и без noindex;
+    • lastmod — реальная дата изменения (не «сегодня» у всех);
+    • ≤50 000 URL и ≤50 МБ на файл;
+    • карта должна быть доступна по https://example.org/sitemap.xml и указана в robots.txt;
+    • отправить в GSC и Яндекс Вебмастер.
+  В Битриксе генерируется модулем «Поисковая оптимизация» (Настройки модулей → sitemap.xml);
+  этот файл — эталон структуры, а не для ручной заливки поверх автогенерации.
+-->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://example.org/sitemap-pages.xml</loc>
+    <lastmod>2026-10-20</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://example.org/sitemap-uslugi.xml</loc>
+    <lastmod>2026-11-01</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://example.org/sitemap-vrachi.xml</loc>
+    <lastmod>2026-10-28</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://example.org/sitemap-blog.xml</loc>
+    <lastmod>2026-10-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://example.org/sitemap-news.xml</loc>
+    <lastmod>2026-11-03</lastmod>
+  </sitemap>
+</sitemapindex>

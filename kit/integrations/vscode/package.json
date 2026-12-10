@@ -1,0 +1,38 @@
+{
+  "name": "dsh-ide-bridge",
+  "displayName": "DSH IDE Bridge",
+  "description": "Health and project context from the local DSH IDE bridge.",
+  "version": "0.1.0",
+  "publisher": "dsh",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "dsh.health", "title": "DSH: Проверить bridge" },
+      { "command": "dsh.context", "title": "DSH: Показать контекст проекта" }
+    ],
+    "configuration": {
+      "title": "DSH",
+      "properties": {
+        "dsh.bridgeUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:7777",
+          "description": "URL локального IDE bridge (только 127.0.0.1)."
+        },
+        "dsh.token": {
+          "type": "string",
+          "default": "",
+          "description": "Bearer-токен из Настройки → Интеграции. Храните как secret."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.0.0"
+  }
+}

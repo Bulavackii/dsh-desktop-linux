@@ -1,0 +1,31 @@
+{
+  "name": "dsh-browser-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Headless-Chrome visual QA for DSH agents: screenshots and responsive horizontal-overflow/console-error audits through the DevTools protocol, with no Playwright dependency.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lib": "./lib/qa.js",
+    "./lib/chrome": "./lib/chrome.js",
+    "./lib/pages": "./lib/pages.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

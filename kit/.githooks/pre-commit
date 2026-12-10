@@ -1,0 +1,7 @@
+#!/bin/sh
+# Enable once: git config core.hooksPath .githooks
+set -e
+git diff --check
+node tools/check-client.mjs client.js
+node tools/validate-skills.mjs
+node tools/smoke-tests.mjs

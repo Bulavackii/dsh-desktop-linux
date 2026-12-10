@@ -19,6 +19,20 @@ Electron-клиент из MIT-исходников DeepSeek Harness, порти
 
 ![DSH Desktop для Linux — интерфейс клиента: боковая панель сессий, рабочая область и правые панели «Файлы», «Терминал», «Браузер»](docs/assets/readme/hero.png)
 
+## Репозиторий
+
+Один репозиторий содержит оба продукта:
+
+- **Linux-клиент** — корень репозитория (`build/`, `overlay/`, `docs/`, `install.sh`): `.deb`/`.rpm`,
+  подписанные обновления, APT и dnf репозитории.
+- **`dsh-desktop-kit`** — каталог [`kit/`](kit/README.md): 22 плагина и 38 навыков для DeepSeek
+  Harness, публикуется в npm. Его тесты и публикация — отдельные workflow: `kit-test.yml`,
+  `kit-publish.yml`, `kit-release.yml` (в них задан `working-directory: kit`). Для публикации нужен
+  секрет репозитория `NPM_TOKEN`.
+
+Так у продукта один код, один набор issue/PR и один CI: клиентские релизы и npm-пакет выходят из
+этого репозитория, а `kit/` остаётся самостоятельным npm-пакетом (`npm i dsh-desktop-kit`).
+
 > **Комплект плагинов.** Рекомендуемый набор для клиента — [`dsh-desktop-kit`](https://www.npmjs.com/package/dsh-desktop-kit):
 > 22 плагина и 38 навыков для DeepSeek Harness (миссия качества с гейтами, `browser_qa`, 14 ролей).
 > [Как поставить комплект](#комплект-плагинов-dsh-desktop-kit).

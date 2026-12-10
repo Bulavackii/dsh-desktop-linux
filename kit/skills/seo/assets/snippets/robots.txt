@@ -1,0 +1,61 @@
+# robots.txt — пример для example.org (1С-Битрикс + Aspro «Медицинский центр 3.0»)
+# В Битриксе файл генерируется модулем «Поисковая оптимизация» (seo):
+#   Настройки → Настройки продукта → Настройки модулей → Поисковая оптимизация → robots.txt
+# Этот файл — эталон для проверки результата. НЕ кладите его в корень поверх автогенерации,
+# если авторежим включён. Проверка живого файла: https://example.org/robots.txt
+#
+# ПРИНЦИПЫ:
+#  - Закрываем только служебное: /bitrix/ (кроме нужных подпапок), /local/, /search/, /auth/, /personal/.
+#  - НЕ закрываем CSS/JS/картинки/шрифты — иначе робот не отрисует страницу.
+#  - НЕ закрываем услуги/врачей/статьи/цены — они должны ранжироваться.
+#  - UTM/сортировки/печать режем параметрами: Clean-param (Яндекс) + Disallow на параметры (Google).
+#  - Директиву Host Яндекс не использует с 2018 года — не пишите её.
+#  - Google игнорирует Crawl-delay и Clean-param; Яндекс понимает Clean-param.
+
+User-agent: *
+Disallow: /bitrix/
+Disallow: /local/
+Disallow: /search/
+Disallow: /auth/
+Disallow: /personal/
+Disallow: /login/
+Disallow: /*?sort=
+Disallow: /*?print=
+Disallow: /*?format=
+Disallow: /*?view=
+Disallow: /*?utm_
+Disallow: /*?from=
+Disallow: /*?callback=
+Disallow: /*?clear_cache=
+
+# Обход должен видеть шаблон, стили и скрипты — иначе рендеринг и Core Web Vitals страдают
+Allow: /bitrix/js/
+Allow: /bitrix/css/
+Allow: /bitrix/templates/
+Allow: /bitrix/components/
+Allow: /local/templates/
+Allow: /upload/
+
+# Яндекс: не индексировать URL с этими параметрами (UTM, сортировки, пагинация-дубли)
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&from&sort&print / 
+
+# Опционально: закрыть служебные боты Яндекса от мусорных разделов
+User-agent: Yandex
+Disallow: /bitrix/
+Disallow: /local/
+Disallow: /search/
+Disallow: /auth/
+Disallow: /personal/
+Disallow: /*?sort=
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid / 
+
+Sitemap: https://example.org/sitemap.xml
+
+# ---------------------------------------------------------------
+# ЧАСТЫЕ ОШИБКИ:
+#  1) Disallow: /  — копия с тестового домена попала в прод (проверяй после каждого деплоя).
+#  2) Disallow: /*?*  — закрывает всё с параметрами, включая важные страницы; лучше точечно.
+#  3) Disallow: /bitrix/ без Allow для js/css — робот не видит оформление.
+#  4) Закрытие страницы в robots + noindex на ней — противоречие: страница не выйдет из индекса.
+#  5) Sitemap с http:// или с www — не тот протокол/хост, чем канонический.
+# ---------------------------------------------------------------

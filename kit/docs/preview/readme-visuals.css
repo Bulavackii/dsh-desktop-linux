@@ -1,0 +1,111 @@
+/* README visual system — 2.30 (graphite: Unbounded + Golos, mint hairlines). */
+@font-face {
+  font-family: "Unbounded";
+  src: url("../../skills/wow-design/assets/kit/assets/fonts/unbounded-cyrillic-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Unbounded";
+  src: url("../../skills/wow-design/assets/kit/assets/fonts/unbounded-cyrillic-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Unbounded";
+  src: url("../../skills/wow-design/assets/kit/assets/fonts/unbounded-cyrillic-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Golos Text";
+  src: url("../../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Golos Text";
+  src: url("../../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Golos Text";
+  src: url("../../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --bg: #080c0a;
+  --panel: #0e1512;
+  --panel-2: #111a16;
+  --line: #24332c;
+  --line-strong: #385247;
+  --text: #f0f6f2;
+  --muted: #9aaba2;
+  --dim: #6f8378;
+  --mint: #73e6bb;
+  --mint-soft: #1b3b30;
+  --copper: #d7a36a;
+  --copper-soft: #33261a;
+  --danger: #e0847a;
+  --radius: 10px;
+  --mono: "Cascadia Mono", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Golos Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(115, 230, 187, 0.04) 1px, transparent 1px) 0 0 / 96px 96px,
+    linear-gradient(0deg, rgba(115, 230, 187, 0.025) 1px, transparent 1px) 0 0 / 96px 96px,
+    radial-gradient(1200px 700px at 72% 18%, rgba(115, 230, 187, 0.08), transparent 62%),
+    var(--bg);
+}
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 82%, rgba(8, 12, 10, 0.72));
+}
+.kicker {
+  margin: 0 0 22px;
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 19px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+h1, h2, h3 { margin: 0; font-family: "Unbounded", "Segoe UI", sans-serif; font-weight: 500; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); }
+.hairline { border-top: 1px solid var(--line); }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.tag.mint { color: var(--mint); border-color: #2e6a55; background: var(--mint-soft); }
+.tag.copper { color: var(--copper); border-color: #5a452d; background: var(--copper-soft); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+.dot.copper { background: var(--copper); }
+.dot.dim { background: var(--dim); }

@@ -1,0 +1,41 @@
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Show environment
+        run: node --version
+      - name: Test
+        run: npm.cmd test
+      - name: Create release directory
+        run: New-Item -ItemType Directory -Force release
+      - name: Pack
+        run: npm.cmd pack --pack-destination release
+      - name: Checksum
+        shell: powershell
+        run: |
+          $tgz = Get-ChildItem release\*.tgz | Select-Object -First 1
+          $hash = (Get-FileHash $tgz.FullName -Algorithm SHA256).Hash.ToLower()
+          $line = "$hash  $($tgz.Name)`n"
+          [System.IO.File]::WriteAllText("$PWD\release\checksums.txt", $line, [System.Text.UTF8Encoding]::new($false))
+          Get-Content release\checksums.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsh-desktop-kit-${{ github.ref_name }}
+          path: release/*
+          if-no-files-found: error

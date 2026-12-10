@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ПРИМЕР urlset (один файл карты) для example.org.
+  Только indexable URL: 200, без noindex, без редиректов.
+  <lastmod> — дата реального изменения контента (ISO 8601 / W3C).
+  <changefreq> и <priority> — подсказки; Google их игнорирует, Яндекс учитывает слабо.
+  Не ставь priority=1.0 всем страницам: это шум.
+  НЕ добавляй: страницы пагинации?page=N (кроме нужных), фильтры, /search/, UTM-копии,
+  служебные разделы, страницы «спасибо» и личный кабинет.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://example.org/</loc>
+    <lastmod>2026-11-01</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://example.org/napravleniya/</loc>
+    <lastmod>2026-10-30</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://example.org/napravleniya/kardiologiya/</loc>
+    <lastmod>2026-10-28</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://example.org/uslugi/</loc>
+    <lastmod>2026-10-30</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://example.org/uslugi/mrt-golovy/</loc>
+    <lastmod>2026-10-20</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://example.org/uslugi/mrt/</loc>
+    <lastmod>2026-10-20</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://example.org/vrachi/</loc>
+    <lastmod>2026-10-28</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://example.org/vrachi/ivanov-ivan/</loc>
+    <lastmod>2026-09-12</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://example.org/blog/</loc>
+    <lastmod>2026-10-15</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://example.org/blog/vysokoe-davlenie/</loc>
+    <lastmod>2026-10-18</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://example.org/novosti/den-otkrytyh-dverey-2026-04-12/</loc>
+    <lastmod>2026-04-12</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://example.org/kontakty/</loc>
+    <lastmod>2026-10-01</lastmod>
+    <priority>0.6</priority>
+  </url>
+</urlset>

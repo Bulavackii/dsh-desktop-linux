@@ -1,0 +1,5 @@
+# Host half of the "Move chats between Workspaces" plugin.
+# The browser half is loaded from this package's dsh.client entry.
+- insert:
+    - id: session-move
+      name: dsh-session-move

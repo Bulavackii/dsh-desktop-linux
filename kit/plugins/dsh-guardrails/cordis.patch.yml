@@ -1,0 +1,5 @@
+# Host guardrails: shell-command policy, protected-path hooks and a
+# read-only guardrails tool. Mounts as a child plugin of the kit entry.
+- insert:
+    - id: guardrails
+      name: dsh-guardrails

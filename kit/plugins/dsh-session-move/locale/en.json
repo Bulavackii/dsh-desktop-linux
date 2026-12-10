@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Move chats between workspaces",
+    "description": "Drag a chat from one workspace to another in the sidebar and keep it there: the chat's project and working directory follow the drop target."
+  }
+}

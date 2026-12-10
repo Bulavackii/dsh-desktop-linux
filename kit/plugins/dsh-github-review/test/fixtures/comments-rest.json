@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1001,
+    "node_id": "PRRC_kwDOExample1",
+    "path": "plugins/dsh-github-review/lib/gh.js",
+    "line": 214,
+    "original_line": 214,
+    "side": "RIGHT",
+    "body": "Please handle the timeout branch here instead of throwing.",
+    "user": { "login": "reviewer1" },
+    "created_at": "2026-11-09T10:10:00Z",
+    "in_reply_to_id": null,
+    "html_url": "https://github.com/Bulavackii/dsh-desktop-kit/pull/42#discussion_r1001",
+    "diff_hunk": "@@ -210,6 +210,8 @@ export function fetchDiff(...)"
+  },
+  {
+    "id": 1002,
+    "node_id": "PRRC_kwDOExample2",
+    "path": "plugins/dsh-github-review/lib/gh.js",
+    "line": 216,
+    "original_line": 216,
+    "side": "RIGHT",
+    "body": "Done in the next commit — the timeout is reported as a failure code.",
+    "user": { "login": "pr-ci-dev" },
+    "created_at": "2026-11-09T10:20:00Z",
+    "in_reply_to_id": 1001,
+    "html_url": "https://github.com/Bulavackii/dsh-desktop-kit/pull/42#discussion_r1002",
+    "diff_hunk": "@@ -210,6 +210,8 @@ export function fetchDiff(...)"
+  },
+  {
+    "id": 1003,
+    "node_id": "PRRC_kwDOExample3",
+    "path": "plugins/dsh-github-review/index.js",
+    "line": 12,
+    "original_line": 12,
+    "side": "LEFT",
+    "body": "Should `confirm` be required for status too? I think no — read-only is fine.",
+    "user": { "login": "reviewer2" },
+    "created_at": "2026-11-09T10:15:00Z",
+    "in_reply_to_id": null,
+    "html_url": "https://github.com/Bulavackii/dsh-desktop-kit/pull/42#discussion_r1003",
+    "diff_hunk": "@@ -1,3 +1,5 @@"
+  },
+  {
+    "id": 1004,
+    "node_id": "PRRC_kwDOExample4",
+    "path": "README.md",
+    "line": null,
+    "original_line": 31,
+    "side": "RIGHT",
+    "body": "Typo: «publикуется» → «публикуется».",
+    "user": { "login": "reviewer3" },
+    "created_at": "2026-11-09T10:18:00Z",
+    "in_reply_to_id": 9999,
+    "html_url": "https://github.com/Bulavackii/dsh-desktop-kit/pull/42#discussion_r1004",
+    "diff_hunk": "@@ -28,3 +28,5 @@"
+  }
+]

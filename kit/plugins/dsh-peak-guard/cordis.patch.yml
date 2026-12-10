@@ -1,0 +1,5 @@
+# Host half of the "peak-price guard" plugin.
+# The browser half is loaded from this package's dsh.client entry.
+- insert:
+    - id: peak-guard
+      name: dsh-peak-guard
