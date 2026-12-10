@@ -208,7 +208,7 @@ if [[ -n "$EXPECTED" && "$ED25519_VERIFY" != "1" ]]; then
   # Without a signature check the manifest itself is not trusted; ignore its hash.
   EXPECTED=""
 fi
-if [[ -z "$EXPECTED" && "$ED25519_VERIFY" == "1" ]]; then
+if [[ -z "$EXPECTED" && "$ED25519_VERIFY" == "1" && "$ALT_VARIANT" != "1" ]]; then
   # A multi-package manifest that has no entry for this machine must fail loudly: silently falling
   # back to the first hash used to make an unsupported architecture try to download a missing asset.
   if grep -q '"packages"' "$MANIFEST"; then

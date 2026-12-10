@@ -1,0 +1,117 @@
+name: test-arm64
+
+# Native arm64 acceptance: installs the published arm64 .deb on GitHub's arm64 Ubuntu runner,
+# boots the desktop under Xvfb, checks the CLI, inspects the aarch64 RPM and verifies that the
+# one-command installer selects the arm64 assets from the signed manifest.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test (defaults to the latest release)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24.22.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+
+      - name: Install test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool openbox imagemagick rpm
+
+      - name: Resolve release tag
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG:-}" ]; then tag="$INPUT_TAG"; else tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern 'deepseek-harness-linux-arm64.deb' --pattern 'deepseek-harness-linux-aarch64.rpm' --pattern 'latest.json' --pattern 'latest.json.sig' --dir dist
+          ls -la dist
+
+      - name: Install arm64 package natively
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y ./dist/deepseek-harness-linux-arm64.deb
+          dpkg -s deepseek-harness | grep -E '^(Package|Version|Architecture|Status)'
+          test "$(dpkg-deb -f dist/deepseek-harness-linux-arm64.deb Architecture)" = "arm64"
+
+      - name: CLI and RPM inspection
+        run: |
+          set -euo pipefail
+          CLI="/opt/DeepSeek Harness/resources/runtime/cli/bin/dsh"
+          "$CLI" --version | tee cli-version.txt
+          "$CLI" plugin --help >/dev/null
+          NODE="/opt/DeepSeek Harness/resources/runtime/primary-runtime/dependencies/node/bin/node"
+          "$NODE" -v
+          file dist/deepseek-harness-linux-aarch64.rpm
+          rpm -qip dist/deepseek-harness-linux-aarch64.rpm | grep -E '^(Name|Version|Architecture)'
+          rpm -qp --requires dist/deepseek-harness-linux-aarch64.rpm | head -12
+
+      - name: GUI boot under Xvfb
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          cat > "$RUNNER_TEMP/gui.sh" <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          openbox >/dev/null 2>&1 &
+          sleep 1
+          deepseek-harness --no-sandbox --disable-gpu >/tmp/app.log 2>&1 &
+          APP=$!
+          for i in $(seq 1 120); do
+            xdotool search --name 'DeepSeek Harness' >/dev/null 2>&1 && break
+            sleep 1
+          done
+          WINDOWS=$(xdotool search --name 'DeepSeek Harness' 2>/dev/null | wc -l)
+          echo "windows=$WINDOWS"
+          import -window root welcome.png 2>/dev/null || true
+          kill $APP 2>/dev/null
+          sleep 1
+          wait $APP 2>/dev/null
+          exit 0
+          SH
+          chmod 755 "$RUNNER_TEMP/gui.sh"
+          xvfb-run -a -s "-screen 0 1440x900x24" bash "$RUNNER_TEMP/gui.sh" | tee gui.log
+          test -s welcome.png
+          grep -q 'windows=[1-9]' gui.log || { tail -60 /tmp/app.log; exit 1; }
+
+      - name: Installer selects arm64 assets
+        run: |
+          set -euo pipefail
+          printf 'ID=ubuntu\nVERSION_ID="22.04"\nPRETTY_NAME="Ubuntu 22.04"\n' > "$RUNNER_TEMP/os-release"
+          DSH_INSTALL_VERIFY_ONLY=1 DSH_INSTALL_UNAME_M=aarch64 \
+            DSH_INSTALL_OS_RELEASE="$RUNNER_TEMP/os-release" \
+            DSH_INSTALL_MANIFEST_FILE=dist/latest.json DSH_INSTALL_SIG_FILE=dist/latest.json.sig \
+            bash install.sh | tee installer.log
+          grep -q 'VERIFY OK  asset=deepseek-harness-linux-arm64.deb' installer.log
+
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: arm64-native-evidence
+          path: |
+            cli-version.txt
+            gui.log
+            welcome.png
+            installer.log
+          if-no-files-found: error
