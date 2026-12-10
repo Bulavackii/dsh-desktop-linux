@@ -163,21 +163,32 @@ while [[ "$I" -lt "${#ASSETS[@]}" ]]; do
   I=$((I + 1))
 done
 
-node - "$OUT/artifacts/build-info.json" <<NODE
+RELEASE="$RELEASE" \
+UPSTREAM_VERSION="$UPSTREAM_VERSION" \
+UPSTREAM_TAG="$UPSTREAM_TAG" \
+UPSTREAM_COMMIT="$UPSTREAM_COMMIT" \
+BUILD_FORMATS="$BUILD_FORMATS" \
+DEB_ARCH="$DEB_ARCH" \
+RPM_ARCH="$RPM_ARCH" \
+ASSETS_JSON="$(printf '%s\n' "${ASSETS[@]}")" \
+node - "$OUT/artifacts/build-info.json" <<'NODE'
 const { writeFileSync } = require('node:fs')
+// Values arrive through the environment: an unquoted heredoc would let bash expand
+// `${JSON.stringify(...)}` and fail with "bad substitution" (it did in the first CI runs).
+const assets = (process.env.ASSETS_JSON ?? '').split('\n').filter((line) => line.length > 0)
 const info = {
-  release: ${JSON.stringify(RELEASE)},
-  upstreamVersion: ${JSON.stringify(UPSTREAM_VERSION)},
-  upstreamTag: ${JSON.stringify(UPSTREAM_TAG)},
-  upstreamCommit: ${JSON.stringify(UPSTREAM_COMMIT)},
+  release: process.env.RELEASE,
+  upstreamVersion: process.env.UPSTREAM_VERSION,
+  upstreamTag: process.env.UPSTREAM_TAG,
+  upstreamCommit: process.env.UPSTREAM_COMMIT,
   port: 'ffyfox/dsh-desktop-linux (vendored, MIT)',
-  formats: ${JSON.stringify(BUILD_FORMATS)},
-  architecture: { deb: ${JSON.stringify(DEB_ARCH)}, rpm: ${JSON.stringify(RPM_ARCH)} },
-  artifacts: ${JSON.stringify(ASSETS)},
+  formats: process.env.BUILD_FORMATS,
+  architecture: { deb: process.env.DEB_ARCH, rpm: process.env.RPM_ARCH },
+  artifacts: assets,
   builtAt: new Date().toISOString(),
-  repository: ${JSON.stringify(process.env.GITHUB_REPOSITORY ?? 'local')},
-  commit: ${JSON.stringify(process.env.GITHUB_SHA ?? 'local')},
-  runId: ${JSON.stringify(process.env.GITHUB_RUN_ID ?? 'local')},
+  repository: process.env.GITHUB_REPOSITORY ?? 'local',
+  commit: process.env.GITHUB_SHA ?? 'local',
+  runId: process.env.GITHUB_RUN_ID ?? 'local',
 }
 writeFileSync(process.argv[2], JSON.stringify(info, null, 2) + '\n')
 NODE
