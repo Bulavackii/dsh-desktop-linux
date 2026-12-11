@@ -19,6 +19,20 @@ Electron-клиент из MIT-исходников DeepSeek Harness, порти
 
 ![DSH Desktop для Linux — интерфейс клиента: боковая панель сессий, рабочая область и правые панели «Файлы», «Терминал», «Браузер»](docs/assets/readme/hero.png)
 
+## Windows и macOS Intel
+
+Linux-пакеты — основной канал этого репозитория, но рядом лежат установщики для двух других платформ:
+
+| Платформа | Архитектура | Файл | Как получен |
+|---|---|---|---|
+| Windows 10/11 | x64 | `.exe` | официальный установщик DeepSeek Harness |
+| macOS 12+ | **Intel (x86_64)** | `.dmg` | собран из upstream `dsh-v0.2.3-alpha.4` этим репозиторием (unsigned) |
+| Linux | amd64 / arm64 | `.deb`, `.rpm`, AppImage | этот репозиторий |
+
+Скачать: **pre-release** [`v0.2.3-alpha.4-desktop.1`](https://github.com/Bulavackii/dsh-desktop-linux/releases/tag/v0.2.3-alpha.4-desktop.1). Он помечен pre-release, чтобы не перебивать Linux-канал обновлений.
+
+Инструкции, контрольные суммы и ограничения: [docs/DOWNLOADS-WINDOWS-MACOS.md](docs/DOWNLOADS-WINDOWS-MACOS.md). Intel-сборка воспроизводится скриптом [build/macos/build-macos-intel.sh](build/macos/build-macos-intel.sh) или workflow [`build-macos-intel.yml`](.github/workflows/build-macos-intel.yml).
+
 ## Репозиторий
 
 Один репозиторий содержит оба продукта:

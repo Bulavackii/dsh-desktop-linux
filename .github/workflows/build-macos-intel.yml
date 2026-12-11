@@ -1,0 +1,97 @@
+name: build-macos-intel
+
+# Native macOS Intel (x86_64) desktop client built from the pinned upstream
+# source. GitHub's hosted Intel image is macos-15-intel: macos-13 was retired in
+# December 2025, and macos-15-intel is the last x86_64 image (supported until
+# August 2027). Apple-Silicon images can also build x64 through Rosetta, but an
+# Intel image is natively x86_64 and avoids translation issues during prepare.
+#
+# The build is unsigned and not notarized: signing needs an Apple Developer
+# account. On first launch macOS asks the user to allow the app in
+# System Settings → Privacy & Security (or right-click → Open).
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: Upstream deepseek-harness git tag to build
+        required: true
+        default: dsh-v0.2.3-alpha.4
+        type: string
+      release_tag:
+        description: Attach the DMG to this GitHub Release (created as pre-release when missing). Empty = artifact only.
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-macos-intel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 240
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show the Intel runner
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version || true
+          arch -x86_64 /usr/bin/true && echo "x86_64 execution OK"
+
+      - name: Set up Node 24.22.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+
+      - name: Install pnpm 11.28.5
+        run: npm install -g pnpm@11.28.5
+
+      - name: Verify the build script
+        run: bash -n build/macos/build-macos-intel.sh
+
+      - name: Build the macOS Intel client
+        env:
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+        run: bash build/macos/build-macos-intel.sh
+
+      - name: Show artifacts
+        run: |
+          set -euo pipefail
+          ls -la .build/macos-intel/artifacts
+          cat .build/macos-intel/artifacts/SHA256SUMS
+          cat .build/macos-intel/artifacts/build-info.json
+
+      - name: Upload the macOS Intel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-desktop-macos-intel-${{ inputs.upstream_tag }}
+          path: .build/macos-intel/artifacts/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach the DMG to the release
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release $TAG exists; uploading the macOS Intel assets"
+          else
+            echo "creating pre-release $TAG"
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "DSH Desktop: Windows x64 + macOS Intel" \
+              --prerelease \
+              --notes-file docs/release-notes/desktop-cross-platform.md
+          fi
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber .build/macos-intel/artifacts/*
