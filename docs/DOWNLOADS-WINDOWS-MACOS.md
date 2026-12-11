@@ -67,3 +67,44 @@ UPSTREAM_TAG=dsh-v0.2.3-alpha.4 bash build/macos/build-macos-intel.sh
 - Windows: официальный установщик — upstream-версия; наши Linux-патчи (РФ-ОС, glibc-пол, репозитории) к Windows неприменимы.
 - macOS Intel: сборка не подписана и не нотаризована; автопродление/update-канал у неё не настроен (тестовый канал требует release ID upstream).
 - Intel macOS-hosted раннеры GitHub исчезнут после августа 2027 — тогда Intel-сборку придётся делать локально на Mac.
+
+
+## Если macOS пишет «не удалось открыть повреждённый образ»
+
+Это не ошибка сборки: опубликованный DMG проверен на настоящем Intel-Mac (macOS 15.8, `macos-15-intel`):
+SHA-256 совпал, `hdiutil verify` вернул 0 и напечатал `is VALID`, строгое монтирование прошло,
+внутри — `Mach-O thin (x86_64)`. Значит причина локальная: битая/недокачанная загрузка либо попытка
+открыть `.dmg` не на macOS (Windows/Linux такие образы открывать не умеют).
+
+Проверка и обход:
+
+```bash
+# 1. Контрольная сумма: должно быть 0a6d3943…cac743e
+shasum -a 256 ~/Downloads/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.dmg
+
+# 2. Если сумма другая — перекачать в терминале, с докачкой
+curl -L -C - -o ~/Downloads/dsh-mac-intel.dmg \
+  "https://github.com/Bulavackii/dsh-desktop-linux/releases/download/v0.2.3-alpha.4-desktop.1/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.dmg"
+
+# 3. Если сумма верная, но Finder всё равно ругается — снять quarantine и смонтировать без проверки
+xattr -dr com.apple.quarantine ~/Downloads/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.dmg
+hdiutil attach -noverify ~/Downloads/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.dmg
+```
+
+### Запасные форматы (без монтирования DMG)
+
+В том же релизе опубликованы альтернативы, собранные и проверенные на Intel-раннере:
+
+| Файл | Размер | SHA-256 | Как ставить |
+|---|---|---|---|
+| `deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip` | 398 412 503 Б | `02aaf7b4…ade8eb4` | распаковать, перетащить `DeepSeek Harness.app` в `Programs`, первый запуск — правый клик → **Открыть** |
+| `deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg` | 476 198 183 Б | `53be2304…af5cddbcb` | обычный DMG, перепакован `hdiutil`, проверка `hdiutil verify` — **VALID** |
+| `MACOS-FALLBACK-SHA256SUMS.txt` | — | — | контрольные суммы запасных файлов |
+
+`macos-repack-log.txt` и `macos-repack-info.json` в релизе фиксируют проверку: `verify-exit=0`, `is VALID`,
+`Mach-O thin (x86_64)`, `Signature=adhoc`.
+
+### Совсем без предупреждений
+
+Официальный **подписанный** Intel-образ DeepSeek: `https://download.deepseek.com/desktop/dsh-latest-macos-x64.dmg`
+(289 480 824 Б, от 17.10.2026). Он старее нашей сборки (upstream-срез октября), но подписан и открывается обычным способом.
