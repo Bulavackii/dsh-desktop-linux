@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "2.41.1",
-  "measuredAt": "2026-12-11T06:20:18.162Z",
+  "version": "2.42.0",
+  "measuredAt": "2026-12-11T08:04:24.572Z",
   "command": "npm run measure",
   "machine": {
     "platform": "linux x64",
@@ -12,7 +12,7 @@
     "node": "v24.24.0"
   },
   "metrics": {
-    "plugins": 23,
+    "plugins": 24,
     "skills": 38,
     "skillCatalogTokens": 61611,
     "skillReferenceTokens": 235236,
@@ -20,11 +20,11 @@
     "skillCoreMaxTokens": 2906,
     "skillCoreMaxName": "visual-studio",
     "docsFiles": 99,
-    "readmeBytes": 46559,
+    "readmeBytes": 46773,
     "readmeEnBytes": 14831,
-    "tarballBytes": 16547302,
-    "unpackedBytes": 21908257,
-    "tarballEntries": 722,
-    "tarballName": "dsh-desktop-kit-2.41.1.tgz"
+    "tarballBytes": 16775762,
+    "unpackedBytes": 22205665,
+    "tarballEntries": 730,
+    "tarballName": "dsh-desktop-kit-2.42.0.tgz"
   }
 }

@@ -21,6 +21,7 @@ const pluginOrder = [
   "dsh-guardrails",
   "dsh-integrations",
   "dsh-tools-hub",
+  "dsh-workspace-attach",
 ].filter((name) => !process.env.KIT_SKIP || !process.env.KIT_SKIP.split(",").includes(name));
 
 function clientEntry(pluginDir) {

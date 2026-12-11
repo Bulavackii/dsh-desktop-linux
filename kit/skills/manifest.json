@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "kitVersion": "2.41.1",
-  "generatedAt": "2026-12-11T06:19:00.425Z",
+  "kitVersion": "2.42.0",
+  "generatedAt": "2026-12-11T08:03:05.860Z",
   "skills": {
     "a11y-audit": {
       "hash": "707659a5cc1207b478bcf45012b06ba46ba88e795ef7e482799f415072fc47b2",

@@ -245,7 +245,7 @@ function checkClient(file, expectedId) {
     const diagnostics = sandbox.window.__DSH_DESKTOP_KIT__;
     const packageVersion = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")).version;
     assert.equal(diagnostics.version, packageVersion);
-    assert.equal(diagnostics.parts.length, 11);
+    assert.equal(diagnostics.parts.length, 12);
     assert.equal(diagnostics.ready, true);
     /* A registration failure must not take the whole bundle down. */
     assert.doesNotThrow(() => exported.apply({ ...ctx, effect() { throw new Error("slot missing"); } }));
@@ -267,6 +267,7 @@ test("client: combined kit registers", () => {
   assert.ok(registrations.some((item) => item.config.name === "settings.section" && item.config.id === "guardrails" || item.config.id === "dsh-integrations"));
   assert.ok(registrations.some((item) => item.config.name === "conversation.input.left" && item.config.id === "dsh-tools-hub"), "tools hub composer button");
   assert.ok(registrations.some((item) => item.config.name === "sidebar.right.tab.guide.actions" && item.config.id === "dsh-tools-hub"), "tools hub fallback menu row");
+  assert.ok(registrations.some((item) => item.config.name === "conversation.input.left" && item.config.id === "dsh-workspace-attach"), "workspace attach composer button");
 });
 
 test("client: peak-guard corner toast and Chinese holidays", () => {

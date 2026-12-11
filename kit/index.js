@@ -55,6 +55,7 @@ import * as agentExtensions from "./plugins/dsh-agent-extensions/index.js";
 import * as mcpManager from "./plugins/dsh-mcp-manager/index.js";
 import * as integrations from "./plugins/dsh-integrations/index.js";
 import * as toolsHub from "./plugins/dsh-tools-hub/index.js";
+import * as workspaceAttach from "./plugins/dsh-workspace-attach/index.js";
 import * as sessionInsights from "./plugins/dsh-session-insights/index.js";
 import { inspectProjectRoles, syncProjectRoles } from "./plugins/dsh-agent-extensions/lib/scaffold.js";
 import { planKitUpdate } from "./lib/kit-update.js";
@@ -91,6 +92,7 @@ const parts = [
   ["dsh-mcp-manager", mcpManager],
   ["dsh-integrations", integrations],
   ["dsh-tools-hub", toolsHub],
+  ["dsh-workspace-attach", workspaceAttach],
   ["dsh-session-insights", sessionInsights],
 ];
 

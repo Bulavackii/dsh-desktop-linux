@@ -1,0 +1,27 @@
+{
+  "name": "dsh-workspace-attach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Attach workspace files and folders to the chat from the composer: searchable picker that inserts native @-references, works where the Files panel has no drag-and-drop.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "README.md"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}

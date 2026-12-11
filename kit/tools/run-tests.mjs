@@ -39,6 +39,7 @@ const PARALLEL_SAFE = new Set([
   "tools/autopilot-route-tests.mjs",
   "tools/ui-gate-tests.mjs",
   "tools/tools-hub-tests.mjs",
+  "tools/workspace-attach-tests.mjs",
   "tools/agent-extensions-tests.mjs",
   "tools/research-ledger-tests.mjs",
   "tools/citation-eval.mjs",
