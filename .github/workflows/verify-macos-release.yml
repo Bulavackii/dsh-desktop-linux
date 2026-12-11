@@ -154,6 +154,9 @@ jobs:
           cat MACOS-FALLBACK-SHA256SUMS.txt
           node - <<'NODE'
           const fs = require('node:fs')
+          const read = (file) => {
+            try { return fs.readFileSync(file, 'utf8').trim() } catch { return '' }
+          }
           const info = {
             purpose: 'Fallback artifacts for the unsigned macOS Intel build: a ZIP that does not require mounting a DMG and a freshly packed UDZO DMG.',
             release: process.env.RELEASE_TAG,
@@ -161,7 +164,8 @@ jobs:
             arch: 'x64',
             signed: false,
             notarized: false,
-            verifyLog: fs.readFileSync('verify.log', 'utf8').trim().split('\n').slice(-6),
+            verifyExit: (read('../macos-repack-log.txt').match(/verify-exit=(\d+)/) || [])[1] ?? 'unknown',
+            verifyLog: (read('../verify.log') || 'verify.log not captured').split('\n').slice(-6),
             checksums: {},
           }
           for (const file of ['deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip', 'deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg']) {
