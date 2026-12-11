@@ -8,7 +8,7 @@
 |---|---|---|
 | `deepseek-harness-windows-x64.exe` | Windows 10/11 x64 | **официальный** установщик DeepSeek Harness с `download.deepseek.com` |
 | `deepseek-harness-windows-x64.exe.sha256`, `windows-installer-info.json` | Windows | контрольная сумма и провенанс (URL, ETag, Last-Modified, Authenticode) |
-| `deepseek-harness-0.2.3-alpha.4-mac-x64.dmg` + `SHA256SUMS` + `build-info.json` | **macOS Intel (x86_64)** | собрано из upstream `deepseek-ai/deepseek-harness` тега `dsh-v0.2.3-alpha.4` |
+| `deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.dmg` (305 713 425 Б, SHA-256 `0a6d3943…cac743e`) + `SHA256SUMS` + `build-info.json` | **macOS Intel (x86_64)** | собрано из upstream `deepseek-ai/deepseek-harness` тега `dsh-v0.2.3-alpha.4` в CI на `macos-15-intel` |
 
 ## Windows
 

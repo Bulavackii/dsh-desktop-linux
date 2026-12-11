@@ -5,7 +5,7 @@
 | Платформа | Архитектура | Установщик | Происхождение | Подпись |
 |---|---|---|---|---|
 | **Windows** | x64 | `deepseek-harness-windows-x64.exe` | **официальный** установщик DeepSeek (`download.deepseek.com`) | Authenticode присутствует |
-| **macOS** | Intel (x86_64) | `deepseek-harness-<версия>-mac-x64.dmg` | **собрано из upstream** `deepseek-ai/deepseek-harness` тега `dsh-v0.2.3-alpha.4` | нет (unsigned, без нотаризации) |
+| **macOS** | Intel (x86_64) | `deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.dmg` | **собрано из upstream** `deepseek-ai/deepseek-harness` тега `dsh-v0.2.3-alpha.4` | нет (unsigned, без нотаризации) |
 | Linux | amd64 | `.deb` / `.rpm` | этот репозиторий | Ed25519-манифест + GPG-репозитории |
 
 Всё это лежит в GitHub Release **pre-release**: `v0.2.3-alpha.4-desktop.1`. Он помечен pre-release намеренно: Linux-клиенты проверяют обновления через `latest.json` у релиза, помеченного **latest**, и кросс-платформенный релиз не должен подменять Linux-канал.
