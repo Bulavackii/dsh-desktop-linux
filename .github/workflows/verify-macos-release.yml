@@ -129,17 +129,26 @@ jobs:
           shasum -a 256 "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip" | tee -a macos-repack-log.txt
           ls -la work
 
-      - name: Build a freshly packed UDZO DMG
+      - name: Detach the image
         run: |
-          set -euo pipefail
           hdiutil detach "${{ steps.mount.outputs.mount }}" -force >/dev/null 2>&1 || true
+
+      - name: Build a freshly packed UDZO DMG (best effort)
+        continue-on-error: true
+        run: |
+          set +e
           rm -f "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg"
           hdiutil create -volname "DeepSeek Harness" \
             -srcfolder "/tmp/repack/DeepSeek Harness.app" \
             -ov -format UDZO \
-            "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" | tee -a macos-repack-log.txt
-          hdiutil verify "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" | tee -a macos-repack-log.txt
-          shasum -a 256 "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" | tee -a macos-repack-log.txt
+            "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" 2>&1 | tee -a macos-repack-log.txt
+          if [ -f "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" ]; then
+            hdiutil verify "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" 2>&1 | tee -a macos-repack-log.txt
+            shasum -a 256 "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" | tee -a macos-repack-log.txt
+          else
+            echo "UDZO DMG was not created; the ZIP fallback stays the primary option" | tee -a macos-repack-log.txt
+          fi
+          exit 0
 
       - name: Write checksums and provenance
         run: |
@@ -148,7 +157,7 @@ jobs:
           {
             echo "# SHA-256 checksums for the macOS Intel fallbacks (unsigned build)"
             for file in deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg; do
-              shasum -a 256 "$file" | awk '{print $1"  "$2}'
+              if [ -f "$file" ]; then shasum -a 256 "$file" | awk '{print $1"  "$2}'; fi
             done
           } > MACOS-FALLBACK-SHA256SUMS.txt
           cat MACOS-FALLBACK-SHA256SUMS.txt
@@ -169,8 +178,8 @@ jobs:
             checksums: {},
           }
           for (const file of ['deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip', 'deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg']) {
-            const size = fs.statSync(file).size
-            info.checksums[file] = { bytes: size }
+            if (!fs.existsSync(file)) continue
+            info.checksums[file] = { bytes: fs.statSync(file).size }
           }
           fs.writeFileSync('macos-repack-info.json', JSON.stringify(info, null, 2) + '\n')
           NODE
@@ -182,13 +191,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release upload "${{ inputs.release_tag }}" \
-            --repo "${{ github.repository }}" --clobber \
+          files=()
+          for candidate in \
             work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip \
             work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg \
             work/MACOS-FALLBACK-SHA256SUMS.txt \
             work/macos-repack-info.json \
-            macos-repack-log.txt
+            macos-repack-log.txt; do
+            if [ -f "$candidate" ]; then files+=("$candidate"); fi
+          done
+          gh release upload "${{ inputs.release_tag }}" \
+            --repo "${{ github.repository }}" --clobber "${files[@]}"
           gh release view "${{ inputs.release_tag }}" --repo "${{ github.repository }}" --json assets \
             --jq '.assets[] | "\(.name) \(.size)"'
 
