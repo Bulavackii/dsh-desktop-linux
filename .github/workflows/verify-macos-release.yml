@@ -47,7 +47,7 @@ jobs:
         run: |
           uname -a
           sw_vers
-          hdiutil version
+          hdiutil info | head -6 || true
           node --version || true
 
       - name: Show error-reporting baseline
