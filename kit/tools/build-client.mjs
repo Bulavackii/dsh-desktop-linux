@@ -20,6 +20,7 @@ const pluginOrder = [
   "dsh-agent-extensions",
   "dsh-guardrails",
   "dsh-integrations",
+  "dsh-tools-hub",
 ].filter((name) => !process.env.KIT_SKIP || !process.env.KIT_SKIP.split(",").includes(name));
 
 function clientEntry(pluginDir) {

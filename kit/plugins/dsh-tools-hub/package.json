@@ -1,0 +1,34 @@
+{
+  "name": "dsh-tools-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Start-panel Tools Hub for DSH Desktop Kit: every kit tool with live status, plain-language hints and copyable commands. Russian, English and Chinese, theme-aware, no OS-specific code.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "docs/images/**"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}

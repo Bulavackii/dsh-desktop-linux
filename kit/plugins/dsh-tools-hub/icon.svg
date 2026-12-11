@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="DSH tools hub">
+  <rect width="64" height="64" rx="14" fill="#0f766e"/>
+  <g fill="none" stroke="#e8f5f1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="13" y="14" width="15" height="15" rx="3.5"/>
+    <rect x="36" y="14" width="15" height="15" rx="3.5"/>
+    <rect x="13" y="37" width="15" height="13" rx="3.5"/>
+    <rect x="36" y="37" width="15" height="13" rx="3.5"/>
+  </g>
+</svg>

@@ -235,6 +235,9 @@ function checkClient(file, expectedId) {
     connection: { rpc: { call: async () => ({ ok: true, value: {} }) } },
     locale: { addLanguage() {}, getSnapshot: () => ({ active: "ru" }), setLocale() {}, register() {}, bind: () => (key) => key },
     remote: { account: {} },
+    // Older contexts expose no service lookup: the hub then settles on the
+    // menu/overlay integration synchronously, which keeps this stub simple.
+    get: undefined,
   };
   exported.apply(ctx);
   assert.ok(slotRegistrations.length >= 1, `${expectedId}: slot registrations`);
@@ -242,7 +245,7 @@ function checkClient(file, expectedId) {
     const diagnostics = sandbox.window.__DSH_DESKTOP_KIT__;
     const packageVersion = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")).version;
     assert.equal(diagnostics.version, packageVersion);
-    assert.equal(diagnostics.parts.length, 10);
+    assert.equal(diagnostics.parts.length, 11);
     assert.equal(diagnostics.ready, true);
     /* A registration failure must not take the whole bundle down. */
     assert.doesNotThrow(() => exported.apply({ ...ctx, effect() { throw new Error("slot missing"); } }));
@@ -262,6 +265,8 @@ test("client: combined kit registers", () => {
   assert.ok(registrations.some((item) => item.config.name === "settings.section" && item.config.id === "mcp-manager"));
   assert.ok(registrations.some((item) => item.config.name === "settings.section" && item.config.id === "dsh-project-agents"));
   assert.ok(registrations.some((item) => item.config.name === "settings.section" && item.config.id === "guardrails" || item.config.id === "dsh-integrations"));
+  assert.ok(registrations.some((item) => item.config.name === "conversation.input.left" && item.config.id === "dsh-tools-hub"), "tools hub composer button");
+  assert.ok(registrations.some((item) => item.config.name === "sidebar.right.tab.guide.actions" && item.config.id === "dsh-tools-hub"), "tools hub fallback menu row");
 });
 
 test("client: peak-guard corner toast and Chinese holidays", () => {

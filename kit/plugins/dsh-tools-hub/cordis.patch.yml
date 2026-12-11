@@ -1,0 +1,6 @@
+# Host half of the Tools Hub plugin.
+# The browser half is loaded from this package's dsh.client entry and renders
+# the guide card, the hub tab, the fallback menu row and the composer button.
+- insert:
+    - id: tools-hub
+      name: dsh-tools-hub
