@@ -1,0 +1,201 @@
+name: verify-macos-release
+
+# Re-validate a published macOS DMG on a real Intel macOS runner and ship
+# friendlier fallbacks (plain ZIP of the app + a freshly packed UDZO DMG).
+# Run this when a downloaded DMG mounts fine in CI but a user reports
+# "The disk image is corrupted" / "Не удалось открыть повреждённый образ".
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: GitHub release tag that holds the DMG
+        required: true
+        default: v0.2.3-alpha.4-desktop.1
+        type: string
+      asset_name:
+        description: DMG asset name in that release
+        required: true
+        default: deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.dmg
+        type: string
+      expected_sha256:
+        description: Expected DMG SHA-256 (leave empty to use SHA256SUMS from the release)
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-macos-release-${{ inputs.release_tag }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24.22.3"
+
+jobs:
+  repack:
+    name: verify + package fallbacks
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show runner and hdiutil
+        run: |
+          uname -a
+          sw_vers
+          hdiutil version
+          node --version || true
+
+      - name: Show error-reporting baseline
+        run: |
+          echo "This job validates the *published* asset, not a fresh build." | tee macos-repack-log.txt
+          echo "release=${{ inputs.release_tag }} asset=${{ inputs.asset_name }}" | tee -a macos-repack-log.txt
+
+      - name: Download the published DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work
+          gh release download "${{ inputs.release_tag }}" \
+            --repo "${{ github.repository }}" \
+            --pattern "${{ inputs.asset_name }}" \
+            --dir work
+          ls -la work
+          shasum -a 256 work/"${{ inputs.asset_name }}" | tee -a macos-repack-log.txt
+
+      - name: Check the published SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.expected_sha256 }}
+        run: |
+          set -euo pipefail
+          actual=$(shasum -a 256 "work/${{ inputs.asset_name }}" | awk '{print $1}')
+          if [ -n "$EXPECTED" ]; then
+            expected="$EXPECTED"
+          else
+            expected=$(gh release view "${{ inputs.release_tag }}" --repo "${{ github.repository }}" \
+              --json assets --jq '.assets[] | select(.name=="SHA256SUMS") | .name' >/dev/null && \
+              gh release download "${{ inputs.release_tag }}" --repo "${{ github.repository }}" --pattern SHA256SUMS --dir work --clobber >/dev/null && \
+              grep "${{ inputs.asset_name }}" work/SHA256SUMS | awk '{print $1}' | sed 's#^\./##')
+          fi
+          echo "actual=$actual expected=$expected"
+          echo "published-sha256=$actual" | tee -a macos-repack-log.txt
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Published DMG SHA-256 does not match the expected checksum"
+            exit 1
+          fi
+          echo "checksum OK" | tee -a macos-repack-log.txt
+
+      - name: hdiutil verify the published DMG
+        id: verify
+        run: |
+          set +e
+          hdiutil verify "work/${{ inputs.asset_name }}" > verify.log 2>&1
+          code=$?
+          cat verify.log
+          echo "verify-exit=$code" | tee -a macos-repack-log.txt
+          echo "::warning::hdiutil verify exit code $code"
+          exit 0
+
+      - name: Mount the published DMG
+        id: mount
+        run: |
+          set -euo pipefail
+          mount_point=$(mktemp -d /tmp/dsh-mnt.XXXXXX)
+          if ! hdiutil attach "work/${{ inputs.asset_name }}" -nobrowse -readonly -mountpoint "$mount_point" > attach.log 2>&1; then
+            echo "::warning::strict attach failed, retrying with -noverify"
+            cat attach.log
+            hdiutil attach "work/${{ inputs.asset_name }}" -noverify -nobrowse -readonly -mountpoint "$mount_point" > attach.log 2>&1
+          fi
+          cat attach.log
+          app="$mount_point/DeepSeek Harness.app"
+          test -d "$app" || { echo "::error::DeepSeek Harness.app not found in the image"; ls -la "$mount_point"; exit 1; }
+          echo "mount=$mount_point" >> "$GITHUB_OUTPUT"
+          /usr/bin/lipo -archs "$app/Contents/MacOS/DeepSeek Harness" | tee -a macos-repack-log.txt
+          /usr/bin/codesign -dv "$app" 2>&1 | head -5 | tee -a macos-repack-log.txt || true
+
+      - name: Build ZIP fallback (no DMG mount needed by the user)
+        run: |
+          set -euo pipefail
+          app="/tmp/repack/DeepSeek Harness.app"
+          mkdir -p /tmp/repack
+          ditto "${{ steps.mount.outputs.mount }}/DeepSeek Harness.app" "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" \
+            "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip"
+          shasum -a 256 "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip" | tee -a macos-repack-log.txt
+          ls -la work
+
+      - name: Build a freshly packed UDZO DMG
+        run: |
+          set -euo pipefail
+          hdiutil detach "${{ steps.mount.outputs.mount }}" -force >/dev/null 2>&1 || true
+          rm -f "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg"
+          hdiutil create -volname "DeepSeek Harness" \
+            -srcfolder "/tmp/repack/DeepSeek Harness.app" \
+            -ov -format UDZO \
+            "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" | tee -a macos-repack-log.txt
+          hdiutil verify "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" | tee -a macos-repack-log.txt
+          shasum -a 256 "work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg" | tee -a macos-repack-log.txt
+
+      - name: Write checksums and provenance
+        run: |
+          set -euo pipefail
+          cd work
+          {
+            echo "# SHA-256 checksums for the macOS Intel fallbacks (unsigned build)"
+            for file in deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg; do
+              shasum -a 256 "$file" | awk '{print $1"  "$2}'
+            done
+          } > MACOS-FALLBACK-SHA256SUMS.txt
+          cat MACOS-FALLBACK-SHA256SUMS.txt
+          node - <<'NODE'
+          const fs = require('node:fs')
+          const info = {
+            purpose: 'Fallback artifacts for the unsigned macOS Intel build: a ZIP that does not require mounting a DMG and a freshly packed UDZO DMG.',
+            release: process.env.RELEASE_TAG,
+            upstreamTag: 'dsh-v0.2.3-alpha.4',
+            arch: 'x64',
+            signed: false,
+            notarized: false,
+            verifyLog: fs.readFileSync('verify.log', 'utf8').trim().split('\n').slice(-6),
+            checksums: {},
+          }
+          for (const file of ['deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip', 'deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg']) {
+            const size = fs.statSync(file).size
+            info.checksums[file] = { bytes: size }
+          }
+          fs.writeFileSync('macos-repack-info.json', JSON.stringify(info, null, 2) + '\n')
+          NODE
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+
+      - name: Attach fallbacks to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload "${{ inputs.release_tag }}" \
+            --repo "${{ github.repository }}" --clobber \
+            work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned.zip \
+            work/deepseek-harness-0.2.3-alpha.4-mac-x64-unsigned-udzo.dmg \
+            work/MACOS-FALLBACK-SHA256SUMS.txt \
+            work/macos-repack-info.json \
+            macos-repack-log.txt
+          gh release view "${{ inputs.release_tag }}" --repo "${{ github.repository }}" --json assets \
+            --jq '.assets[] | "\(.name) \(.size)"'
+
+      - name: Upload workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-repack-${{ inputs.release_tag }}
+          path: |
+            macos-repack-log.txt
+            work/verify.log
+            work/MACOS-FALLBACK-SHA256SUMS.txt
+            work/macos-repack-info.json
+          retention-days: 30
