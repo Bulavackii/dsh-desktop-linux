@@ -20,7 +20,9 @@ export class Cdp {
     this.listeners = new Map();
     this.closeWaiters = new Set();
     this.closed = false;
-    this.sendTimeoutMs = options.sendTimeoutMs ?? 15_000;
+    // A cold Windows runner can take longer than 15 s to commit the first
+    // navigation; the session budget still bounds the whole call.
+    this.sendTimeoutMs = options.sendTimeoutMs ?? 30_000;
   }
 
   async connect(timeoutMs = 10_000) {

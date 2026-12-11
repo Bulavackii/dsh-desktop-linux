@@ -1,4 +1,4 @@
-# DSH Desktop Kit 2.41.0
+# DSH Desktop Kit 2.41.1
 
 [Русский](README.md) · **English**
 
@@ -6,11 +6,11 @@
 
 22 plugins and 38 skills in one npm package: a quality mission with phases and G0..G13 gates, browser QA with interactions/accessibility/performance, 14 project roles (ui-critic, a11y, cms-ops, release-ops, builder in a worktree), phase-aware skill routing with a token budget, a read-only swarm with a shared board, a research ledger with source checks, MCP with OAuth 2.1 / sampling / elicitation, a local marketplace, an IDE bridge, guardrails, project memory, checkpoints, `/kit doctor|plan|tune`, and a Russian-first UI.
 
-![DSH Desktop Kit: fast lane and parallel workflows](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.41.0/docs/images/hero-2.39.png)
+![DSH Desktop Kit: fast lane and parallel workflows](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.41.1/docs/images/hero-2.39.png)
 
 > The Russian [README.md](README.md) is the canonical document. This page is a compact English map for npm and GitHub readers.
 
-## What's new in 2.41.0
+## What's new in 2.41.1
 
 Cross-platform: Linux and macOS are supported now, 23 audit findings addressed.
 
@@ -125,7 +125,7 @@ The kit is a bundle for [DeepSeek Harness](https://deepseek.com) (DSH) that inst
 From npm:
 
 ```powershell
-dsh plugin --profile desktop add dsh-desktop-kit@2.41.0
+dsh plugin --profile desktop add dsh-desktop-kit@2.41.1
 ```
 
 From a local clone, with the interactive installer (Windows):
@@ -189,4 +189,4 @@ Every number in [docs/MEASURED.md](docs/MEASURED.md) is reproducible: the comman
 
 MIT. Built for DeepSeek Harness; no external runtime dependencies and no telemetry.
 
-**2.41.0** · 22 plugins · 38 skills · 14 roles · 7 presets · 14 gates · Windows 11 · DSH 0.2.x
+**2.41.1** · 22 plugins · 38 skills · 14 roles · 7 presets · 14 gates · Windows 11 · DSH 0.2.x

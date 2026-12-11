@@ -7,7 +7,7 @@
 Отрицательный результат тоже результат: если метрика ухудшилась, она остаётся в таблице — с новой датой и честным объяснением, а не удаляется.
 
 <!-- MEASURED:START -->
-Версия **2.41.0** · замер 2026-12-11T06:07:37.508Z · Linux 7.0.0-48-generic · Intel(R) Core(TM) i3-7100T CPU @ 3.40GHz · 4 потоков · 7.1 ГБ RAM · Node v24.24.0.
+Версия **2.41.1** · замер 2026-12-11T06:20:18.162Z · Linux 7.0.0-48-generic · Intel(R) Core(TM) i3-7100T CPU @ 3.40GHz · 4 потоков · 7.1 ГБ RAM · Node v24.24.0.
 
 | Метрика | Значение | Как измерено |
 |---|---:|---|
@@ -19,7 +19,7 @@
 | Документов в docs/ | 99 | tools/measure.mjs → docs/**/*.md |
 | README.md, байт | 46559 | stat README.md |
 | README.en.md, байт | 14831 | stat README.en.md |
-| Tarball, байт | 16546333 | npm pack --dry-run --json |
+| Tarball, байт | 16547302 | npm pack --dry-run --json |
 | Файлов в tarball | 722 | npm pack --dry-run --json |
-| Распакованный размер, байт | 21895053 | npm pack --dry-run --json |
+| Распакованный размер, байт | 21908257 | npm pack --dry-run --json |
 <!-- MEASURED:END -->

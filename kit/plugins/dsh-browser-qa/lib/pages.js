@@ -140,7 +140,9 @@ export class PageSession {
       .catch(() => false);
     let navigation;
     try {
-      navigation = await this.cdp.send("Page.navigate", { url: targetUrl }, Math.min(15_000, timeoutMs));
+      // The caller already owns the overall page budget; do not cut the first
+      // navigation to 15 s on a cold runner.
+      navigation = await this.cdp.send("Page.navigate", { url: targetUrl }, Math.min(30_000, timeoutMs));
     } catch (error) {
       await loaded;
       throw error;
