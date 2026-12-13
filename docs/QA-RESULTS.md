@@ -183,3 +183,45 @@
 Под qemu-user (Docker `--platform linux/arm64`) установка arm64-пакетов проходит, но Electron
 падает с SIGTRAP — это ограничение эмуляции, а не пакета; поэтому GUI проверен на нативном
 arm64-раннере.
+
+## Arch Linux — упаковка и приёмка (2026-12-13, linux.5 / linux.6)
+
+Добавлен третий формат: `.pkg.tar.zst` для Arch Linux, Manjaro и EndeavourOS. Пакет собирается из
+того же payload, что `.deb`, скриптом `build/arch/make-arch-package.sh`; это гарантирует одинаковые
+файлы приложения на всех семействах. Установщик (`install.sh`), встроенный updater и подписанный
+манифест получили семейство `pkg`.
+
+Структурные проверки `build/test/arch-package.sh` (linux.5, пакет 333 587 696 байт, установленный
+размер 1 269 555 149 байт) — **PASS**:
+
+- `.PKGINFO`: `pkgname=deepseek-harness`, `pkgver=0.2.3_alpha.4_linux.5-1`, `arch=x86_64`, 11
+  runtime-зависимостей (Arch-имена), `conflict=deepseek-harness-desktop`;
+- `.INSTALL` содержит `post_install`, `post_upgrade`, `pre_remove`, `post_remove` и логику
+  `chrome-sandbox`/AppArmor/кэшей;
+- состав: бинарник, `resources/runtime/primary-runtime`, desktop-entry, symlink
+  `/usr/bin/deepseek-harness` → `/opt/DeepSeek Harness/deepseek-harness`;
+- файловый набор совпадает с `.deb` (30 293 файла, сравнивались все пути);
+- в архиве у `chrome-sandbox` нет setuid-бита — режим выставляет `.INSTALL` при установке.
+
+Приёмка в одноразовом `archlinux:latest` (Docker, `build/test/arch-acceptance.sh`) — **PASS**:
+
+- `pacman -U` ставит `deepseek-harness 0.2.3_alpha.4_linux.5-1`; `pacman -Qi` показывает gtk3 в
+  зависимостях и конфликт с AUR-пакетом;
+- `desktop-file-validate` проходит;
+- встроенный CLI: `dsh --version` → `0.2.3-alpha.4`;
+- GUI: Electron стартует под Xvfb, окно мапится (`xdotool search` + `xwininfo`), `chrome-sandbox`
+  получает режим 4755 на ядре без user-namespace;
+- удаление `pacman -R` не оставляет файлов: `/opt/DeepSeek Harness`, symlink и desktop-entry
+  исчезают.
+
+Финальный пакет linux.6 (`deepseek-harness-0.2.3-alpha.4-linux.6-linux-x86_64.pkg.tar.zst`,
+333 537 640 байт, установленный размер 1 269 595 690 байт) прошёл ту же приёмку в чистом
+`archlinux:latest`, включая **апгрейд поверх linux.5**:
+
+- baseline: `pacman -U` linux.5 → `0.2.3_alpha.4_linux.5-1`;
+- апгрейд: `pacman -U` linux.6 → `0.2.3_alpha.4_linux.6-1` (in-place, без удаления);
+- далее — метаданные, desktop-entry, CLI `0.2.3-alpha.4`, GUI под Xvfb, чистое удаление — PASS.
+
+Не проверено: приёмка на реальном рабочем столе Arch (KDE/GNOME/Wayland) и обновление через
+встроенный updater с диалогом PolicyKit — для второго нужна интерактивная аутентификация. В
+контейнере проверены установка, апгрейд, запуск, GUI и удаление.

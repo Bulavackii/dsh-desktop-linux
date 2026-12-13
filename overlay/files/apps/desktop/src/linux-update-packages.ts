@@ -2,12 +2,12 @@
  * Package selection for the signed Linux update channel.
  *
  * The channel used to carry a single Debian package. With RPM distributions (RED OS, ALT Linux,
- * ROSA) and Russian Debian derivatives (Astra Linux) in the support matrix, one release ships
- * several artifacts and the application must pick the one for the machine it runs on:
+ * ROSA), Russian Debian derivatives (Astra Linux) and Arch Linux in the support matrix, one release
+ * ships several artifacts and the application must pick the one for the machine it runs on:
  *
  * - `format` is the package family the OS installs, not the extension of some file;
  * - `arch` is the package architecture name that family uses (`amd64`/`arm64` for Debian, while
- *   RPM distributions spell the same machines `x86_64`/`aarch64`);
+ *   RPM distributions and pacman spell the same machines `x86_64`/`aarch64`);
  * - the legacy top-level `deb` object stays in the manifest so an already installed release keeps
  *   updating against new manifests.
  *
@@ -17,7 +17,7 @@
  */
 
 /** Package families the update channel can install. */
-export type PackageFormat = 'deb' | 'rpm'
+export type PackageFormat = 'deb' | 'rpm' | 'pkg'
 
 /** One signed package entry. */
 export interface ReleasePackage {
@@ -39,6 +39,11 @@ const ALT_DISTRO_IDS = new Set(['alt', 'altlinux', 'alt-linux'])
 
 const DEB_ARCHES = new Set(['amd64', 'arm64', 'i386'])
 const RPM_ARCHES = new Set(['x86_64', 'aarch64', 'i686'])
+const PKG_ARCHES = new Set(['x86_64', 'aarch64'])
+
+/** Package architectures per family and the file extension each family installs. */
+const PACKAGE_ARCHES = { deb: DEB_ARCHES, rpm: RPM_ARCHES, pkg: PKG_ARCHES }
+const PACKAGE_EXTENSIONS = { deb: '.deb', rpm: '.rpm', pkg: '.pkg.tar.zst' }
 
 /** Debian architecture for a Node.js `process.arch` value. */
 export function debArchFor(nodeArch: string): string {
@@ -72,18 +77,20 @@ export function parsePackages(value: unknown): ReleasePackage[] {
     }
     const record = entry as Record<string, unknown>
     const format = record.format
-    if (format !== 'deb' && format !== 'rpm') throw new Error('manifest: invalid package format')
+    if (format !== 'deb' && format !== 'rpm' && format !== 'pkg') {
+      throw new Error('manifest: invalid package format')
+    }
     const { arch, name, size, sha256, url, variant } = record
     if (variant !== undefined && (variant !== 'alt' || format !== 'rpm')) {
       throw new Error('manifest: invalid package variant')
     }
-    if (typeof arch !== 'string' || !(format === 'deb' ? DEB_ARCHES : RPM_ARCHES).has(arch)) {
+    if (typeof arch !== 'string' || !PACKAGE_ARCHES[format].has(arch)) {
       throw new Error('manifest: invalid package architecture')
     }
     if (typeof name !== 'string' || name.length === 0 || name.includes('/') || name.includes('\\')) {
       throw new Error('manifest: invalid package name')
     }
-    const extension = format === 'deb' ? '.deb' : '.rpm'
+    const extension = PACKAGE_EXTENSIONS[format]
     if (!name.endsWith(extension)) throw new Error('manifest: invalid package name')
     if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0) {
       throw new Error('manifest: invalid package size')
@@ -185,6 +192,18 @@ const RPM_FAMILY_IDS = new Set([
   'mos-rpm',
 ])
 
+/** Arch Linux and its derivatives install pacman packages. */
+const ARCH_FAMILY_IDS = new Set([
+  'arch',
+  'archlinux',
+  'manjaro',
+  'endeavouros',
+  'garuda',
+  'artix',
+  'cachyos',
+  'arcolinux',
+])
+
 /** Distribution ID from os-release, lower-cased (used to pick the ALT rpm variant). */
 export function distroIdFromOsRelease(text: string): string {
   return parseOsRelease(text).id
@@ -201,6 +220,7 @@ export function familyFromOsRelease(text: string): DetectedFamily {
   for (const token of [...idLike, id]) {
     if (DEB_FAMILY_IDS.has(token)) return 'deb'
     if (RPM_FAMILY_IDS.has(token)) return 'rpm'
+    if (ARCH_FAMILY_IDS.has(token)) return 'pkg'
   }
   return 'unknown'
 }
@@ -209,6 +229,7 @@ export function familyFromOsRelease(text: string): DetectedFamily {
 export const FAMILY_PROBES: ReadonlyArray<{ readonly family: PackageFormat; readonly paths: readonly string[] }> = [
   { family: 'deb', paths: ['/usr/bin/dpkg', '/usr/bin/apt-get'] },
   { family: 'rpm', paths: ['/usr/bin/rpm', '/usr/bin/dnf', '/usr/bin/yum'] },
+  { family: 'pkg', paths: ['/usr/bin/pacman'] },
 ]
 
 /** Command candidates that install one downloaded package, most specific first. */
@@ -219,6 +240,11 @@ export function installCommands(
 ): string[][] {
   if (family === 'deb') {
     return [['apt-get', 'install', '-y', '--reinstall', '--allow-downgrades', path]]
+  }
+  if (family === 'pkg') {
+    // `pacman -U` installs a local archive and upgrades the same package name in place. The bytes
+    // were verified against the signed manifest, so no separate signature gate is involved here.
+    return [['pacman', '-U', '--noconfirm', path]].filter(candidate => commandExists(candidate[0] ?? ''))
   }
   const candidates: string[][] = [
     // The RPM version tracks the upstream application version, so consecutive Linux releases have

@@ -8,13 +8,15 @@
  * package it picks, so both files must be published unchanged.
  *
  * A release carries packages for exactly one architecture: Debian/Ubuntu/Astra machines fetch the
- * `.deb`, RED OS/ALT/ROSA machines fetch the `.rpm`. Both live in the same signed manifest, and the
- * legacy top-level `deb` field stays for clients installed before multi-format releases.
+ * `.deb`, RED OS/ALT/ROSA machines fetch the `.rpm`, Arch Linux machines fetch the `.pkg.tar.zst`.
+ * All of them live in the same signed manifest, and the legacy top-level `deb` field stays for
+ * clients installed before multi-format releases.
  *
  * Usage:
  *   node tools/sign-release.mjs \
  *     --deb  dist/artifacts/deepseek-harness-0.2.3-linux.2-linux-amd64.deb \
  *     --rpm  dist/artifacts/deepseek-harness-0.2.3-linux.2-linux-x86_64.rpm \
+ *     --pkg  dist/artifacts/deepseek-harness-0.2.3-linux.2-linux-x86_64.pkg.tar.zst \
  *     --release 0.2.3-alpha.4-linux.2 --upstream 0.2.3-alpha.4 \
  *     --notes-file docs/release-notes/0.2.3-alpha.4-linux.2.md \
  *     --key secrets/linux-update-private.pem --out dist/update
@@ -33,6 +35,7 @@ const { values } = parseArgs({
     deb: { type: 'string' },
     rpm: { type: 'string' },
     'rpm-alt': { type: 'string' },
+    pkg: { type: 'string' },
     appimage: { type: 'string' },
     package: { type: 'string', multiple: true },
     arch: { type: 'string' },
@@ -54,18 +57,25 @@ for (const required of ['release', 'upstream', 'key', 'out']) {
   }
 }
 
-const EXTENSIONS = { deb: 'deb', rpm: 'rpm' }
+const EXTENSIONS = { deb: 'deb', rpm: 'rpm', pkg: 'pkg.tar.zst' }
 const KNOWN_ARCHES = {
   deb: new Set(['amd64', 'arm64']),
   rpm: new Set(['x86_64', 'aarch64']),
+  pkg: new Set(['x86_64', 'aarch64']),
 }
-const DEFAULT_ARCH = { deb: 'amd64', rpm: 'x86_64' }
+const DEFAULT_ARCH = { deb: 'amd64', rpm: 'x86_64', pkg: 'x86_64' }
 /** One machine architecture has two package-manager spellings; a manifest carries one machine. */
 const MACHINE_ARCH = { amd64: 'x64', x86_64: 'x64', arm64: 'arm64', aarch64: 'arm64' }
 
 /** Convert the one-command `--arch amd64|arm64` spelling to the name an RPM uses. */
 function normalizeArch(format, arch) {
   if (format === 'deb') return arch
+  if (format === 'pkg') {
+    // pacman spells the same machines the way RPM does.
+    if (arch === 'amd64') return 'x86_64'
+    if (arch === 'arm64') return 'aarch64'
+    return arch
+  }
   if (arch === 'amd64') return 'x86_64'
   if (arch === 'arm64') return 'aarch64'
   return arch
@@ -91,7 +101,7 @@ function parsePackageSpec(spec) {
 
 const requested = []
 for (const spec of values.package ?? []) requested.push(parsePackageSpec(spec))
-for (const format of ['deb', 'rpm', 'appimage']) {
+for (const format of ['deb', 'rpm', 'pkg', 'appimage']) {
   const file = values[format]
   if (file === undefined) continue
   const arch = normalizeArch(format, values.arch ?? DEFAULT_ARCH[format] ?? 'amd64')
@@ -103,7 +113,7 @@ if (values['rpm-alt'] !== undefined) {
   requested.push({ format: 'rpm', arch, path: values['rpm-alt'], variant: 'alt' })
 }
 if (requested.length === 0) {
-  console.error('nothing to sign: pass --deb and/or --rpm (or explicit --package format:arch:path)')
+  console.error('nothing to sign: pass --deb, --rpm and/or --pkg (or explicit --package format:arch:path)')
   process.exit(2)
 }
 

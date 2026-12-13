@@ -9,6 +9,7 @@
  * Usage:
  *   node tools/verify-update.mjs --dir dist/update
  *   node tools/verify-update.mjs --dir dist/update --deb dist/artifacts/custom.deb
+ *   node tools/verify-update.mjs --dir dist/update --pkg dist/artifacts/custom.pkg.tar.zst
  *   node tools/verify-update.mjs --dir out --pubkey test-public.pem   # tests with a throwaway key
  */
 import { createHash, createPublicKey, verify } from 'node:crypto'
@@ -22,6 +23,7 @@ const { values } = parseArgs({
     dir: { type: 'string', default: 'dist/update' },
     deb: { type: 'string' },
     rpm: { type: 'string' },
+    pkg: { type: 'string' },
     pubkey: { type: 'string' },
   },
 })
@@ -68,6 +70,7 @@ if (packages.length === 0) {
 function overrideFor(format) {
   if (format === 'deb' && values.deb !== undefined) return values.deb
   if (format === 'rpm' && values.rpm !== undefined) return values.rpm
+  if (format === 'pkg' && values.pkg !== undefined) return values.pkg
   return undefined
 }
 

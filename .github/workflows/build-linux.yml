@@ -1,8 +1,8 @@
 name: build-linux
 
-# Builds the Linux packages (.deb for Debian/Ubuntu/Astra, .rpm for RED OS/ALT/ROSA/Fedora) from the
-# pinned official source plus the pinned Linux port, runs the release-tooling tests, signs the update
-# manifest and publishes a GitHub Release.
+# Builds the Linux packages (.deb for Debian/Ubuntu/Astra, .rpm for RED OS/ALT/ROSA/Fedora,
+# .pkg.tar.zst for Arch Linux/Manjaro) from the pinned official source plus the pinned Linux port,
+# runs the release-tooling tests, signs the update manifest and publishes a GitHub Release.
 #
 # Required repository secrets:
 #   LINUX_UPDATE_PRIVATE_KEY  Ed25519 private key (PEM) matching overlay/files/.../linux-update-key.ts
@@ -25,6 +25,10 @@ on:
         description: Release notes (markdown). Empty uses the built-in summary.
         required: false
         type: string
+      arm64_run:
+        description: Optional Actions run id of build-linux-arm64 to merge into a multi-arch manifest
+        required: false
+        type: string
   push:
     tags:
       - 'v*'
@@ -38,8 +42,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # One build produces both package families; the signed manifest points each distribution at its own.
-  DSH_BUILD_FORMATS: deb,rpm
+  # One build produces all package families; the signed manifest points each distribution at its own.
+  # `arch` packages the very same payload as `deb` (build/arch/make-arch-package.sh).
+  DSH_BUILD_FORMATS: deb,rpm,arch
 
 jobs:
   build:
@@ -64,7 +69,7 @@ jobs:
             ca-certificates curl xz-utils git python3 python3-venv build-essential pkg-config \
             fakeroot dpkg-dev file unzip xvfb libgtk-3-0 libnotify4 libnss3 libxtst6 xdg-utils \
             libatspi2.0-0 libuuid1 libsecret-1-0 libgbm1 libasound2 libxss1 \
-            rpm
+            rpm zstd libarchive-tools
 
       - name: Cache pnpm store
         uses: actions/cache@v4
@@ -150,11 +155,47 @@ jobs:
             grep -q 'applications/deepseek-harness.desktop' "$RUNNER_TEMP/rpm-list.txt"
             grep -q 'resources/runtime/primary-runtime' "$RUNNER_TEMP/rpm-list.txt"
           done
+          for pkg in dist/artifacts/*.pkg.tar.zst; do
+            [ -f "$pkg" ] || continue
+            echo "== pacman metadata =="
+            bsdtar -xOf "$pkg" .PKGINFO | sed -n '1,40p'
+            bsdtar -xOf "$pkg" .PKGINFO | grep -q '^pkgname = deepseek-harness$'
+            bsdtar -xOf "$pkg" .PKGINFO | grep -q '^arch = x86_64$'
+            bsdtar -xOf "$pkg" .PKGINFO | grep -q '^depend = gtk3$'
+            bsdtar -tf "$pkg" > "$RUNNER_TEMP/pkg-list.txt"
+            echo "== pacman desktop entries =="
+            grep -E 'applications/|/usr/bin/|resources/runtime/primary-runtime' "$RUNNER_TEMP/pkg-list.txt" | sed -n '1,20p'
+            grep -q 'applications/deepseek-harness.desktop' "$RUNNER_TEMP/pkg-list.txt"
+            grep -q 'resources/runtime/primary-runtime' "$RUNNER_TEMP/pkg-list.txt"
+            grep -q 'usr/bin/deepseek-harness' "$RUNNER_TEMP/pkg-list.txt"
+          done
+
+      - name: Verify the Arch package structure
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          pkgs=(dist/artifacts/*.pkg.tar.zst)
+          [ ${#pkgs[@]} -gt 0 ] || { echo 'no Arch package was produced' >&2; exit 1; }
+          debs=(dist/artifacts/*-linux-amd64.deb)
+          for pkg in "${pkgs[@]}"; do
+            bash build/test/arch-package.sh --package "$pkg" --deb "${debs[0]}"
+          done
+
+      - name: Accept the Arch package in a disposable container
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          pkgs=(dist/artifacts/*.pkg.tar.zst)
+          [ ${#pkgs[@]} -gt 0 ] || exit 0
+          for pkg in "${pkgs[@]}"; do
+            bash build/test/arch-acceptance-docker.sh --package "$pkg"
+          done
 
       - name: Sign update manifest
         env:
           LINUX_UPDATE_PRIVATE_KEY: ${{ secrets.LINUX_UPDATE_PRIVATE_KEY }}
           RELEASE: ${{ steps.release.outputs.release }}
+          ARM64_RUN: ${{ inputs.arm64_run }}
         run: |
           set -euo pipefail
           if [ -z "${LINUX_UPDATE_PRIVATE_KEY:-}" ]; then
@@ -174,6 +215,24 @@ jobs:
           for deb in dist/artifacts/*-linux-amd64.deb; do args+=(--deb "$deb"); done
           for rpm in dist/artifacts/*-linux-x86_64.rpm; do args+=(--rpm "$rpm"); done
           for rpm in dist/artifacts/*-linux-alt-x86_64.rpm; do args+=(--rpm-alt "$rpm"); done
+          for pkg in dist/artifacts/*-linux-x86_64.pkg.tar.zst; do args+=(--pkg "$pkg"); done
+          # Optional: merge the native arm64 build of the same release into one manifest. The
+          # updater picks the package for its own machine, so both machines share one channel.
+          if [ -n "${ARM64_RUN:-}" ]; then
+            echo "Merging arm64 packages from Actions run $ARM64_RUN"
+            rm -rf dist/arm64
+            gh run download "$ARM64_RUN" --repo "$GITHUB_REPOSITORY" \
+              --name "dsh-linux-arm64-${RELEASE}" --dir dist/arm64
+            ls dist/arm64/*-linux-arm64.deb >/dev/null 2>&1 || {
+              echo "Actions run $ARM64_RUN did not contain an arm64 deb for $RELEASE" >&2; exit 1; }
+            for deb in dist/arm64/*-linux-arm64.deb; do args+=(--package "deb:arm64:$deb"); done
+            for rpm in dist/arm64/*-linux-alt-aarch64.rpm; do args+=(--package "rpm-alt:aarch64:$rpm"); done
+            for rpm in dist/arm64/*-linux-aarch64.rpm; do
+              case "$rpm" in *-alt-*) continue ;; esac
+              args+=(--package "rpm:aarch64:$rpm")
+            done
+            for pkg in dist/arm64/*-linux-aarch64.pkg.tar.zst; do args+=(--package "pkg:aarch64:$pkg"); done
+          fi
           shopt -u nullglob
           node tools/sign-release.mjs "${args[@]}"
           rm -f "$key"
@@ -191,6 +250,7 @@ jobs:
           path: |
             dist/artifacts/*.deb
             dist/artifacts/*.rpm
+            dist/artifacts/*.pkg.tar.zst
             dist/update/*
             dist/build-info.json
           if-no-files-found: error
@@ -238,4 +298,3 @@ jobs:
         run: |
           set -euo pipefail
           gh workflow run publish-repos.yml --repo "$GITHUB_REPOSITORY" --ref master -f "tag=v${RELEASE}"
-

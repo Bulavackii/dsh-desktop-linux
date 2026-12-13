@@ -9,6 +9,7 @@
 #
 #   Debian, Ubuntu, Astra Linux and other Debian derivatives  ->  .deb via apt
 #   RED OS, ALT Linux, ROSA, Fedora and other RPM systems      ->  .rpm via dnf/yum/apt-rpm/rpm
+#   Arch Linux, Manjaro, EndeavourOS and other Arch systems    ->  .pkg.tar.zst via pacman
 #
 # Supporting a new distribution means adding its ID to the lists below — nothing else.
 # Test hooks (used by build/test/install-detection.sh): DSH_INSTALL_DRY_RUN=1, DSH_INSTALL_OS_RELEASE,
@@ -33,9 +34,9 @@ fail() { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 # --- architecture ------------------------------------------------------------------------------
 case "$MACHINE" in
   x86_64|amd64)
-    DEB_ARCH="amd64"; RPM_ARCH="x86_64"; HUMAN_ARCH="x86_64" ;;
+    DEB_ARCH="amd64"; RPM_ARCH="x86_64"; PKG_ARCH="x86_64"; HUMAN_ARCH="x86_64" ;;
   aarch64|arm64)
-    DEB_ARCH="arm64"; RPM_ARCH="aarch64"; HUMAN_ARCH="arm64" ;;
+    DEB_ARCH="arm64"; RPM_ARCH="aarch64"; PKG_ARCH="aarch64"; HUMAN_ARCH="arm64" ;;
   *)
     fail "unsupported architecture: $MACHINE (packages are published for x86_64 and arm64)" ;;
 esac
@@ -67,6 +68,7 @@ esac
 
 DEB_FAMILY_IDS=" debian ubuntu astra mos moses linuxmint pop kali astra-linux debian-gnu-linux "
 RPM_FAMILY_IDS=" rhel redhat redos red-os fedora centos almalinux rocky ol altlinux alt rosa opensuse opensuse-leap opensuse-tumbleweed suse basalt "
+PKG_FAMILY_IDS=" arch archlinux manjaro endeavouros garuda artix cachyos arcolinux "
 
 detect_family() {
   local token
@@ -78,6 +80,7 @@ detect_family() {
     [[ -z "$token" ]] && continue
     case "$DEB_FAMILY_IDS" in *" $token "*) printf 'deb'; return ;; esac
     case "$RPM_FAMILY_IDS" in *" $token "*) printf 'rpm'; return ;; esac
+    case "$PKG_FAMILY_IDS" in *" $token "*) printf 'pkg'; return ;; esac
   done
   # os-release without ID (some minimal images) still has the package manager installed. An ID that
   # is present but not in the lists is reported as unknown: guessing there would install the wrong
@@ -104,8 +107,11 @@ case "$FAMILY" in
     elif command -v yum >/dev/null 2>&1; then PACKAGE_MANAGER="yum"
     elif command -v apt-get >/dev/null 2>&1; then PACKAGE_MANAGER="apt-rpm"
     else PACKAGE_MANAGER="rpm"; fi ;;
+  pkg)
+    ASSET="deepseek-harness-linux-${PKG_ARCH}.pkg.tar.zst"
+    PACKAGE_MANAGER="pacman" ;;
   *)
-    fail "cannot detect the package family of '$OS_NAME'. Supported: Debian/Ubuntu/Astra, RED OS/ALT/ROSA/Fedora. Report the output of 'cat /etc/os-release' at https://github.com/${REPOSITORY}/issues" ;;
+    fail "cannot detect the package family of '$OS_NAME'. Supported: Debian/Ubuntu/Astra, RED OS/ALT/ROSA/Fedora, Arch Linux/Manjaro. Report the output of 'cat /etc/os-release' at https://github.com/${REPOSITORY}/issues" ;;
 esac
 
 say "Detected ${OS_NAME}${OS_VERSION:+ ${OS_VERSION}} (${FAMILY}/${PACKAGE_MANAGER}, ${HUMAN_ARCH})"
@@ -197,6 +203,8 @@ if [[ "$ALT_VARIANT" == "1" ]]; then
   EXPECTED=""
 elif [[ "$FAMILY" == "deb" ]]; then
   EXPECTED="$(manifest_sha deb "$DEB_ARCH")"
+elif [[ "$FAMILY" == "pkg" ]]; then
+  EXPECTED="$(manifest_sha pkg "$PKG_ARCH")"
 else
   EXPECTED="$(manifest_sha rpm "$RPM_ARCH")"
 fi
@@ -257,6 +265,8 @@ case "$PACKAGE_MANAGER" in
     $SUDO apt-get install -y "$TMP_DIR/$ASSET" ;;
   rpm)
     $SUDO rpm -Uvh --replacepkgs "$TMP_DIR/$ASSET" || warn "rpm reported missing dependencies; install them and rerun, or use dnf" ;;
+  pacman)
+    $SUDO pacman -U --noconfirm --noprogressbar "$TMP_DIR/$ASSET" ;;
 esac
 
 say "Installed"
@@ -273,3 +283,4 @@ echo "  \"/opt/DeepSeek Harness/resources/runtime/cli/bin/dsh\" --version"
 echo "Updates: application menu -> Check for Updates… ; optional package channel:"
 echo "  Debian/Ubuntu/Astra: curl -fsSL https://bulavackii.github.io/${REPOSITORY#*/}/install-apt-repo.sh | sudo bash"
 echo "  RED OS/ALT/ROSA:     curl -fsSL https://bulavackii.github.io/${REPOSITORY#*/}/rpm/install-rpm-repo.sh | sudo bash"
+echo "  Arch/Manjaro:        application menu -> Check for Updates… ; or re-run this installer"

@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl xz-utils git python3 python3-venv build-essential pkg-config \
       fakeroot dpkg-dev file unzip xvfb libgtk-3-0 libnotify4 libnss3 libxtst6 xdg-utils \
       libatspi2.0-0 libuuid1 libsecret-1-0 libgbm1 libasound2 libxss1 rpm \
+      zstd libarchive-tools \
  && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_VERSION=24.22.3

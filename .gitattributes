@@ -31,6 +31,8 @@ PKGBUILD text eol=lf
 *.ico binary
 *.deb binary
 *.rpm binary
+*.pkg.tar.zst binary
+*.pkg.tar.xz binary
 *.AppImage binary
 *.gz binary
 *.xz binary

@@ -4,10 +4,11 @@
 
 - Debian-семейство: Ubuntu 22.04 LTS / 24.04 LTS, Debian 12+, Astra Linux SE 1.7/1.8 (x64).
 - RPM-семейство: RED OS 7.3+/8.x, ALT Linux 10/11, ROSA 12+, Fedora 40/41 (x64).
+- Arch-семейство: Arch Linux, Manjaro, EndeavourOS (x64; пакет `.pkg.tar.zst`).
 - glibc не ниже **2.28**; полная матрица и ограничения — [OS-MATRIX.md](OS-MATRIX.md).
 - Графическая сессия (X11 или Wayland), GTK 3.
 - ~1,5 ГБ свободного места (сам пакет ~345 МБ + распакованный runtime).
-- Права администратора для установки (`apt`/`dnf`/`rpm` + `sudo`).
+- Права администратора для установки (`apt`/`dnf`/`rpm`/`pacman` + `sudo`).
 
 Node.js, pnpm, Docker и Python на машине **не нужны** — всё уже в пакете.
 
@@ -17,7 +18,7 @@ Node.js, pnpm, Docker и Python на машине **не нужны** — всё
 curl -fsSL https://raw.githubusercontent.com/Bulavackii/dsh-desktop-linux/master/install.sh | sudo bash
 ```
 
-Скрипт читает `/etc/os-release`, выбирает `.deb` или `.rpm` под вашу ОС и архитектуру, скачивает
+Скрипт читает `/etc/os-release`, выбирает `.deb`, `.rpm` или `.pkg.tar.zst` под вашу ОС и архитектуру, скачивает
 подписанный манифест релиза и проверяет его Ed25519-подпись публичным ключом проекта (там, где
 системный OpenSSL умеет Ed25519 — OpenSSL 3; на Astra 1.7/OpenSSL 1.1.1 скрипт честно предупреждает
 и сверяет SHA-256 из `.sha256`, отказ от фолбэка — `DSH_INSTALL_REQUIRE_SIGNATURE=1`), затем ставит
@@ -46,6 +47,16 @@ ALT Linux (apt с rpm-бэкендом):
 sudo apt-get install ./deepseek-harness-<release>-linux-x86_64.rpm
 ```
 
+Arch Linux / Manjaro / EndeavourOS:
+
+```sh
+sudo pacman -U ./deepseek-harness-<release>-linux-x86_64.pkg.tar.zst
+```
+
+Пакет конфликтует с AUR-пакетом `deepseek-harness-desktop` (общий SVG-файл иконки): если он
+установлен, удалите его (`sudo pacman -R deepseek-harness-desktop`) перед установкой. Пакеты из AUR
+собирают тот же upstream, но не несут встроенный updater этого релизного канала.
+
 `--nogpgcheck` — потому что это неподписанная community-сборка; целостность подтверждают Ed25519-подпись
 манифеста обновлений и SHA-256 пакета (см. [UPDATES.md](UPDATES.md)).
 
@@ -57,6 +68,8 @@ dpkg-deb -I deepseek-harness-*.deb
 dpkg-deb -c deepseek-harness-*.deb | head
 rpm -qip deepseek-harness-*.rpm
 rpm -qlp deepseek-harness-*.rpm | head
+pacman -Qip deepseek-harness-*.pkg.tar.zst
+pacman -Qlp deepseek-harness-*.pkg.tar.zst | head
 ```
 
 Обновление версии тем же способом:
@@ -65,6 +78,8 @@ rpm -qlp deepseek-harness-*.rpm | head
 sudo apt install ./deepseek-harness-<newer-release>-linux-amd64.deb
 # или
 sudo dnf install --nogpgcheck ./deepseek-harness-<newer-release>-linux-x86_64.rpm
+# или
+sudo pacman -U ./deepseek-harness-<newer-release>-linux-x86_64.pkg.tar.zst
 ```
 
 или через встроенный updater (**меню → Проверить наличие обновлений…**).

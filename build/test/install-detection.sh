@@ -61,7 +61,7 @@ VERSION_ID="8.0"' x86_64 rpm deepseek-harness-linux-x86_64.rpm
 
 run_case 'ALT Linux 10.4' 'PRETTY_NAME="ALT Linux 10.4"
 ID=altlinux
-VERSION_ID="10.4"' x86_64 rpm deepseek-harness-linux-x86_64.rpm
+VERSION_ID="10.4"' x86_64 rpm deepseek-harness-linux-alt-x86_64.rpm apt-rpm
 
 run_case 'ROSA Linux 12.5' 'PRETTY_NAME="ROSA Linux 12.5"
 ID=rosa
@@ -80,6 +80,18 @@ run_case 'RED OS aarch64' 'PRETTY_NAME="RED OS 8.0"
 ID=redos
 ID_LIKE="rhel fedora"' aarch64 rpm deepseek-harness-linux-aarch64.rpm
 
+# --- Arch family -------------------------------------------------------------------------------
+run_case 'Arch Linux' 'NAME="Arch Linux"
+ID=arch' x86_64 pkg deepseek-harness-linux-x86_64.pkg.tar.zst pacman
+
+run_case 'Manjaro (ID_LIKE=arch)' 'PRETTY_NAME="Manjaro Linux"
+ID=manjaro
+ID_LIKE=arch' x86_64 pkg deepseek-harness-linux-x86_64.pkg.tar.zst pacman
+
+run_case 'EndeavourOS aarch64' 'PRETTY_NAME="EndeavourOS"
+ID=endeavouros
+ID_LIKE=arch' aarch64 pkg deepseek-harness-linux-aarch64.pkg.tar.zst pacman
+
 # --- explicit override and failure modes -------------------------------------------------------
 printf 'PRETTY_NAME="Mystery Linux"\nID=mystery\n' > "$WORK/os-release"
 out="$(DSH_INSTALL_DRY_RUN=1 DSH_INSTALL_OS_RELEASE="$WORK/os-release" DSH_INSTALL_UNAME_M=x86_64 \
@@ -87,7 +99,7 @@ out="$(DSH_INSTALL_DRY_RUN=1 DSH_INSTALL_OS_RELEASE="$WORK/os-release" DSH_INSTA
 grep -q 'DRY RUN  family=rpm$' <<<"$out" || fail 'forced family override was ignored'
 pass 'DSH_INSTALL_FAMILY overrides detection'
 
-printf 'NAME="Arch Linux"\nID=arch\n' > "$WORK/os-release"
+printf 'NAME="Alpine Linux"\nID=alpine\n' > "$WORK/os-release"
 if DSH_INSTALL_DRY_RUN=1 DSH_INSTALL_OS_RELEASE="$WORK/os-release" DSH_INSTALL_UNAME_M=x86_64 \
     bash "$ROOT/install.sh" >"$WORK/out" 2>&1; then
   fail 'unsupported distribution was accepted'
