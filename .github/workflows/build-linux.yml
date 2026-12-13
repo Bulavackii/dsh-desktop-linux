@@ -193,6 +193,7 @@ jobs:
 
       - name: Sign update manifest
         env:
+          GH_TOKEN: ${{ github.token }}
           LINUX_UPDATE_PRIVATE_KEY: ${{ secrets.LINUX_UPDATE_PRIVATE_KEY }}
           RELEASE: ${{ steps.release.outputs.release }}
           ARM64_RUN: ${{ inputs.arm64_run }}
