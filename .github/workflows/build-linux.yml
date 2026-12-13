@@ -224,18 +224,39 @@ jobs:
             rm -rf dist/arm64
             gh run download "$ARM64_RUN" --repo "$GITHUB_REPOSITORY" \
               --name "dsh-linux-arm64-${RELEASE}" --dir dist/arm64
-            ls dist/arm64/*-linux-arm64.deb >/dev/null 2>&1 || {
-              echo "Actions run $ARM64_RUN did not contain an arm64 deb for $RELEASE" >&2; exit 1; }
-            for deb in dist/arm64/*-linux-arm64.deb; do args+=(--package "deb:arm64:$deb"); done
-            for rpm in dist/arm64/*-linux-alt-aarch64.rpm; do args+=(--package "rpm-alt:aarch64:$rpm"); done
-            for rpm in dist/arm64/*-linux-aarch64.rpm; do
-              case "$rpm" in *-alt-*) continue ;; esac
-              args+=(--package "rpm:aarch64:$rpm")
+            # The artifact keeps the paths upload-artifact derived (dist/artifacts/...), so locate the
+            # files with find instead of assuming a flat layout. Do not use `ls glob || fail` here:
+            # with nullglob an unmatched pattern turns `ls` into a bare directory listing that exits 0.
+            mapfile -t ARM_DEBS < <(find dist/arm64 -type f -name '*-linux-arm64.deb' | sort)
+            mapfile -t ARM_RPMS < <(find dist/arm64 -type f -name '*-linux-aarch64.rpm' | sort)
+            mapfile -t ARM_PKGS < <(find dist/arm64 -type f -name '*-linux-aarch64.pkg.tar.zst' | sort)
+            if [ "${#ARM_DEBS[@]}" -eq 0 ] || [ "${#ARM_RPMS[@]}" -eq 0 ] || [ "${#ARM_PKGS[@]}" -eq 0 ]; then
+              echo "Actions run $ARM64_RUN does not contain the full arm64 package set for $RELEASE" >&2
+              find dist/arm64 -type f >&2
+              exit 1
+            fi
+            for deb in "${ARM_DEBS[@]}"; do args+=(--package "deb:arm64:$deb"); done
+            for rpm in "${ARM_RPMS[@]}"; do
+              case "$rpm" in
+                *-alt-*) args+=(--package "rpm-alt:aarch64:$rpm") ;;
+                *) args+=(--package "rpm:aarch64:$rpm") ;;
+              esac
             done
-            for pkg in dist/arm64/*-linux-aarch64.pkg.tar.zst; do args+=(--package "pkg:aarch64:$pkg"); done
+            for pkg in "${ARM_PKGS[@]}"; do args+=(--package "pkg:aarch64:$pkg"); done
           fi
           shopt -u nullglob
           node tools/sign-release.mjs "${args[@]}"
+          if [ -n "${ARM64_RUN:-}" ]; then
+            node -e '
+              const manifest = require(process.argv[1])
+              const arches = new Set(manifest.packages.map(entry => entry.arch))
+              const missing = ["arm64", "aarch64"].filter(arch => !arches.has(arch))
+              if (missing.length > 0) {
+                console.error("arm64 merge failed: the manifest has no " + missing.join("/") + " packages")
+                process.exit(1)
+              }
+            ' dist/update/latest.json
+          fi
           rm -f "$key"
 
 
