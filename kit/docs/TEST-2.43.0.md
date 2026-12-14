@@ -64,6 +64,18 @@
 - `palette-1440.png`, `palette-dark-1440.png`, `palette-390.png` — командная палитра;
 - рабочие скриншоты стенда (вне пакета): `.dsh/live-ui/` — `after-chat-1440.png`, `after-chat-dark-1440.png`, `after-tools-hub-1440.png`, `after-settings-1440.png`, `m2-768-chat.png`, `m2-390-chat.png`, `final-off-1440.png`, `final-new-session-1440.png`.
 
+### Hero-баннер (`assets/hero-2.43.html`)
+
+Исходник обложки 2400×1260 — адаптивная страница (двухколоночная на ≥1100 px, одноколоночная на телефоне/планшете), из неё рендерится `docs/images/hero-2.43.png`.
+
+| Проверка | Результат |
+|---|---|
+| `browser_qa action=audit matrix=full` | 390×844, 844×390, 768×1024, 1024×768, 1440×900: **overflow 0/5, console errors 0, markup 0**, покрытие matrix 4/4 |
+| `browser_qa action=a11y` | PASS: serious 0, moderate 0, minor 0, фокус виден |
+| `browser_qa action=interact` | PASS: 4/4 шага (h1, изображение, данные страницы, скриншот) |
+
+Скриншоты аудита: `.dsh/live-ui/audit-hero/`.
+
 ## Полный набор
 
 ### Повторная проверка на DSH 0.3.0-rc.2

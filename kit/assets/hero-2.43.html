@@ -2,48 +2,82 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DSH Desktop Kit 2.43 — Aurora Shell</title>
 <style>
-@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
-@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
-@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
-@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:2400px;height:1260px;overflow:hidden}
+html{-webkit-text-size-adjust:100%}
 body{
+  min-height:100svh;
   font-family:"Golos Text",system-ui,sans-serif;
   background:
     radial-gradient(56% 70% at 84% 12%, rgba(63,224,176,.16) 0%, transparent 62%),
     radial-gradient(46% 58% at 6% 96%, rgba(232,185,106,.08) 0%, transparent 62%),
     linear-gradient(135deg,#07110e 0%,#0a1713 55%,#0b1b16 100%);
-  color:#eef6f2;position:relative;
+  color:#eef6f2;position:relative;overflow-x:hidden;
 }
 body::before{
-  content:"";position:absolute;inset:0;
+  content:"";position:absolute;inset:0;pointer-events:none;
   background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-  background-size:80px 80px;
+  background-size:clamp(32px,4vw,80px) clamp(32px,4vw,80px);
   mask-image:radial-gradient(72% 82% at 58% 42%,#000 0%,transparent 86%);
 }
-.frame{position:absolute;inset:0;padding:64px 72px;display:grid;grid-template-columns:1fr 980px;gap:56px;align-items:center}
-.copy{position:relative;z-index:2}
-.eyebrow{display:flex;align-items:center;gap:16px;font-size:15px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8fb4a7}
-.eyebrow i{display:block;width:40px;height:2px;background:#3fe0b0;box-shadow:0 0 16px rgba(63,224,176,.7)}
-h1{margin-top:34px;font-size:112px;line-height:1.02;letter-spacing:-.035em;font-weight:700;color:#f4faf7}
+.frame{
+  position:relative;z-index:1;
+  padding:clamp(28px,5vw,64px) clamp(20px,5vw,72px) 0;
+  display:flex;flex-direction:column;gap:clamp(24px,4vw,56px);
+}
+.copy{position:relative;z-index:2;min-width:0}
+.eyebrow{display:flex;align-items:center;gap:clamp(8px,1vw,16px);font-size:clamp(11px,1.4vw,15px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#9fc2b6}
+.eyebrow i{display:block;width:clamp(24px,2.2vw,40px);height:2px;background:#3fe0b0;box-shadow:0 0 16px rgba(63,224,176,.7);flex:none}
+h1{margin-top:clamp(16px,2.6vw,34px);font-size:clamp(38px,10.5vw,84px);line-height:1.02;letter-spacing:-.035em;font-weight:700;color:#f4faf7}
 h1 em{font-style:normal;color:#63e8bf;position:relative;white-space:nowrap}
-h1 em::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:4px;background:linear-gradient(90deg,#63e8bf,rgba(99,232,191,0));opacity:.65}
-.lead{margin-top:32px;max-width:760px;font-size:30px;line-height:1.42;color:#a6bdb4}
+h1 em::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:clamp(2px,0.2vw,4px);background:linear-gradient(90deg,#63e8bf,rgba(99,232,191,0));opacity:.65}
+.lead{margin-top:clamp(16px,2.4vw,32px);max-width:760px;font-size:clamp(16px,2.2vw,26px);line-height:1.42;color:#b3c8bf}
 .lead b{color:#e7f2ed;font-weight:600}
-.stats{display:flex;gap:56px;margin-top:44px}
+.stats{display:flex;flex-wrap:wrap;gap:clamp(20px,3.5vw,56px);margin-top:clamp(24px,3.5vw,44px)}
 .stat{display:flex;flex-direction:column;gap:6px}
-.stat b{font-size:46px;font-weight:700;letter-spacing:-.02em;color:#f4faf7}
-.stat span{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#7f9a90;font-weight:600}
-.note{display:inline-flex;align-items:center;gap:12px;margin-top:40px;padding:12px 18px;border-radius:999px;border:1px solid rgba(63,224,176,.24);background:rgba(63,224,176,.08);font-size:19px;color:#bfe3d7}
+.stat b{font-size:clamp(30px,6vw,46px);font-weight:700;letter-spacing:-.02em;color:#f4faf7}
+.stat span{font-size:clamp(11px,1.4vw,15px);letter-spacing:.12em;text-transform:uppercase;color:#9fc2b6;font-weight:600}
+.note{display:inline-flex;align-items:center;flex-wrap:wrap;gap:clamp(8px,1vw,12px);margin-top:clamp(22px,3.2vw,40px);padding:clamp(9px,1.1vw,12px) clamp(12px,1.4vw,18px);border-radius:999px;border:1px solid rgba(63,224,176,.24);background:rgba(63,224,176,.08);font-size:clamp(13px,1.8vw,19px);color:#c6e8dd;max-width:100%;overflow-wrap:anywhere}
 .note i{width:9px;height:9px;border-radius:50%;background:#3fe0b0;box-shadow:0 0 12px #3fe0b0;flex:none}
-.shot{position:relative;z-index:2}
-.shot img{display:block;width:980px;border-radius:26px;border:1px solid rgba(255,255,255,.14);box-shadow:0 60px 130px -40px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.4);}
+.shot{position:relative;z-index:2;min-width:0}
+.shot img{display:block;width:100%;height:auto;border-radius:clamp(14px,3vw,26px);border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 100px -40px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.4)}
 .shot::after{content:"";position:absolute;inset:auto 8% -42px 8%;height:70px;background:radial-gradient(50% 50% at 50% 50%,rgba(63,224,176,.22),transparent 70%);filter:blur(20px);z-index:-1}
-.foot{position:absolute;left:72px;right:72px;bottom:34px;display:flex;justify-content:space-between;align-items:center;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#6f8b82;font-weight:600}
-.foot b{color:#9fc2b6;font-weight:700}
+.foot{
+  position:relative;z-index:1;
+  margin:clamp(28px,5vw,64px) clamp(20px,5vw,72px) clamp(20px,3vw,34px);
+  display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;
+  font-size:clamp(11px,1.3vw,15px);letter-spacing:.14em;text-transform:uppercase;color:#9fc2b6;font-weight:600;
+}
+.foot b{color:#c6e8dd;font-weight:700}
+
+@media (min-width:1100px){
+  .frame{
+    position:absolute;inset:0;
+    padding:2.6667vw 3vw;
+    display:grid;grid-template-columns:minmax(0,1fr) 40.8333vw;gap:2.3333vw;align-items:center;
+  }
+  .eyebrow{gap:.6667vw;font-size:.625vw}
+  .eyebrow i{width:1.6667vw}
+  h1{margin-top:1.4167vw;font-size:4.6667vw}
+  h1 em::after{bottom:.25vw;height:.1667vw}
+  .lead{margin-top:1.3333vw;font-size:1.25vw}
+  .stats{gap:2.3333vw;margin-top:1.8333vw}
+  .stat b{font-size:1.9167vw}
+  .stat span{font-size:.625vw}
+  .note{gap:.5vw;margin-top:1.6667vw;padding:.5vw .75vw;font-size:.7917vw}
+  .note i{width:.375vw;height:.375vw}
+  .shot img{border-radius:1.0833vw}
+  .foot{
+    position:absolute;left:3vw;right:3vw;bottom:1.4167vw;margin:0;
+    font-size:.625vw;letter-spacing:.14em;
+  }
+}
 </style>
 </head>
 <body>
@@ -64,6 +98,6 @@ h1 em::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:4px;b
     <img src="../plugins/dsh-aurora-shell/docs/images/palette-1440.png" alt="Aurora Shell: командная палитра Ctrl+K">
   </div>
 </div>
-<div class="foot"><span><b>DSH Desktop Kit 2.43</b> · Aurora Shell</span><span>2400×1260 · 2026-12-14</span></div>
+<div class="foot"><span><b>DSH Desktop Kit 2.43</b> · Aurora Shell</span><span>2026-12-14</span></div>
 </body>
 </html>
