@@ -45,7 +45,7 @@ node tools/e2e-http.mjs         # живой web + API
 `./doctor.sh` или `doctor.ps1`; удаление: `./uninstall.sh` или `uninstall.ps1`. Windows-скрипт `01-INSTALL.cmd`
 запускает PowerShell с `-ExecutionPolicy Bypass`.
 
-Требования: DSH `0.2.x–0.3.x` (Aurora Shell проверен на `0.3.0-rc.1`), Node.js `>=22`, Windows 11 (основная проверенная платформа).
+Требования: DSH `0.2.x–0.3.x` (Aurora Shell проверен на `0.3.0-rc.1` и `0.3.0-rc.2`), Node.js `>=22`, Windows 11 (основная проверенная платформа).
 
 ---
 
@@ -72,8 +72,8 @@ node tools/e2e-http.mjs         # живой web + API
   отправкой, модальные диалоги, скрытие плиток в узком рельсе, `prefers-reduced-motion`, цели 44 px.
 - **Новый плагин `dsh-aurora-shell`** (23-й в каталоге; всего в пакете 25 плагинов), хост-часть
   пустая — вся работа в браузерной. 241 проверка в `tools/aurora-shell-tests.mjs`; живой прогон на
-  DSH 0.3.0-rc.1 — 1440/1024/768/844×390/390, light/dark, 0 горизонтального скролла.
-- **Совместимость:** `docs/COMPATIBILITY.md` — строка `0.3.0-rc.1`; отчёт `docs/TEST-2.43.0.md`.
+  DSH 0.3.0-rc.1 и rc.2 — 1440/1024/768/844×390/390, light/dark, 0 горизонтального скролла.
+- **Совместимость:** `docs/COMPATIBILITY.md` — строки `0.3.0-rc.1` и `0.3.0-rc.2`; отчёт `docs/TEST-2.43.0.md`.
 
 ## Что нового в 2.42.0
 
@@ -543,7 +543,7 @@ node tools/e2e-http.mjs
 
 ## Совместимость и ограничения
 
-- DSH `0.2.x`; проверено на `0.2.2-rc.1`–`0.2.2-rc.3`, Windows 11.
+- DSH `0.2.x–0.3.x`; проверено на `0.2.2-rc.1`–`0.2.2-rc.3` (2.39–2.40) и `0.3.0-rc.1`/`0.3.0-rc.2` (2.43.0), Windows 11.
 - Node.js `>=20`; без внешних runtime-зависимостей и телеметрии.
 - npm-версии immutable: обновление только новой версией.
 - `sandbox_run` — Job Objects; это process containment, не filesystem/network isolation.

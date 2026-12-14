@@ -28,7 +28,7 @@
   switcher, blurred header, user bubble, Markdown and code typography, elevated composer with a focus
   ring and accent send button, refreshed dialogs, collapsed-rail fixes, reduced motion, 44 px targets.
 - **New plugin `dsh-aurora-shell`**, 241 checks in `tools/aurora-shell-tests.mjs`, live run on
-  DSH 0.3.0-rc.1 at 1440/1024/768/844×390/390 in light and dark with zero horizontal scroll.
+  DSH 0.3.0-rc.1 and rc.2 at 1440/1024/768/844×390/390 in light and dark with zero horizontal scroll.
   Report: `docs/TEST-2.43.0.md`; compatibility: `docs/COMPATIBILITY.md`.
 
 ## What's new in 2.42.0
@@ -192,7 +192,7 @@ Every number in [docs/MEASURED.md](docs/MEASURED.md) is reproducible: the comman
 
 ## Compatibility and security
 
-- DSH `0.3.0-rc.1` is verified with Aurora Shell (2.43.0); DSH `0.2.1-rc.5`, `0.2.2-rc.1` were verified on Windows 11, and `0.2.2-rc.3` is supported since 2.23.27.
+- DSH `0.3.0-rc.1` and `0.3.0-rc.2` are verified with Aurora Shell (2.43.0); DSH `0.2.1-rc.5`, `0.2.2-rc.1` were verified on Windows 11, and `0.2.2-rc.3` is supported since 2.23.27.
 - npm versions are immutable; update by installing a newer version.
 - The kit ships no telemetry and no external runtime dependencies. MCP servers start only with `trusted: true`; project-level servers additionally require `.dsh/mcp.trusted`.
 - Sandbox: Job Objects limit processes, memory and time. Filesystem and network isolation are **not** claimed.
@@ -227,4 +227,4 @@ disable the whole layer with `localStorage["dsh-aurora:off"] = "1"`.
 
 MIT. Built for DeepSeek Harness; no external runtime dependencies and no telemetry.
 
-**2.43.0** · 25 plugins · 38 skills · 14 roles · 7 presets · 14 gates · Windows 11 · DSH 0.3.0-rc.1
+**2.43.0** · 25 plugins · 38 skills · 14 roles · 7 presets · 14 gates · Windows 11 · DSH 0.3.0-rc.1/rc.2
