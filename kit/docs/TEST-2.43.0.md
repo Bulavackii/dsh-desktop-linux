@@ -52,6 +52,14 @@
 
 В `plugins/dsh-aurora-shell/docs/images/`:
 
+![Aurora Shell: экран новой сессии](../plugins/dsh-aurora-shell/docs/images/home-1440.png)
+
+![Aurora Shell: командная палитра Ctrl+K](../plugins/dsh-aurora-shell/docs/images/palette-1440.png)
+
+| Палитра, тёмная тема | Палитра, 390 |
+|---|---|
+| ![Палитра в тёмной теме](../plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![Палитра на телефоне](../plugins/dsh-aurora-shell/docs/images/palette-390.png) |
+
 - `home-1440.png` — новый экран сессии (список сеансов в сайдбаре размыт для публикации);
 - `palette-1440.png`, `palette-dark-1440.png`, `palette-390.png` — командная палитра;
 - рабочие скриншоты стенда (вне пакета): `.dsh/live-ui/` — `after-chat-1440.png`, `after-chat-dark-1440.png`, `after-tools-hub-1440.png`, `after-settings-1440.png`, `m2-768-chat.png`, `m2-390-chat.png`, `final-off-1440.png`, `final-new-session-1440.png`.

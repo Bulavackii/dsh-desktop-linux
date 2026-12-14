@@ -6,7 +6,7 @@
 
 25 plugins and 38 skills in one npm package: **Aurora Shell** (the right dock and the session panel are removed, a Ctrl+K command palette replaces the Start launchpad, and the interface is redesigned), a quality mission with phases and G0..G13 gates, browser QA with interactions/accessibility/performance, 14 project roles (ui-critic, a11y, cms-ops, release-ops, builder in a worktree), phase-aware skill routing with a token budget, a read-only swarm with a shared board, a research ledger with source checks, MCP with OAuth 2.1 / sampling / elicitation, a local marketplace, an IDE bridge, guardrails, project memory, checkpoints, `/kit doctor|plan|tune`, and a Russian-first UI.
 
-![DSH Desktop Kit: fast lane and parallel workflows](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/docs/images/hero-2.39.png)
+![DSH Desktop Kit 2.43: Aurora Shell — the right panel is gone](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/docs/images/hero-2.43.png)
 
 > The Russian [README.md](README.md) is the canonical document. This page is a compact English map for npm and GitHub readers.
 
@@ -195,18 +195,22 @@ Every number in [docs/MEASURED.md](docs/MEASURED.md) is reproducible: the comman
 - The kit ships no telemetry and no external runtime dependencies. MCP servers start only with `trusted: true`; project-level servers additionally require `.dsh/mcp.trusted`.
 - Sandbox: Job Objects limit processes, memory and time. Filesystem and network isolation are **not** claimed.
 
-## Documentation
-
-### Aurora Shell (2.43.0)
+## Aurora Shell (2.43.0)
 
 ![Aurora Shell: new session screen](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/home-1440.png)
 
 ![Aurora Shell: Ctrl+K command palette](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
 
+| Light, 1440 | Dark, 1440 | Phone, 390 |
+|---|---|---|
+| ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/home-1440.png) | ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
+
 The right dock and the floating session panel are removed; the conversation takes the full width, and
 `Ctrl+K` opens actions plus session search. Restore the dock with
 `localStorage["dsh-aurora:rightbar"] = "on"`, the session panel with `"dsh-aurora:session-panel"`, or
 disable the whole layer with `localStorage["dsh-aurora:off"] = "1"`.
+
+## Documentation
 
 - [README.md](README.md) — canonical Russian documentation (features, screenshots, FAQ)
 - [CHANGELOG.md](CHANGELOG.md)

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "2.43.0",
-  "measuredAt": "2026-12-14T18:23:51.931Z",
+  "measuredAt": "2026-12-14T18:27:22.058Z",
   "command": "npm run measure",
   "machine": {
     "platform": "win32 x64",
@@ -19,12 +19,12 @@
     "skillCoreBudget": 6000,
     "skillCoreMaxTokens": 2906,
     "skillCoreMaxName": "visual-studio",
-    "docsFiles": 99,
-    "readmeBytes": 52215,
-    "readmeEnBytes": 17425,
-    "tarballBytes": 17286942,
-    "unpackedBytes": 22871991,
-    "tarballEntries": 741,
+    "docsFiles": 100,
+    "readmeBytes": 52653,
+    "readmeEnBytes": 17836,
+    "tarballBytes": 18180274,
+    "unpackedBytes": 23796343,
+    "tarballEntries": 743,
     "tarballName": "dsh-desktop-kit-2.43.0.tgz"
   }
 }

@@ -6,7 +6,7 @@
 
 `25 плагинов` · `38 навыков` · `14 ролей` · `7 пресетов` · `14 гейтов` · `0 внешних runtime-зависимостей`
 
-![DSH Desktop Kit 2.39: полный перенос без лимитов](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/docs/images/hero-2.39.png)
+![DSH Desktop Kit 2.43: Aurora Shell — правой панели больше нет](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/docs/images/hero-2.43.png)
 
 ---
 
@@ -450,6 +450,10 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 *Правый док и панель сеанса убраны, диалог занимает всю ширину; `Ctrl+K` открывает действия и поиск.*
 
 ![Aurora Shell: палитра в тёмной теме](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png)
+
+| 1440, светлая | 1440, тёмная | 390, телефон |
+|---|---|---|
+| ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/home-1440.png) | ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
 
 - **Что убрано:** правый док (Старт, файлы, терминал, браузер, журнал, инструменты) и плавающая
   панель сеанса. `localStorage["dsh-aurora:rightbar"]="on"` возвращает док,

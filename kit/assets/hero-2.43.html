@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>DSH Desktop Kit 2.43 — Aurora Shell</title>
+<style>
+@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:"Golos Text";src:url("../skills/wow-design/assets/kit/assets/fonts/golos-text-cyrillic-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:2400px;height:1260px;overflow:hidden}
+body{
+  font-family:"Golos Text",system-ui,sans-serif;
+  background:
+    radial-gradient(56% 70% at 84% 12%, rgba(63,224,176,.16) 0%, transparent 62%),
+    radial-gradient(46% 58% at 6% 96%, rgba(232,185,106,.08) 0%, transparent 62%),
+    linear-gradient(135deg,#07110e 0%,#0a1713 55%,#0b1b16 100%);
+  color:#eef6f2;position:relative;
+}
+body::before{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(72% 82% at 58% 42%,#000 0%,transparent 86%);
+}
+.frame{position:absolute;inset:0;padding:64px 72px;display:grid;grid-template-columns:1fr 980px;gap:56px;align-items:center}
+.copy{position:relative;z-index:2}
+.eyebrow{display:flex;align-items:center;gap:16px;font-size:15px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8fb4a7}
+.eyebrow i{display:block;width:40px;height:2px;background:#3fe0b0;box-shadow:0 0 16px rgba(63,224,176,.7)}
+h1{margin-top:34px;font-size:112px;line-height:1.02;letter-spacing:-.035em;font-weight:700;color:#f4faf7}
+h1 em{font-style:normal;color:#63e8bf;position:relative;white-space:nowrap}
+h1 em::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:4px;background:linear-gradient(90deg,#63e8bf,rgba(99,232,191,0));opacity:.65}
+.lead{margin-top:32px;max-width:760px;font-size:30px;line-height:1.42;color:#a6bdb4}
+.lead b{color:#e7f2ed;font-weight:600}
+.stats{display:flex;gap:56px;margin-top:44px}
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat b{font-size:46px;font-weight:700;letter-spacing:-.02em;color:#f4faf7}
+.stat span{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#7f9a90;font-weight:600}
+.note{display:inline-flex;align-items:center;gap:12px;margin-top:40px;padding:12px 18px;border-radius:999px;border:1px solid rgba(63,224,176,.24);background:rgba(63,224,176,.08);font-size:19px;color:#bfe3d7}
+.note i{width:9px;height:9px;border-radius:50%;background:#3fe0b0;box-shadow:0 0 12px #3fe0b0;flex:none}
+.shot{position:relative;z-index:2}
+.shot img{display:block;width:980px;border-radius:26px;border:1px solid rgba(255,255,255,.14);box-shadow:0 60px 130px -40px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.4);}
+.shot::after{content:"";position:absolute;inset:auto 8% -42px 8%;height:70px;background:radial-gradient(50% 50% at 50% 50%,rgba(63,224,176,.22),transparent 70%);filter:blur(20px);z-index:-1}
+.foot{position:absolute;left:72px;right:72px;bottom:34px;display:flex;justify-content:space-between;align-items:center;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#6f8b82;font-weight:600}
+.foot b{color:#9fc2b6;font-weight:700}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="copy">
+    <div class="eyebrow"><i></i>DSH Desktop Kit 2.43 · Aurora Shell</div>
+    <h1>Правой панели<br><em>больше нет</em></h1>
+    <div class="lead">Док «Старт» и плавающая панель сеанса убраны, диалог — на всю ширину. <b>Ctrl+K</b> открывает действия и поиск, а весь интерфейс перерисован на токенах темы.</div>
+    <div class="stats">
+      <div class="stat"><b>25</b><span>плагинов</span></div>
+      <div class="stat"><b>38</b><span>навыков</span></div>
+      <div class="stat"><b>14</b><span>ролей</span></div>
+      <div class="stat"><b>0</b><span>зависимостей</span></div>
+    </div>
+    <div class="note"><i></i>Вернуть док: localStorage["dsh-aurora:rightbar"] = "on"</div>
+  </div>
+  <div class="shot">
+    <img src="../plugins/dsh-aurora-shell/docs/images/palette-1440.png" alt="Aurora Shell: командная палитра Ctrl+K">
+  </div>
+</div>
+<div class="foot"><span><b>DSH Desktop Kit 2.43</b> · Aurora Shell</span><span>2400×1260 · 2026-12-14</span></div>
+</body>
+</html>
