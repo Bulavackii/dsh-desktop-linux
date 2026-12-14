@@ -53,6 +53,7 @@ window.__ModuleLoader__.load({
       searchPlaceholder: "Поиск команд и сеансов…",
       paletteTitle: "Команды и поиск",
       close: "Закрыть",
+      previewLabel: "Просмотр файла",
       groupActions: "Действия",
       groupSessions: "Сеансы",
       hintSessions: "Введите запрос — найдём сеансы по содержимому",
@@ -91,6 +92,7 @@ window.__ModuleLoader__.load({
       searchPlaceholder: "Search commands and sessions…",
       paletteTitle: "Commands and search",
       close: "Close",
+      previewLabel: "File preview",
       groupActions: "Actions",
       groupSessions: "Sessions",
       hintSessions: "Type to search sessions by content",
@@ -129,6 +131,7 @@ window.__ModuleLoader__.load({
       searchPlaceholder: "搜索命令和会话…",
       paletteTitle: "命令与搜索",
       close: "关闭",
+      previewLabel: "文件预览",
       groupActions: "操作",
       groupSessions: "会话",
       hintSessions: "输入关键词，按内容搜索会话",
@@ -301,6 +304,17 @@ window.__ModuleLoader__.load({
 
     function shortcutText() {
       return isMac() ? "⌘K" : "Ctrl K";
+    }
+
+    /* Segmented view switcher: ArrowLeft/Right wrap around, Home/End jump. */
+    function nextTabIndex(key, index, length) {
+      if (!Number.isFinite(index) || !Number.isFinite(length) || length < 2) return -1;
+      if (index < 0 || index >= length) return -1;
+      if (key === "Home") return 0;
+      if (key === "End") return length - 1;
+      if (key === "ArrowRight") return (index + 1) % length;
+      if (key === "ArrowLeft") return (index - 1 + length) % length;
+      return -1;
     }
 
     function makeT(t) {
@@ -1072,6 +1086,11 @@ html[data-aurora="on"] {
   --aurora-accent-ink: #ffffff;
   --aurora-accent-soft: color-mix(in oklab, #0b6b5c 10%, transparent);
   --aurora-accent-line: color-mix(in oklab, #0b6b5c 30%, transparent);
+  --aurora-seg-track: color-mix(in oklab, #0f1115 6%, transparent);
+  --aurora-seg-track-line: color-mix(in oklab, #0f1115 9%, transparent);
+  --aurora-seg-thumb: #ffffff;
+  --aurora-seg-thumb-line: color-mix(in oklab, #0f1115 10%, transparent);
+  --aurora-seg-ink: #0b6b5c;
   --aurora-card: #ffffff;
   --aurora-shadow-sm: 0 1px 2px rgba(15, 23, 20, 0.05);
   --aurora-shadow-md: 0 1px 2px rgba(15, 23, 20, 0.05), 0 14px 34px -22px rgba(15, 23, 20, 0.32);
@@ -1084,6 +1103,11 @@ html[data-aurora="on"][data-aurora-theme="dark"] {
   --aurora-accent-ink: #04211b;
   --aurora-accent-soft: color-mix(in oklab, #4fd1b5 14%, transparent);
   --aurora-accent-line: color-mix(in oklab, #4fd1b5 36%, transparent);
+  --aurora-seg-track: rgba(255, 255, 255, 0.07);
+  --aurora-seg-track-line: rgba(255, 255, 255, 0.10);
+  --aurora-seg-thumb: #34353b;
+  --aurora-seg-thumb-line: rgba(255, 255, 255, 0.14);
+  --aurora-seg-ink: #4fd1b5;
   --aurora-card: #1d1d1f;
   --aurora-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --aurora-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 38px -22px rgba(0, 0, 0, 0.7);
@@ -1102,6 +1126,64 @@ html[data-aurora="on"][data-aurora-session-panel="off"] [data-session-panel-prob
 html[data-aurora="on"][data-aurora-session-panel="off"] [data-session-panel-toggle],
 html[data-aurora="on"][data-aurora-session-panel="off"] [data-chat-aside] {
   display: none !important;
+}
+
+/* ---------- File preview: the dock returns as a temporary drawer ---------- */
+/*
+ * A click on a chat file link makes DSH open its right dock with a document
+ * preview. Aurora keeps the chat full width and shows that dock as an overlay
+ * drawer: the layout row stays «sidebar | chat | 0», the dock column is fixed
+ * to the right edge, and the preview keeps all of its native controls.
+ */
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] :has(> [data-rightbar-col]) {
+  grid-template-columns: auto minmax(0, 1fr) 0px !important;
+}
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-rightbar-col] {
+  display: block !important;
+  position: fixed !important;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(820px, 94vw) !important;
+  /* Below DSH's overlay layer (z-index 20) so the palette and menus open above the drawer. */
+  z-index: 15 !important;
+  background: var(--dsw-alias-bg-base);
+  border-left: 1px solid var(--dsw-alias-border-l1);
+  box-shadow: var(--aurora-shadow-lg);
+}
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-rightbar-col]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(8, 16, 13, 0.36);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: aurora-preview-fade var(--aurora-dur) var(--aurora-ease);
+}
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-sidebar-right-session] {
+  display: block !important;
+  height: 100% !important;
+  animation: aurora-preview-in 220ms var(--aurora-ease);
+}
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-sidebar-right-panel] {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  --dsh-sidebar-right-panel-width: 100% !important;
+}
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] .an3WzG_widthHandle,
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-rightbar-col] [class*="resize"] {
+  display: none !important;
+}
+@keyframes aurora-preview-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aurora-preview-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ---------- Focus: always visible ---------- */
@@ -1290,25 +1372,44 @@ html[data-aurora="on"] .an3WzG_headerUtilities button {
   min-width: 32px;
   border-radius: 9px;
 }
+/*
+ * View switcher: the three views sit in a segmented pill, «⋯» sits next to it.
+ * DSH ships underline tabs with negative hit margins (margin: -10px -10px 0,
+ * --dsh-tab-hit-inline: 10px); those must be reset before the tabs can sit in
+ * a segmented track. The row itself must stay full width: DSH measures it and
+ * collapses views into «⋯» as soon as the row looks narrow (fit-content would
+ * hide «Траектория» and «Статистика»).
+ */
 html[data-aurora="on"] .an3WzG_tabs {
+  display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 0;
 }
 html[data-aurora="on"] .an3WzG_viewTabs {
   display: inline-flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 2px;
-  padding: 2px;
-  border-radius: 10px;
-  background: color-mix(in oklab, currentColor 5%, transparent);
+  min-height: 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--aurora-seg-track);
+  box-shadow: inset 0 0 0 1px var(--aurora-seg-track-line);
 }
 html[data-aurora="on"] .an3WzG_tab {
   height: 30px;
   min-height: 30px;
-  padding: 0 12px;
+  margin: 0 !important;
+  padding: 0 14px !important;
   border: none !important;
-  border-radius: 8px;
+  border-radius: 9px;
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
   color: var(--dsw-alias-label-secondary);
   background: transparent;
   transition: background var(--aurora-dur) var(--aurora-ease), color var(--aurora-dur) var(--aurora-ease), box-shadow var(--aurora-dur) var(--aurora-ease);
@@ -1318,18 +1419,45 @@ html[data-aurora="on"] .an3WzG_tab::after {
 }
 html[data-aurora="on"] .an3WzG_tab:hover {
   color: var(--dsw-alias-label-primary);
-  background: color-mix(in oklab, currentColor 5%, transparent);
+  background: color-mix(in oklab, var(--dsw-alias-label-primary) 7%, transparent);
 }
-html[data-aurora="on"] .an3WzG_tabActive {
-  background: var(--dsw-alias-bg-base) !important;
-  color: var(--dsw-alias-label-primary) !important;
-  font-weight: 600;
-  box-shadow: var(--aurora-shadow-sm), 0 0 0 1px var(--dsw-alias-border-l1);
+html[data-aurora="on"] .an3WzG_tab:active {
+  transform: translateY(0.5px);
+}
+html[data-aurora="on"] .an3WzG_tabActive,
+html[data-aurora="on"] .an3WzG_tabActive:hover {
+  background: var(--aurora-seg-thumb) !important;
+  color: var(--aurora-seg-ink) !important;
+  font-weight: 650;
+  box-shadow: var(--aurora-shadow-sm), 0 0 0 1px var(--aurora-seg-thumb-line);
+}
+html[data-aurora="on"] .an3WzG_viewsMoreAnchor {
+  flex: 0 0 auto;
+  display: inline-flex;
+  margin-left: 0;
 }
 html[data-aurora="on"] .an3WzG_viewsMore {
-  height: 30px;
-  width: 30px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin-top: 0;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: var(--aurora-seg-track);
+  box-shadow: inset 0 0 0 1px var(--aurora-seg-track-line);
+  color: var(--dsw-alias-label-secondary);
+  transition: background var(--aurora-dur) var(--aurora-ease), color var(--aurora-dur) var(--aurora-ease), box-shadow var(--aurora-dur) var(--aurora-ease);
+}
+html[data-aurora="on"] .an3WzG_viewsMore:hover {
+  color: var(--dsw-alias-label-primary);
+  background: var(--aurora-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--aurora-accent-line);
+}
+html[data-aurora="on"] .an3WzG_viewsMoreActive {
+  color: var(--aurora-seg-ink);
+  background: var(--aurora-seg-thumb);
+  box-shadow: var(--aurora-shadow-sm), inset 0 0 0 1px var(--aurora-seg-thumb-line);
 }
 
 /* ---------- Aurora command trigger ---------- */
@@ -2029,46 +2157,212 @@ html[data-aurora="on"] .aurora-palette-brand svg {
         };
       }, "aurora: styles and theme");
 
-      /* 2. Right dock guard: collapse it through its own control whenever it opens. */
+      /*
+       * 2. Right dock guard + file preview drawer.
+       *
+       * The dock is collapsed through its own control whenever it opens — with
+       * one exception: a click on a chat file link makes DSH open the dock with
+       * a document preview. That preview is kept and shown as an overlay drawer
+       * (data-aurora-preview="on"), with Esc / backdrop / focus trap and focus
+       * returning to the file link. Every other dock open is still collapsed.
+       */
       ctx.effect(() => {
         if (!rightbarRemoved) return undefined;
         if (typeof document === "undefined" || !document.body || typeof MutationObserver !== "function") return undefined;
         let timer = null;
-        const collapse = () => {
+        let previewOverlay = false;
+        let previewAt = 0;
+        let previewReturnFocus = null;
+        const html = document.documentElement;
+        const getPanel = () => document.querySelector("[data-sidebar-right-panel]");
+        const isOpen = (panel) => {
+          if (!panel) return false;
+          const value = panel.getAttribute("data-sidebar-right-open");
+          return value !== null && value !== "false";
+        };
+        const toggleDock = () => {
           try {
-            const panel = document.querySelector("[data-sidebar-right-panel]");
-            if (!panel) return;
-            const open = panel.hasAttribute("data-sidebar-right-open");
-            if (!open) return;
             const toggle = document.querySelector("[data-sidebar-right-toggle]");
-            if (toggle) toggle.click();
+            if (toggle) {
+              toggle.click();
+              return true;
+            }
           } catch {
             /* ignore */
           }
+          return false;
+        };
+        const previewActive = (panel) => {
+          if (!isOpen(panel)) return false;
+          const activeTab = panel.querySelector('[role="tab"][aria-selected="true"]');
+          if (activeTab && activeTab.querySelector('[data-plugin*="sidebar-documentpreview"]')) return true;
+          const pane = panel.querySelector('[data-dockkit-pane-active="true"]');
+          return !!(pane && pane.querySelector('[data-plugin*="sidebar-documentpreview"]'));
+        };
+        const isFileLink = (target) => {
+          if (!target || typeof target.closest !== "function") return null;
+          return target.closest('[class*="fileLink"], [data-file-link]');
+        };
+        const restoreFocus = () => {
+          const target = previewReturnFocus;
+          previewReturnFocus = null;
+          if (target && typeof target.focus === "function" && document.contains(target)) {
+            try {
+              target.focus({ preventScroll: true });
+            } catch {
+              /* ignore */
+            }
+          }
+        };
+        const setOverlay = (on) => {
+          try {
+            if (on) {
+              if (html.dataset.auroraPreview === "on") return;
+              html.dataset.auroraPreview = "on";
+              const col = document.querySelector("[data-rightbar-col]");
+              if (col) {
+                if (!previewReturnFocus) previewReturnFocus = document.activeElement;
+                col.setAttribute("role", "dialog");
+                col.setAttribute("aria-modal", "true");
+                col.setAttribute("aria-label", t("previewLabel"));
+                const focusTarget = col.querySelector('[role="tab"][aria-selected="true"], button, [tabindex="0"]');
+                if (focusTarget) {
+                  setTimeout(() => {
+                    try {
+                      focusTarget.focus({ preventScroll: true });
+                    } catch {
+                      /* ignore */
+                    }
+                  }, 70);
+                }
+              }
+            } else {
+              if (html.dataset.auroraPreview !== "on") return;
+              delete html.dataset.auroraPreview;
+              const col = document.querySelector("[data-rightbar-col]");
+              if (col) {
+                col.removeAttribute("role");
+                col.removeAttribute("aria-modal");
+                col.removeAttribute("aria-label");
+              }
+            }
+          } catch {
+            /* ignore */
+          }
+        };
+        const closeOverlay = () => {
+          previewOverlay = false;
+          setOverlay(false);
+          toggleDock();
+          restoreFocus();
+        };
+        const sync = () => {
+          const panel = getPanel();
+          if (!isOpen(panel)) {
+            if (previewOverlay && Date.now() - previewAt < 1500) return;
+            if (previewOverlay || html.dataset.auroraPreview === "on") {
+              previewOverlay = false;
+              setOverlay(false);
+              restoreFocus();
+            }
+            return;
+          }
+          const preview = previewActive(panel);
+          const previewAnywhere = !!panel.querySelector('[data-plugin*="sidebar-documentpreview"]');
+          if (preview || previewAnywhere) {
+            setOverlay(true);
+            return;
+          }
+          const wasOverlay = html.dataset.auroraPreview === "on";
+          if (previewOverlay) {
+            if (Date.now() - previewAt < 1500) return;
+            previewOverlay = false;
+          }
+          setOverlay(false);
+          toggleDock();
+          if (wasOverlay) restoreFocus();
         };
         const schedule = () => {
           if (timer !== null) return;
           timer = setTimeout(() => {
             timer = null;
-            collapse();
-          }, 30);
+            sync();
+          }, 40);
         };
+        const onFileClick = (event) => {
+          const link = isFileLink(event.target);
+          if (!link) return;
+          previewOverlay = true;
+          previewAt = Date.now();
+          previewReturnFocus = link;
+          schedule();
+        };
+        const onBackdrop = (event) => {
+          if (html.dataset.auroraPreview !== "on") return;
+          const target = event.target;
+          if (!target || typeof target.closest !== "function") return;
+          if (target.closest("[data-rightbar-col]")) return;
+          if (isFileLink(target)) return;
+          if (target.closest("[data-aurora-palette], .aurora-palette-layer, .aurora-cmd")) return;
+          if (paletteStore.state.open) return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeOverlay();
+        };
+        const onKey = (event) => {
+          if (html.dataset.auroraPreview !== "on" || paletteStore.state.open) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            closeOverlay();
+            return;
+          }
+          if (event.key !== "Tab") return;
+          const col = document.querySelector("[data-rightbar-col]");
+          if (!col) return;
+          const nodes = Array.from(
+            col.querySelectorAll('a[href], button:not([disabled]), [role="tab"], [tabindex]:not([tabindex="-1"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary')
+          ).filter((el) => el.getClientRects().length > 0);
+          if (!nodes.length) {
+            event.preventDefault();
+            return;
+          }
+          const first = nodes[0];
+          const last = nodes[nodes.length - 1];
+          const active = document.activeElement;
+          if (event.shiftKey) {
+            if (active === first || !col.contains(active)) {
+              event.preventDefault();
+              last.focus();
+            }
+          } else if (active === last || !col.contains(active)) {
+            event.preventDefault();
+            first.focus();
+          }
+        };
+        document.addEventListener("click", onFileClick, true);
+        document.addEventListener("click", onBackdrop, false);
+        document.addEventListener("keydown", onKey, true);
         const observer = typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
         if (observer) {
           observer.observe(document.body, {
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ["data-sidebar-right-open", "data-rightbar-collapsed"],
+            attributeFilter: ["data-sidebar-right-open", "data-rightbar-collapsed", "aria-selected"],
           });
         }
-        const initial = setTimeout(collapse, 350);
-        const interval = setInterval(collapse, 1500);
+        const initial = setTimeout(sync, 350);
+        const interval = setInterval(sync, 1500);
         return () => {
           if (observer) observer.disconnect();
+          document.removeEventListener("click", onFileClick, true);
+          document.removeEventListener("click", onBackdrop, false);
+          document.removeEventListener("keydown", onKey, true);
           clearTimeout(initial);
           clearInterval(interval);
           if (timer !== null) clearTimeout(timer);
+          setOverlay(false);
         };
       }, "aurora: right dock guard");
 
@@ -2099,7 +2393,36 @@ html[data-aurora="on"] .aurora-palette-brand svg {
         return () => window.removeEventListener("keydown", onKeyDown, true);
       }, "aurora: keyboard");
 
-      /* 4. Shortcut catalog entry (best effort, for discoverability). */
+      /* 4. View tabs behave like a segmented control: arrows move between views. */
+      ctx.effect(() => {
+        if (typeof document === "undefined" || typeof document.addEventListener !== "function") return undefined;
+        const onKeyDown = (event) => {
+          if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+          const target = event.target;
+          if (!target || typeof target.closest !== "function") return;
+          const tab = target.closest('[role="tab"]');
+          const list = tab ? tab.closest(".an3WzG_viewTabs") : null;
+          if (!tab || !list) return;
+          const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+          const index = tabs.indexOf(tab);
+          const next = nextTabIndex(event.key, index, tabs.length);
+          if (next < 0 || next === index) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const nextTab = tabs[next];
+          if (!nextTab) return;
+          try {
+            nextTab.focus({ preventScroll: true });
+            nextTab.click();
+          } catch {
+            /* ignore */
+          }
+        };
+        document.addEventListener("keydown", onKeyDown, true);
+        return () => document.removeEventListener("keydown", onKeyDown, true);
+      }, "aurora: view tabs keyboard");
+
+      /* 5. Shortcut catalog entry (best effort, for discoverability). */
       ctx.effect(() => {
         /* The shortcuts service is not required: the capture listener works alone. */
         const shortcuts = service(ctx, "shortcuts");
@@ -2188,7 +2511,7 @@ html[data-aurora="on"] .aurora-palette-brand svg {
 
     exports.apply = apply;
     exports.inject = ["slots", "locale"];
-    exports.__test = { DICTS, STORAGE, GLYPHS, makeCommands, shortcutText, makeT };
+    exports.__test = { DICTS, STORAGE, GLYPHS, makeCommands, shortcutText, nextTabIndex, makeT };
     return module.exports;
   },
 });

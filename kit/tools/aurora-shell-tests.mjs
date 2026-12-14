@@ -96,7 +96,7 @@ eq(factoryResult.inject, ["slots", "locale"], "browser inject list");
 assert.deepEqual(factoryResult.inject.includes("connection"), false, "no connection dependency");
 
 const testApi = factoryResult.__test;
-const { DICTS, STORAGE, makeCommands, makeT } = testApi;
+const { DICTS, STORAGE, makeCommands, nextTabIndex, makeT } = testApi;
 eq(DICTS.ru, DICTS.ru, "ru dictionary");
 for (const locale of ["ru", "en", "zh"]) {
   ok(DICTS[locale] && Object.keys(DICTS[locale]).length >= 20, `${locale} dictionary is populated`);
@@ -176,5 +176,61 @@ ok(source.includes("aria-label\": tr(\"close\")") || source.includes("tr(\"close
 /* No double registration: the plugin must not mount React or another app. */
 ok(!source.includes("createRoot("), "plugin does not replace the app root");
 ok(!source.includes("document.body.appendChild"), "plugin does not append a second application");
+
+/* ---------- view switcher: one segmented pill, no overlapping tabs ---------- */
+const tabsRule = /\.an3WzG_tabs\s*\{[^}]*\}/s.exec(source)?.[0] ?? "";
+const viewTabsRule = /\.an3WzG_viewTabs\s*\{[^}]*\}/s.exec(source)?.[0] ?? "";
+const tabRule = /\.an3WzG_tab\s*\{[^}]*\}/s.exec(source)?.[0] ?? "";
+const activeRule = /\.an3WzG_tabActive[^{]*\{[^}]*\}/s.exec(source)?.[0] ?? "";
+const moreRule = /\.an3WzG_viewsMore\s*\{[^}]*\}/s.exec(source)?.[0] ?? "";
+ok(/width:\s*100%/.test(tabsRule), "tabs row keeps the full width DSH measures");
+ok(!/width:\s*fit-content/.test(tabsRule), "tabs row is not shrink-wrapped (that collapses views into ⋯)");
+ok(/padding:\s*0/.test(tabsRule) && /margin-top:\s*6px/.test(tabsRule), "tabs row aligns with the title");
+ok(/-aurora-seg-track/.test(viewTabsRule), "pill has a visible track");
+ok(/padding:\s*3px/.test(viewTabsRule) && /border-radius:\s*12px/.test(viewTabsRule), "pill keeps breathing room around the thumb");
+ok(/margin:\s*0\s*!important/.test(tabRule), "DSH negative tab margins are reset");
+ok(/padding:\s*0 14px\s*!important/.test(tabRule), "DSH hit padding is reset");
+ok(/height:\s*30px/.test(tabRule), "tab height");
+ok(/--aurora-seg-thumb/.test(activeRule) && /--aurora-seg-ink/.test(activeRule), "active tab is the emerald thumb");
+ok(/font-weight:\s*650/.test(activeRule), "selected tab adds weight, not only color");
+ok(/\.an3WzG_tab::after\s*\{\s*display:\s*none\s*!important/.test(source), "legacy underline is removed");
+ok(/\.an3WzG_tab:active\s*\{[^}]*translateY/.test(source), "tab has a pressed state");
+ok(/\.an3WzG_tab:hover\s*\{[^}]*background/.test(source), "tab has a hover state");
+ok(/\.an3WzG_viewsMore:hover/.test(source) && /\.an3WzG_viewsMoreActive/.test(source), "more-views button has hover/active states");
+ok(/width:\s*36px/.test(moreRule) && /height:\s*36px/.test(moreRule), "more-views button matches the pill height");
+ok(/--aurora-seg-track/.test(moreRule) && /border-radius:\s*12px/.test(moreRule), "more-views button shares the segmented look");
+ok(/--aurora-seg-thumb:\s*#ffffff/.test(source) && /--aurora-seg-track:\s*rgba\(255,\s*255,\s*255,\s*0\.07\)/.test(source), "light and dark segmented tokens");
+ok(source.includes('"aurora: view tabs keyboard"'), "view tabs keyboard effect is registered");
+ok(source.includes('role="tab"') && source.includes(".an3WzG_viewTabs"), "keyboard handling is scoped to DSH view tabs");
+ok(source.includes("nextTab.focus") && source.includes("nextTab.click"), "arrow keys move focus and activate the next tab");
+eq(nextTabIndex("ArrowRight", 0, 3), 1, "ArrowRight moves forward");
+eq(nextTabIndex("ArrowRight", 2, 3), 0, "ArrowRight wraps");
+eq(nextTabIndex("ArrowLeft", 0, 3), 2, "ArrowLeft wraps");
+eq(nextTabIndex("Home", 2, 3), 0, "Home jumps to the first tab");
+eq(nextTabIndex("End", 0, 3), 2, "End jumps to the last tab");
+eq(nextTabIndex("Enter", 1, 3), -1, "other keys are left to the host");
+eq(nextTabIndex("ArrowRight", 0, 1), -1, "a single tab has nowhere to go");
+eq(nextTabIndex("ArrowRight", 5, 3), -1, "an out-of-range index is ignored");
+eq(nextTabIndex("ArrowRight", 0, 0), -1, "empty tab lists are ignored");
+
+/* ---------- chat file links open in an Aurora preview drawer ---------- */
+ok(source.includes('data-aurora-preview="on"'), "preview overlay flag exists");
+ok(/\[class\*="fileLink"\]/.test(source) && source.includes("data-file-link"), "chat file links are recognised");
+ok(source.includes("sidebar-documentpreview"), "native document preview is detected");
+ok(source.includes('addEventListener("click", onFileClick, true)'), "file link click is captured");
+ok(source.includes('event.key === "Escape"') && source.includes("closeOverlay()"), "Escape closes the preview drawer");
+ok(source.includes("focusTarget.focus") && source.includes("restoreFocus"), "focus moves into the drawer and returns to the link");
+ok(source.includes("previewAnywhere") && source.includes("sidebar-documentpreview"), "drawer knows when every preview tab is gone");
+ok(source.includes("if (wasOverlay) restoreFocus()"), "focus returns when the last preview tab is closed");
+ok(source.includes('col.setAttribute("role", "dialog")') && source.includes("aria-modal"), "drawer exposes dialog semantics");
+ok(source.includes('setAttribute("aria-label", t("previewLabel"))'), "drawer has a localized name");
+ok(source.includes("onBackdrop") && source.includes("closeOverlay"), "backdrop click closes the drawer");
+ok(/grid-template-columns:\s*auto minmax\(0, 1fr\) 0px\s*!important/.test(source), "overlay keeps the chat full width");
+ok(/\[data-aurora-preview="on"\] \[data-rightbar-col\]\s*\{[^}]*position:\s*fixed\s*!important/s.test(source), "dock becomes a fixed drawer");
+ok(/width:\s*min\(820px, 94vw\)\s*!important/.test(source), "drawer width is bounded");
+ok(/z-index:\s*15\s*!important/.test(source), "drawer sits below DSH overlay layer so the palette stays on top");
+ok(/role="dialog"/.test(source) || source.includes('role", "dialog"'), "dialog role is set on open");
+ok(/aurora-preview-in/.test(source) && /aurora-preview-fade/.test(source), "drawer has enter animations");
+ok(DICTS.ru.previewLabel === "Просмотр файла" && DICTS.en.previewLabel === "File preview" && DICTS.zh.previewLabel === "文件预览", "preview label is localized");
 
 console.log(`aurora-shell: ${passed} checks passed.`);
