@@ -1,12 +1,12 @@
-# DSH Desktop Kit 2.42.0
+# DSH Desktop Kit 2.43.0
 
 **Русский** · [English](README.en.md)
 
-**Миссия качества, браузерная проверка и 14 ролей для DeepSeek Harness — в одном npm-пакете.**
+**Интерфейс без правой панели, командная палитра и миссия качества для DeepSeek Harness — в одном npm-пакете.**
 
-`22 плагина` · `38 навыков` · `14 ролей` · `7 пресетов` · `14 гейтов` · `0 внешних runtime-зависимостей`
+`25 плагинов` · `38 навыков` · `14 ролей` · `7 пресетов` · `14 гейтов` · `0 внешних runtime-зависимостей`
 
-![DSH Desktop Kit 2.39: полный перенос без лимитов](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.42.0/docs/images/hero-2.39.png)
+![DSH Desktop Kit 2.39: полный перенос без лимитов](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/docs/images/hero-2.39.png)
 
 ---
 
@@ -25,9 +25,9 @@
 ## Быстрый старт
 
 ```powershell
-# в DSH: Плагины → Add plugin → dsh-desktop-kit@2.42.0
+# в DSH: Плагины → Add plugin → dsh-desktop-kit@2.43.0
 # или из терминала:
-dsh plugin --profile desktop add dsh-desktop-kit@2.42.0
+dsh plugin --profile desktop add dsh-desktop-kit@2.43.0
 ```
 
 После установки перезапустите окно DSH (`Ctrl+R`). Проверка:
@@ -43,9 +43,35 @@ node tools/e2e-http.mjs         # живой web + API
 `./doctor.sh` или `doctor.ps1`; удаление: `./uninstall.sh` или `uninstall.ps1`. Windows-скрипт `01-INSTALL.cmd`
 запускает PowerShell с `-ExecutionPolicy Bypass`.
 
-Требования: DSH `0.2.x`, Node.js `>=20`, Windows 11 (основная проверенная платформа).
+Требования: DSH `0.2.x–0.3.x` (Aurora Shell проверен на `0.3.0-rc.1`), Node.js `>=22`, Windows 11 (основная проверенная платформа).
 
 ---
+
+## Что нового в 2.43.0
+
+**Aurora Shell: правой панели больше нет, её работу делает Command Palette.**
+
+- **Правая панель убрана целиком.** Правый док (зона «Старт», «Файлы рабочей области», «Терминал»,
+  «Браузер», «Журнал сеанса», «Инструменты DSH», «Дополнительные инструменты») скрыт, а не просто
+  сложен: кнопка раскрытия убрана, колонка не резервирует ширину, шорткат раскрытия подавлен.
+  Плавающая панель сеанса («Среда», «Субагенты») тоже скрыта — диалог занимает всю ширину.
+  Вернуть как было: `localStorage["dsh-aurora:rightbar"] = "on"` (или `"dsh-aurora:session-panel"`,
+  или выключить весь слой `localStorage["dsh-aurora:off"] = "1"`).
+- **Command Palette `Ctrl+K` / `⌘K`** заменяет лаунчер «Старта»: новая сессия, файлы из рабочей
+  области (`@`-ссылка), каталог навыков, инструменты DSH, плагины, свернуть/развернуть левую панель,
+  тема (светлая/тёмная/системная), настройки; поиск сеансов по названию из каталога
+  (`ctx.sessions.list`) и по содержимому через `ctx.sessions.search`, когда полнотекстовый индекс
+  включён. Полная клавиатура (`↑↓`, `Home/End`, `Enter`, `Esc`, `Tab`-ловушка), фокус возвращается
+  на место, `role=dialog` / `combobox` / `listbox`, ru/en/zh.
+- **Редизайн интерфейса (AURORA поверх токенов DSH):** изумрудный акцент в светлой и мятный в
+  тёмной теме, primary-кнопка «Новая сессия», строки рабочих пространств и выбранного сеанса,
+  сегментированный переключатель «Чат / Траектория / Статистика», шапка с блюром, пузырь
+  пользователя, типографика Markdown и код-блоков, композер с кольцом фокуса и акцентной
+  отправкой, модальные диалоги, скрытие плиток в узком рельсе, `prefers-reduced-motion`, цели 44 px.
+- **Новый плагин `dsh-aurora-shell`** (23-й в каталоге; всего в пакете 25 плагинов), хост-часть
+  пустая — вся работа в браузерной. 241 проверка в `tools/aurora-shell-tests.mjs`; живой прогон на
+  DSH 0.3.0-rc.1 — 1440/1024/768/844×390/390, light/dark, 0 горизонтального скролла.
+- **Совместимость:** `docs/COMPATIBILITY.md` — строка `0.3.0-rc.1`; отчёт `docs/TEST-2.43.0.md`.
 
 ## Что нового в 2.42.0
 
@@ -230,7 +256,7 @@ node tools/e2e-http.mjs         # живой web + API
 
 ## Что внутри
 
-![Карта возможностей: 24 плагина по слоям](https://unpkg.com/dsh-desktop-kit@2.42.0/docs/images/capability-map-2.30.png)
+![Карта возможностей: 24 плагина по слоям](https://unpkg.com/dsh-desktop-kit@2.43.0/docs/images/capability-map-2.30.png)
 
 *Один пакет закрывает полный контур: качество, агенты, навыки, ops, знания, безопасность, платформу и панель «Старт».*
 
@@ -243,6 +269,7 @@ node tools/e2e-http.mjs         # живой web + API
 | **Knowledge** | `dsh-project-memory`, `dsh-memory-bridge`, `dsh-research-ledger`, `dsh-repo-map` | Досье проекта, обмен памятью, проверка источников, карта кода. |
 | **Safety** | `dsh-guardrails`, `dsh-checkpoints`, `dsh-plan-mode` | Запреты на опасное, снимки и откат, план до правок. |
 | **Platform** | `dsh-mcp-manager`, `dsh-session-move`, `dsh-profile-transfer`, `dsh-peak-guard` | MCP с OAuth, перенос сессий и профиля, предупреждение о тарифе. |
+| **Interface** | `dsh-aurora-shell`, `dsh-gkb-ru-ui`, `dsh-tools-hub`, `dsh-workspace-attach` | Правой панели нет: `Ctrl+K`-палитра, редизайн, русский UI, хаб инструментов, `@`-вложения. |
 | **Start hub** | `dsh-tools-hub` | Карточка «Инструменты DSH» в «Старте»: 11 инструментов со статусом, путём в настройках и копируемой командой. |
 | **Composer** | `dsh-workspace-attach` | «Файлы из рабочей области» в поле ввода: поиск и вставка нативной `@`-ссылки на файл или папку. |
 
@@ -250,7 +277,7 @@ node tools/e2e-http.mjs         # живой web + API
 
 ## Миссия качества
 
-![Схема миссии качества: 7 фаз, 14 гейтов, evidence](https://unpkg.com/dsh-desktop-kit@2.42.0/docs/images/quality-pipeline-2.30.png)
+![Схема миссии качества: 7 фаз, 14 гейтов, evidence](https://unpkg.com/dsh-desktop-kit@2.43.0/docs/images/quality-pipeline-2.30.png)
 
 `quality_gate` превращает «сделай премиально» в исполняемое состояние:
 
@@ -402,7 +429,7 @@ i18n_sync action=check lang=ar
 
 MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 + PKCE; sampling через approval-карточку DSH; elicitation через Accept/Decline; tools/resources/prompts, health и статусы. Секреты — в `~/.dsh/mcp.secrets.json`, trust — только вручную.
 
-![Настройки MCP: серверы, tools, trust](https://unpkg.com/dsh-desktop-kit@2.42.0/plugins/dsh-mcp-manager/screenshots/settings-1440.png)
+![Настройки MCP: серверы, tools, trust](https://unpkg.com/dsh-desktop-kit@2.43.0/plugins/dsh-mcp-manager/screenshots/settings-1440.png)
 
 *Настройки → MCP: серверы, health, tools и ручной trust.*
 
@@ -413,6 +440,25 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 - **Настройки → Интеграции** — marketplace, IDE bridge, sandbox;
 - **Настройки → Память проектов** — досье и синхронизация;
 - **Настройки → Перенос и резервные копии** — профиль, навыки, сессии.
+
+### Aurora Shell: без правой панели, с командной палитрой
+
+![Aurora Shell: новый экран сессии](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/home-1440.png)
+
+![Aurora Shell: командная палитра Ctrl+K](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
+
+*Правый док и панель сеанса убраны, диалог занимает всю ширину; `Ctrl+K` открывает действия и поиск.*
+
+![Aurora Shell: палитра в тёмной теме](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png)
+
+- **Что убрано:** правый док (Старт, файлы, терминал, браузер, журнал, инструменты) и плавающая
+  панель сеанса. `localStorage["dsh-aurora:rightbar"]="on"` возвращает док,
+  `"dsh-aurora:session-panel"="on"` — панель сеанса, `"dsh-aurora:off"="1"` выключает слой.
+- **Что вместо:** `Ctrl+K` / `⌘K` — новая сессия, вложения из рабочей области, навыки, инструменты,
+  плагины, тема, настройки, поиск сеансов по названию (и по содержимому, если в DSH включён
+  полнотекстовый индекс). Кнопка «Команды» есть в шапке и на экране новой сессии.
+- **Как выглядит:** изумрудный акцент, сегментированные вкладки, композер с кольцом фокуса,
+  читаемая типографика Markdown, `prefers-reduced-motion`, цели 44 px; 390–1440 без overflow.
 
 ---
 
@@ -425,7 +471,7 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 - **Sandbox** — Job Objects; файловая/сетевая изоляция не заявляется.
 - **Данные** — `.dsh/` в проекте; транскрипты `0600`; PII и секреты не попадают в board.
 
-![Права: жёсткие правила, защищённые пути и пресеты DSH](https://unpkg.com/dsh-desktop-kit@2.42.0/plugins/dsh-guardrails/screenshots/permissions-1440.png)
+![Права: жёсткие правила, защищённые пути и пресеты DSH](https://unpkg.com/dsh-desktop-kit@2.43.0/plugins/dsh-guardrails/screenshots/permissions-1440.png)
 
 *Настройки → Права: эффективные правила, защищённые пути и статус hooks.*
 

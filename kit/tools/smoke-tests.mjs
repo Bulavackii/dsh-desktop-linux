@@ -245,7 +245,7 @@ function checkClient(file, expectedId) {
     const diagnostics = sandbox.window.__DSH_DESKTOP_KIT__;
     const packageVersion = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")).version;
     assert.equal(diagnostics.version, packageVersion);
-    assert.equal(diagnostics.parts.length, 12);
+    assert.equal(diagnostics.parts.length, 13);
     assert.equal(diagnostics.ready, true);
     /* A registration failure must not take the whole bundle down. */
     assert.doesNotThrow(() => exported.apply({ ...ctx, effect() { throw new Error("slot missing"); } }));
@@ -268,6 +268,9 @@ test("client: combined kit registers", () => {
   assert.ok(registrations.some((item) => item.config.name === "conversation.input.left" && item.config.id === "dsh-tools-hub"), "tools hub composer button");
   assert.ok(registrations.some((item) => item.config.name === "sidebar.right.tab.guide.actions" && item.config.id === "dsh-tools-hub"), "tools hub fallback menu row");
   assert.ok(registrations.some((item) => item.config.name === "conversation.input.left" && item.config.id === "dsh-workspace-attach"), "workspace attach composer button");
+  assert.ok(registrations.some((item) => item.config.name === "shell.overlay" && item.config.id === "dsh-aurora-palette"), "aurora command palette overlay");
+  assert.ok(registrations.some((item) => item.config.name === "conversation.session.header.utilities" && item.config.id === "dsh-aurora-commands"), "aurora header commands trigger");
+  assert.ok(registrations.some((item) => item.config.name === "conversation.hero.options" && item.config.id === "dsh-aurora-commands"), "aurora hero commands trigger");
 });
 
 test("client: peak-guard corner toast and Chinese holidays", () => {
@@ -290,4 +293,3 @@ test("client: token-lab registers its panel", () => {
 const failed = results.filter((item) => !item.ok);
 console.log(`\n${results.length - failed.length}/${results.length} passed`);
 if (failed.length > 0) process.exit(1);
-

@@ -57,6 +57,7 @@ import * as integrations from "./plugins/dsh-integrations/index.js";
 import * as toolsHub from "./plugins/dsh-tools-hub/index.js";
 import * as workspaceAttach from "./plugins/dsh-workspace-attach/index.js";
 import * as sessionInsights from "./plugins/dsh-session-insights/index.js";
+import * as auroraShell from "./plugins/dsh-aurora-shell/index.js";
 import { inspectProjectRoles, syncProjectRoles } from "./plugins/dsh-agent-extensions/lib/scaffold.js";
 import { planKitUpdate } from "./lib/kit-update.js";
 
@@ -94,6 +95,7 @@ const parts = [
   ["dsh-tools-hub", toolsHub],
   ["dsh-workspace-attach", workspaceAttach],
   ["dsh-session-insights", sessionInsights],
+  ["dsh-aurora-shell", auroraShell],
 ];
 
 /** The kit itself needs no service; each child declares its own. */

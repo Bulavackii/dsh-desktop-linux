@@ -38,6 +38,7 @@ const PARALLEL_SAFE = new Set([
   "tools/i18n-tests.mjs",
   "tools/autopilot-route-tests.mjs",
   "tools/ui-gate-tests.mjs",
+  "tools/aurora-shell-tests.mjs",
   "tools/tools-hub-tests.mjs",
   "tools/workspace-attach-tests.mjs",
   "tools/agent-extensions-tests.mjs",
@@ -214,4 +215,3 @@ if (!parallel) {
 }
 
 console.log(`\nrun-tests: ${selected.length}/${selected.length} steps passed in ${Math.round((Date.now() - started) / 1000)}s${parallel ? ` (parallel)` : ""}`);
-

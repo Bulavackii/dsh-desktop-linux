@@ -1,0 +1,6 @@
+# Host half of the Aurora Shell plugin.
+# The browser half is loaded from this package's dsh.client entry and owns the
+# right-dock removal, the Ctrl+K command palette and the interface redesign.
+- insert:
+    - id: aurora-shell
+      name: dsh-aurora-shell

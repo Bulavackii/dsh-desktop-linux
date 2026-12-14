@@ -1,0 +1,34 @@
+{
+  "name": "dsh-aurora-shell",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aurora Shell for DSH Desktop Kit: removes the right dock (Start guide, Files, Terminal, Browser, session log) and the floating session panel, replaces the Start launchpad with a Ctrl+K command palette, and carries the full interface redesign — sidebar, header, chat, composer, hero and dialogs. Russian, English and Chinese; theme tokens; accessible dialog.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "docs/images/**"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}
