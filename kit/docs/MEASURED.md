@@ -7,7 +7,7 @@
 Отрицательный результат тоже результат: если метрика ухудшилась, она остаётся в таблице — с новой датой и честным объяснением, а не удаляется.
 
 <!-- MEASURED:START -->
-Версия **2.45.0** · замер 2026-12-14T19:29:44.178Z · Windows_NT 10.0.26200 · AMD Ryzen 5 9600X 6-Core Processor · 12 потоков · 31.2 ГБ RAM · Node v24.16.0.
+Версия **2.45.1** · замер 2026-12-14T19:42:45.399Z · Windows_NT 10.0.26200 · AMD Ryzen 5 9600X 6-Core Processor · 12 потоков · 31.2 ГБ RAM · Node v24.16.0.
 
 | Метрика | Значение | Как измерено |
 |---|---:|---|
@@ -16,10 +16,10 @@
 | Каталог навыков, токенов | 61611 | node tools/skill-cost.mjs |
 | references, токенов | 235236 | node tools/skill-cost.mjs |
 | Самое тяжёлое ядро | 2906 (visual-studio) | бюджет 6000 токенов |
-| Документов в docs/ | 104 | tools/measure.mjs → docs/**/*.md |
-| README.md, байт | 71166 | stat README.md |
-| README.en.md, байт | 24961 | stat README.en.md |
-| Tarball, байт | 19983274 | npm pack --dry-run --json |
-| Файлов в tarball | 749 | npm pack --dry-run --json |
-| Распакованный размер, байт | 25770755 | npm pack --dry-run --json |
+| Документов в docs/ | 105 | tools/measure.mjs → docs/**/*.md |
+| README.md, байт | 72821 | stat README.md |
+| README.en.md, байт | 26022 | stat README.en.md |
+| Tarball, байт | 19986846 | npm pack --dry-run --json |
+| Файлов в tarball | 750 | npm pack --dry-run --json |
+| Распакованный размер, байт | 25787328 | npm pack --dry-run --json |
 <!-- MEASURED:END -->

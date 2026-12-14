@@ -248,5 +248,9 @@ ok(source.includes('target.closest("[data-rightbar-col], [data-aurora-preview-ba
 ok(source.includes("barButton") && source.includes("bar.contains(active)"), "the close button participates in the Tab trap");
 ok(source.includes("updateBar(panel)") && source.includes('lTlk7a_name'), "bar shows the active file name from the native path bar");
 ok(/\[data-aurora-preview="on"\] \.gkb-fab/.test(source), "floating skills pill stays out of the preview drawer");
+ok(source.includes("--aurora-titlebar-top: var(--dsh-windows-titlebar-height, 0px)"), "drawer clears the Windows caption strip");
+ok(/\[data-windows-titlebar\]:not\(\[data-fullscreen\]\)/.test(source), "fullscreen drops the caption offset");
+ok(/\[data-aurora-preview="on"\] \[data-rightbar-col\]\s*\{[^}]*top:\s*var\(--aurora-titlebar-top/s.test(source), "drawer starts below the titlebar");
+ok(/\.aurora-preview-bar\s*\{[^}]*top:\s*var\(--aurora-titlebar-top/s.test(source), "Aurora bar starts below the titlebar so Close stays clickable");
 
 console.log(`aurora-shell: ${passed} checks passed.`);

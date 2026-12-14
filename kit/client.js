@@ -11355,10 +11355,23 @@ html[data-aurora="on"][data-aurora-session-panel="off"] [data-chat-aside] {
 html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] :has(> [data-rightbar-col]) {
   grid-template-columns: auto minmax(0, 1fr) 0px !important;
 }
+/*
+ * Windows desktop draws its caption and the minimise/maximise/close controls
+ * over the top ~40–42 px of the window (html[data-windows-titlebar] plus the
+ * --dsh-windows-titlebar-height variable DSH publishes). The drawer and the
+ * Aurora bar must start below that strip — otherwise the native controls sit
+ * on top of our Close button and it cannot be clicked.
+ */
+html[data-aurora="on"] {
+  --aurora-titlebar-top: 0px;
+}
+html[data-aurora="on"][data-windows-titlebar]:not([data-fullscreen]) {
+  --aurora-titlebar-top: var(--dsh-windows-titlebar-height, 0px);
+}
 html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-rightbar-col] {
   display: block !important;
   position: fixed !important;
-  top: 0;
+  top: var(--aurora-titlebar-top, 0px);
   right: 0;
   bottom: 0;
   width: min(820px, 94vw) !important;
@@ -11404,7 +11417,7 @@ html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] .gk
 }
 html[data-aurora="on"] .aurora-preview-bar {
   position: fixed;
-  top: 0;
+  top: var(--aurora-titlebar-top, 0px);
   right: 0;
   width: min(820px, 94vw);
   height: 48px;
@@ -12949,7 +12962,7 @@ html[data-aurora="on"] .aurora-palette-brand svg {
       if (__kitErrors.length <= 5) console.error("[dsh-desktop-kit] registration failed:", label, message);
     };
     try {
-      window.__DSH_DESKTOP_KIT__ = { version: "2.45.0", parts: __partNames, errors: __kitErrors, ready: false };
+      window.__DSH_DESKTOP_KIT__ = { version: "2.45.1", parts: __partNames, errors: __kitErrors, ready: false };
     } catch {}
     const __inject = [];
     for (const __part of __parts) {

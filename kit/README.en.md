@@ -1,4 +1,4 @@
-# DSH Desktop Kit 2.45.0
+# DSH Desktop Kit 2.45.1
 
 [Русский](README.md) · **English**
 
@@ -6,11 +6,19 @@
 
 25 plugins and 38 skills in one npm package: **Aurora Shell** (the right dock and the session panel are removed, a Ctrl+K command palette replaces the Start launchpad, the interface is redesigned, 2.44 turns the view switcher into a segmented control and brings chat file previews back, and 2.45 makes the preview a single window with an explicit Close button), a quality mission with phases and G0..G13 gates, browser QA with interactions/accessibility/performance, 14 project roles (ui-critic, a11y, cms-ops, release-ops, builder in a worktree), phase-aware skill routing with a token budget, a read-only swarm with a shared board, a research ledger with source checks, MCP with OAuth 2.1 / sampling / elicitation, a local marketplace, an IDE bridge, guardrails, project memory, checkpoints, `/kit doctor|plan|tune`, and a Russian-first UI.
 
-![DSH Desktop Kit 2.45: Aurora Shell — the right panel is gone](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/docs/images/hero-2.45.png)
+![DSH Desktop Kit 2.45: Aurora Shell — the right panel is gone](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.1/kit/docs/images/hero-2.45.png)
 
 **Read the release story:** [«The right panel that ate the screen»](docs/STORY-2.44.md) (Russian) — how the view tabs and chat file links were found and fixed; [how we write](docs/EDITORIAL.md) — the editorial standard and references.
 
 > The Russian [README.md](README.md) is the canonical document. This page is a compact English map for npm and GitHub readers.
+
+## What's new in 2.45.1
+
+**The preview no longer hides under the Windows window controls.**
+
+On Windows, DeepSeek Harness draws its caption and the minimise/maximise/close controls over the top 40–42 px of the window (`html[data-windows-titlebar]`, `--dsh-windows-titlebar-height`). The drawer and the Aurora bar used `top: 0`, so the native controls covered `Esc` and **Close** — the only ways out were the `Esc` key or a backdrop click. Now the drawer and the bar start below the caption (`--aurora-titlebar-top`), and fullscreen drops the offset: the Close button is visible and clickable. Verified with a simulated 42 px caption: drawer column `[619, 42, 821, 729]`, bar `[620, 42, 820, 48]`, button `[1330, 49, 100, 34]`; `elementFromPoint` at its centre returns the button itself; `Esc` and the backdrop still close.
+
+- **Checks:** 311 Aurora Shell assertions, a 56-step `npm test`; report [docs/TEST-2.45.1.md](docs/TEST-2.45.1.md).
 
 ## What's new in 2.45.0
 
@@ -167,7 +175,7 @@ The kit is a bundle for [DeepSeek Harness](https://deepseek.com) (DSH) that inst
 From npm:
 
 ```powershell
-dsh plugin --profile desktop add dsh-desktop-kit@2.45.0
+dsh plugin --profile desktop add dsh-desktop-kit@2.45.1
 ```
 
 From a local clone, with the interactive installer (Windows):
@@ -181,7 +189,7 @@ git clone https://github.com/Bulavackii/dsh-desktop-kit.git "$env:USERPROFILE\ds
 
 `01-INSTALL.cmd` is the double-click entry point: it shows the same plan and asks one question. It launches PowerShell with `-ExecutionPolicy Bypass`; in a manual shell use `powershell -ExecutionPolicy Bypass -File install.ps1`.
 
-Package: [npm](https://www.npmjs.com/package/dsh-desktop-kit/v/2.43.0) · CDN mirror: [cdn.jsdelivr.net/npm/dsh-desktop-kit@2.45.0](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.45.0/).
+Package: [npm](https://www.npmjs.com/package/dsh-desktop-kit/v/2.43.0) · CDN mirror: [cdn.jsdelivr.net/npm/dsh-desktop-kit@2.45.1](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.45.1/).
 
 Restart the DSH window after installation (`Ctrl+R`).
 
@@ -204,7 +212,7 @@ npm run build:baseline            # rebuild the released-version baseline (git t
 npm run measure                   # refresh docs/measured.json + docs/MEASURED.md
 npm run measure -- --check        # the stored measurements match package.json
 npm run check:release             # versions agree across READMEs, measured.json and CHANGELOG
-npm run verify:release -- 2.45.0  # verify the published npm artifact (after publishing)
+npm run verify:release -- 2.45.1  # verify the published npm artifact (after publishing)
 ```
 
 ## Measured, not claimed
@@ -213,20 +221,20 @@ Every number in [docs/MEASURED.md](docs/MEASURED.md) is reproducible: the comman
 
 ## Compatibility and security
 
-- DSH `0.3.0-rc.1` and `0.3.0-rc.2` are verified with Aurora Shell (2.43–2.45); DSH `0.2.1-rc.5`, `0.2.2-rc.1` were verified on Windows 11, and `0.2.2-rc.3` is supported since 2.23.27.
+- DSH `0.3.0-rc.1` and `0.3.0-rc.2` are verified with Aurora Shell (2.43–2.45.1.1); DSH `0.2.1-rc.5`, `0.2.2-rc.1` were verified on Windows 11, and `0.2.2-rc.3` is supported since 2.23.27.
 - npm versions are immutable; update by installing a newer version.
 - The kit ships no telemetry and no external runtime dependencies. MCP servers start only with `trusted: true`; project-level servers additionally require `.dsh/mcp.trusted`.
 - Sandbox: Job Objects limit processes, memory and time. Filesystem and network isolation are **not** claimed.
 
-## Aurora Shell (2.45.0)
+## Aurora Shell (2.45.1)
 
-![Aurora Shell: new session screen](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png)
+![Aurora Shell: new session screen](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.1/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png)
 
-![Aurora Shell: Ctrl+K command palette](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
+![Aurora Shell: Ctrl+K command palette](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.1/kit/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
 
 | Light, 1440 | Dark, 1440 | Phone, 390 |
 |---|---|---|
-| ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
+| ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.1/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.1/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.1/kit/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
 
 The right dock and the floating session panel are removed; the conversation takes the full width, and
 `Ctrl+K` opens actions plus session search. Restore the dock with
@@ -243,7 +251,7 @@ link that opened it. Opening another file replaces the current one; no tab pile-
 
 **Five tabs and one button.** In 2.44 the preview reused DSH's dock, and a dock keeps tabs: five clicks — five tabs, each with a microscopic cross; close one and the next appears, and tabs come back after collapsing. The project owner sent a screenshot with six tabs and the caption "you can't close them". 2.45 hides the tab strip, keeps exactly one file (extra tabs are closed automatically), and adds an Aurora bar with a large Close button — plus `Esc`, the backdrop and the native cross. Closing is now one action, not a hunt for crosses.
 
-**Nine minutes of silence.** npm accepted `dsh-desktop-kit@2.43.0` in a minute (743 files, 18.2 MB); the version showed up in the registry after five minutes and the tarball after ten. Meanwhile the README hero image was 404, because it was served from the npm CDN. GitHub README images now use `cdn.jsdelivr.net/gh/...@kit-v2.45.0/...`, available as soon as the tag is pushed.
+**Nine minutes of silence.** npm accepted `dsh-desktop-kit@2.43.0` in a minute (743 files, 18.2 MB); the version showed up in the registry after five minutes and the tarball after ten. Meanwhile the README hero image was 404, because it was served from the npm CDN. GitHub README images now use `cdn.jsdelivr.net/gh/...@kit-v2.45.1/...`, available as soon as the tag is pushed.
 
 **The tag that arrived too early.** The `kit-release` workflow failed on its last step with `no matches found for kit/release/*`: its working directory is already `kit/`. The path was fixed, but the tag pointed at the commit before the fix — so the artifact was downloaded by hand, checksum-verified (`ae236947…59caf0`) and attached to the release; a rerun on `master` was green.
 
@@ -259,6 +267,7 @@ Our texts follow science and tech writing practice: a scene and an honest nut gr
 - [docs/STORY-2.44.md](docs/STORY-2.44.md) — the release long-read (Russian)
 - [docs/EDITORIAL.md](docs/EDITORIAL.md) — how we write: forms, references, checklist
 - [docs/TEST-2.45.0.md](docs/TEST-2.45.0.md) — 2.45.0 verification report
+- [docs/TEST-2.45.1.md](docs/TEST-2.45.1.md) — 2.45.1 verification report (preview below the Windows caption)
 - [docs/TEST-2.44.0.md](docs/TEST-2.44.0.md) — 2.44.0 verification report
 - [CHANGELOG.md](CHANGELOG.md)
 - [docs/MEASURED.md](docs/MEASURED.md)
@@ -272,4 +281,4 @@ Our texts follow science and tech writing practice: a scene and an honest nut gr
 
 MIT. Built for DeepSeek Harness; no external runtime dependencies and no telemetry.
 
-**2.45.0** · 25 plugins · 38 skills · 14 roles · 7 presets · 14 gates · Windows 11 · DSH 0.3.0-rc.2
+**2.45.1** · 25 plugins · 38 skills · 14 roles · 7 presets · 14 gates · Windows 11 · DSH 0.3.0-rc.2

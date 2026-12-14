@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "2.45.0",
-  "measuredAt": "2026-12-14T19:29:44.178Z",
+  "version": "2.45.1",
+  "measuredAt": "2026-12-14T19:42:45.399Z",
   "command": "npm run measure",
   "machine": {
     "platform": "win32 x64",
@@ -19,12 +19,12 @@
     "skillCoreBudget": 6000,
     "skillCoreMaxTokens": 2906,
     "skillCoreMaxName": "visual-studio",
-    "docsFiles": 104,
-    "readmeBytes": 71166,
-    "readmeEnBytes": 24961,
-    "tarballBytes": 19983274,
-    "unpackedBytes": 25770755,
-    "tarballEntries": 749,
-    "tarballName": "dsh-desktop-kit-2.45.0.tgz"
+    "docsFiles": 105,
+    "readmeBytes": 72821,
+    "readmeEnBytes": 26022,
+    "tarballBytes": 19986846,
+    "unpackedBytes": 25787328,
+    "tarballEntries": 750,
+    "tarballName": "dsh-desktop-kit-2.45.1.tgz"
   }
 }
