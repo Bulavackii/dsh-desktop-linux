@@ -1,12 +1,12 @@
-# DSH Desktop Kit 2.44.0
+# DSH Desktop Kit 2.45.0
 
 **Русский** · [English](README.en.md)
 
-**DSH, в котором диалог занимает всю ширину: правой панели нет, `Ctrl+K` открывает действия и поиск, а файлы из чата открываются в лёгкой шторке поверх диалога. Плюс миссия качества, браузерная проверка и 14 ролей — в одном npm-пакете.**
+**DSH, в котором диалог занимает всю ширину: правой панели нет, `Ctrl+K` открывает действия и поиск, а файлы из чата открываются в одном окне с кнопкой «Закрыть». Плюс миссия качества, браузерная проверка и 14 ролей — в одном npm-пакете.**
 
 `25 плагинов` · `38 навыков` · `14 ролей` · `7 пресетов` · `14 гейтов` · `0 внешних runtime-зависимостей`
 
-![DSH Desktop Kit 2.44: Aurora Shell — правой панели больше нет](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/docs/images/hero-2.44.png)
+![DSH Desktop Kit 2.45: Aurora Shell — правой панели больше нет](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/docs/images/hero-2.45.png)
 
 **Прочитать историю релиза:** [«Правая панель, которая съедала экран»](docs/STORY-2.44.md) — как нашли и починили вкладки и файлы; [как мы пишем](docs/EDITORIAL.md) — стандарт и референсы.
 
@@ -14,7 +14,7 @@
 
 ## Что это
 
-Начнём с того, что видно сразу. В окне 1440×900 у DSH было 280 пикселей на левую навигацию, 648 — на правый док и 512 — на сам диалог. В 2.43.0 правый док убрали, и диалог получил 1160 пикселей. В 2.44.0 доработали детали: строка «Чат / Траектория / Статистика» стала настоящим сегментированным контролом, а клик по файлу в чате снова открывает файл — в шторке поверх диалога, не отнимая у него ширину.
+Начнём с того, что видно сразу. В окне 1440×900 у DSH было 280 пикселей на левую навигацию, 648 — на правый док и 512 — на сам диалог. В 2.43.0 правый док убрали, и диалог получил 1160 пикселей. В 2.44.0 строка «Чат / Траектория / Статистика» стала настоящим сегментированным контролом, а клик по файлу в чате снова открывает файл поверх диалога, не отнимая у него ширину. В 2.45.0 превью стало одним окном с одной кнопкой «Закрыть»: вкладки больше не копятся, закрывается всё за один клик.
 
 А ещё `dsh-desktop-kit` добавляет в DeepSeek Harness то, чего нет в обычном чате: **состояние качества с гейтами**, **проверку интерфейса в реальном браузере**, **команду ролей** и **рабочий контур проекта** — от брифа и референсов до релиза и отката.
 
@@ -29,12 +29,12 @@
 ## Быстрый старт
 
 ```powershell
-# в DSH: Плагины → Add plugin → dsh-desktop-kit@2.44.0
+# в DSH: Плагины → Add plugin → dsh-desktop-kit@2.45.0
 # или из терминала:
-dsh plugin --profile desktop add dsh-desktop-kit@2.44.0
+dsh plugin --profile desktop add dsh-desktop-kit@2.45.0
 ```
 
-Пакет: [npm](https://www.npmjs.com/package/dsh-desktop-kit/v/2.43.0) · CDN-зеркало: [cdn.jsdelivr.net/npm/dsh-desktop-kit@2.44.0](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.44.0/).
+Пакет: [npm](https://www.npmjs.com/package/dsh-desktop-kit/v/2.43.0) · CDN-зеркало: [cdn.jsdelivr.net/npm/dsh-desktop-kit@2.45.0](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.45.0/).
 
 После установки перезапустите окно DSH (`Ctrl+R`). Проверка:
 
@@ -64,6 +64,16 @@ Aurora Shell разобрала комнату. Действия перееха�
 Панель не «свернули», а именно убрали: колонка не резервирует ширину, кнопка раскрытия скрыта, шорткат подавлен. Обратная дорога осталась одной строкой в консоли: `localStorage["dsh-aurora:rightbar"] = "on"` возвращает док, `"dsh-aurora:session-panel" = "on"` — плавающую панель сеанса, `"dsh-aurora:off" = "1"` выключает весь слой.
 
 ---
+
+## Что нового в 2.45.0
+
+**Превью файлов — одно окно и одна кнопка «Закрыть».**
+
+- **Один файл вместо стопки вкладок.** В 2.44.0 предпросмотр открывался вкладками дока: пять кликов по ссылкам — пять вкладок с мелкими крестиками, закрыть всё сразу нельзя, а после сворачивания вкладки возвращались. Теперь открыт ровно один файл: каждый новый клик заменяет предыдущий, лишние вкладки закрываются автоматически, а полоса вкладок DSH внутри шторки скрыта.
+- **Свой заголовок и большая кнопка.** Сверху — панель Aurora: иконка, имя файла, подпись «Просмотр файла», подсказка `Esc` и кнопка **«Закрыть»** (34 px, с крестиком, `aria-label="Закрыть просмотр файла"`). Под ней остаётся нативная строка пути с «открыть в приложении», обновлением и деревом файлов.
+- **Закрытие одним действием:** кнопка «Закрыть», `Esc`, клик по подложке или нативный крестик вкладки. После закрытия — фокус на ссылке, полноширинный чат, ни одной оставшейся вкладки. При открытии нового файла старые вкладки вычищаются.
+- **Палитра поверх:** `Ctrl+K` открывается над шторкой (`z-index: 15` ниже оверлейного слоя DSH), после `Esc` шторка на месте. На узком экране (≤420 px) подпись скрывается, кнопка «Закрыть» остаётся; плавающая плитка «Навыки» в шторку не залезает.
+- **Проверка:** 307 проверок Aurora Shell (было 291), `npm test` — 56 шагов; живой прогон 1440/768/390, light/dark: три файла подряд → одна вкладка, «Закрыть»/`Esc`/подложка/нативный крестик, ловушка `Tab`, палитра поверх, отсутствующий файл. Отчёт: [docs/TEST-2.45.0.md](docs/TEST-2.45.0.md).
 
 ## Что нового в 2.44.0
 
@@ -284,7 +294,7 @@ Aurora Shell разобрала комнату. Действия перееха�
 
 ## Что внутри
 
-![Карта возможностей: 24 плагина по слоям](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/docs/images/capability-map-2.30.png)
+![Карта возможностей: 24 плагина по слоям](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/docs/images/capability-map-2.30.png)
 
 *Один пакет закрывает полный контур: качество, агенты, навыки, ops, знания, безопасность, платформу и интерфейс.*
 
@@ -305,7 +315,7 @@ Aurora Shell разобрала комнату. Действия перееха�
 
 ## Миссия качества
 
-![Схема миссии качества: 7 фаз, 14 гейтов, evidence](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/docs/images/quality-pipeline-2.30.png)
+![Схема миссии качества: 7 фаз, 14 гейтов, evidence](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/docs/images/quality-pipeline-2.30.png)
 
 `quality_gate` превращает «сделай премиально» в исполняемое состояние:
 
@@ -457,7 +467,7 @@ i18n_sync action=check lang=ar
 
 MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 + PKCE; sampling через approval-карточку DSH; elicitation через Accept/Decline; tools/resources/prompts, health и статусы. Секреты — в `~/.dsh/mcp.secrets.json`, trust — только вручную.
 
-![Настройки MCP: серверы, tools, trust](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/plugins/dsh-mcp-manager/screenshots/settings-1440.png)
+![Настройки MCP: серверы, tools, trust](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-mcp-manager/screenshots/settings-1440.png)
 
 *Настройки → MCP: серверы, health, tools и ручной trust.*
 
@@ -471,17 +481,17 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 
 ### Aurora Shell: без правой панели, с командной палитрой
 
-![Aurora Shell: новый экран сессии](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png)
+![Aurora Shell: новый экран сессии](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png)
 
-![Aurora Shell: командная палитра Ctrl+K](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
+![Aurora Shell: командная палитра Ctrl+K](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
 
 *Правый док и панель сеанса убраны, диалог занимает всю ширину; `Ctrl+K` открывает действия и поиск.*
 
-![Aurora Shell: палитра в тёмной теме](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png)
+![Aurora Shell: палитра в тёмной теме](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png)
 
 | 1440, светлая | 1440, тёмная | 390, телефон |
 |---|---|---|
-| ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
+| ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
 
 - **Что убрано:** правый док (Старт, файлы, терминал, браузер, журнал, инструменты) и плавающая
   панель сеанса. `localStorage["dsh-aurora:rightbar"]="on"` возвращает док,
@@ -494,10 +504,11 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 - **Что с вкладками:** строка «Чат / Траектория / Статистика» — один сегментированный трек с «таблеткой»
   активной вкладки; `←`/`→`/`Home`/`End` переключают представления. Замеры «до/после» — в
   [STORY-2.44.md](docs/STORY-2.44.md).
-- **Что с файлами:** клик по ссылке в чате открывает нативный предпросмотр DSH в шторке
-  `min(820px, 94vw)` поверх диалога; чат не сжимается. `Esc`, клик по подложке, крестик или
-  «Свернуть» закрывают шторку, фокус возвращается на ссылку. Если вернуть док через
-  `localStorage["dsh-aurora:rightbar"]="on"`, предпросмотр снова открывается в нём, как у DSH.
+- **Что с файлами:** клик по ссылке в чате открывает нативный предпросмотр DSH в одном окне
+  `min(820px, 94vw)` поверх диалога; чат не сжимается, вкладки не копятся. Сверху — панель Aurora
+  с именем файла и кнопкой «Закрыть»; `Esc`, клик по подложке и нативный крестик тоже закрывают,
+  фокус возвращается на ссылку. Если вернуть док через `localStorage["dsh-aurora:rightbar"]="on"`,
+  предпросмотр снова открывается в нём, как у DSH.
 
 ---
 
@@ -510,7 +521,7 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 - **Sandbox** — Job Objects; файловая/сетевая изоляция не заявляется.
 - **Данные** — `.dsh/` в проекте; транскрипты `0600`; PII и секреты не попадают в board.
 
-![Права: жёсткие правила, защищённые пути и пресеты DSH](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.44.0/kit/plugins/dsh-guardrails/screenshots/permissions-1440.png)
+![Права: жёсткие правила, защищённые пути и пресеты DSH](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.45.0/kit/plugins/dsh-guardrails/screenshots/permissions-1440.png)
 
 *Настройки → Права: эффективные правила, защищённые пути и статус hooks.*
 
@@ -570,15 +581,17 @@ node tools/e2e-smoke.mjs
 node tools/e2e-http.mjs
 ```
 
-`npm test` включает pipeline, remote_ops, i18n, autopilot, browser QA (20 действий), UI gate, агентов, research, MCP, GitHub review, worktrees, transcripts, swarm, board, guardrails, Aurora Shell (287 проверок) и smoke-тест бандла. Browser QA проверяет `matrix=full` (390×844, 844×390, 768×1024, 1024×768, 1440×900), overflow, console, markup, a11y и perf. Живой прогон Aurora — на DSH 0.3.0-rc.1 и rc.2: [docs/TEST-2.44.0.md](docs/TEST-2.44.0.md).
+`npm test` включает pipeline, remote_ops, i18n, autopilot, browser QA (20 действий), UI gate, агентов, research, MCP, GitHub review, worktrees, transcripts, swarm, board, guardrails, Aurora Shell (307 проверок) и smoke-тест бандла. Browser QA проверяет `matrix=full` (390×844, 844×390, 768×1024, 1024×768, 1440×900), overflow, console, markup, a11y и perf. Живой прогон Aurora — на DSH 0.3.0-rc.1 и rc.2: [docs/TEST-2.44.0.md](docs/TEST-2.44.0.md), [docs/TEST-2.45.0.md](docs/TEST-2.45.0.md).
 
 ---
 
 ## Истории из разработки
 
-Короткие байки из релизов 2.43–2.44. Подробнее — в [STORY-2.44.md](docs/STORY-2.44.md).
+Короткие байки из релизов 2.43–2.45. Подробнее — в [STORY-2.44.md](docs/STORY-2.44.md).
 
-**Девять минут тишины.** npm принял `dsh-desktop-kit@2.43.0` за минуту: «+ dsh-desktop-kit@2.43.0», 743 файла, 18,2 МБ. Версия в реестре появилась через пять минут, tarball — через десять. Всё это время README на GitHub показывал битую обложку, потому что картинки брались с npm-CDN. Теперь GitHub-README берёт картинки с `cdn.jsdelivr.net/gh/...@kit-v2.44.0/...` — они доступны сразу после пуша тега, а проверка URL на 200 стала обязательным шагом релиза.
+**Пять вкладок и одна кнопка.** В 2.44.0 предпросмотр файлов переиспользовал док DSH, а док копит вкладки: пять кликов по ссылкам — пять вкладок, у каждой свой микроскопический крестик; закрываешь одну — открывается следующая, а после сворачивания вкладки возвращаются. Владелец проекта прислал скриншот с шестью вкладками и подписью «их не закрыть». В 2.45.0 мы спрятали полосу вкладок, оставили ровно один файл (лишние вкладки закрываются сами) и добавили сверху свою панель с большой кнопкой «Закрыть» — плюс `Esc`, подложка и нативный крестик. Теперь закрытие — одно действие, а не охота за крестиками.
+
+**Девять минут тишины.** npm принял `dsh-desktop-kit@2.43.0` за минуту: «+ dsh-desktop-kit@2.43.0», 743 файла, 18,2 МБ. Версия в реестре появилась через пять минут, tarball — через десять. Всё это время README на GitHub показывал битую обложку, потому что картинки брались с npm-CDN. Теперь GitHub-README берёт картинки с `cdn.jsdelivr.net/gh/...@kit-v2.45.0/...` — они доступны сразу после пуша тега, а проверка URL на 200 стала обязательным шагом релиза.
 
 **Тег, который опоздал.** Релизный workflow прикладывает tarball к GitHub Release при пуше тега `kit-v*`. В первый раз он упал на последнем шаге: `no matches found for kit/release/*` — рабочий каталог шага уже `kit/`, поэтому путь превращался в `kit/kit/release/*`. Путь поправили, но тег уже указывал на коммит до исправления. Артефакт скачали вручную, сверили SHA-256 (`ae236947…59caf0`) и приложили к релизу; перезапуск на `master` дал зелёный прогон.
 
@@ -605,7 +618,7 @@ node tools/e2e-http.mjs
 
 ## Совместимость и ограничения
 
-- DSH `0.2.x–0.3.x`; проверено на `0.2.2-rc.1`–`0.2.2-rc.3` (2.39–2.40) и `0.3.0-rc.1`/`0.3.0-rc.2` (2.43–2.44), Windows 11.
+- DSH `0.2.x–0.3.x`; проверено на `0.2.2-rc.1`–`0.2.2-rc.3` (2.39–2.40) и `0.3.0-rc.1`/`0.3.0-rc.2` (2.43–2.45), Windows 11.
 - Node.js `>=20`; без внешних runtime-зависимостей и телеметрии.
 - npm-версии immutable: обновление только новой версией.
 - `sandbox_run` — Job Objects; это process containment, не filesystem/network isolation.
@@ -619,6 +632,7 @@ node tools/e2e-http.mjs
 
 - [docs/STORY-2.44.md](docs/STORY-2.44.md) — «Правая панель, которая съедала экран»: лонгрид о 2.43–2.44
 - [docs/EDITORIAL.md](docs/EDITORIAL.md) — как мы пишем: формы, референсы, чек-лист
+- [docs/TEST-2.45.0.md](docs/TEST-2.45.0.md) — отчёт о проверке 2.45.0 (одно окно превью, кнопка «Закрыть»)
 - [docs/TEST-2.44.0.md](docs/TEST-2.44.0.md) — отчёт о проверке 2.44.0 (вкладки, шторка файлов, матрица)
 - [docs/TEST-2.43.0.md](docs/TEST-2.43.0.md) — отчёт о 2.43.0 (Aurora Shell, живой прогон)
 - [CHANGELOG.md](CHANGELOG.md) — история версий
@@ -653,4 +667,4 @@ node tools/e2e-http.mjs
 
 MIT. Сделано для DeepSeek Harness; без внешних зависимостей и телеметрии.
 
-**2.44.0** · 25 плагинов · 38 навыков · 14 ролей · 7 пресетов · 14 гейтов · Windows 11 · DSH 0.3.0-rc.2
+**2.45.0** · 25 плагинов · 38 навыков · 14 ролей · 7 пресетов · 14 гейтов · Windows 11 · DSH 0.3.0-rc.2

@@ -10268,6 +10268,7 @@ var(--dsw-alias-bg-layer-1,#fff);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff
       paletteTitle: "Команды и поиск",
       close: "Закрыть",
       previewLabel: "Просмотр файла",
+      previewCloseAria: "Закрыть просмотр файла",
       groupActions: "Действия",
       groupSessions: "Сеансы",
       hintSessions: "Введите запрос — найдём сеансы по содержимому",
@@ -10307,6 +10308,7 @@ var(--dsw-alias-bg-layer-1,#fff);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff
       paletteTitle: "Commands and search",
       close: "Close",
       previewLabel: "File preview",
+      previewCloseAria: "Close file preview",
       groupActions: "Actions",
       groupSessions: "Sessions",
       hintSessions: "Type to search sessions by content",
@@ -10346,6 +10348,7 @@ var(--dsw-alias-bg-layer-1,#fff);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff
       paletteTitle: "命令与搜索",
       close: "关闭",
       previewLabel: "文件预览",
+      previewCloseAria: "关闭文件预览",
       groupActions: "操作",
       groupSessions: "会话",
       hintSessions: "输入关键词，按内容搜索会话",
@@ -11378,6 +11381,8 @@ html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [da
 html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-sidebar-right-session] {
   display: block !important;
   height: 100% !important;
+  padding-top: 48px !important;
+  box-sizing: border-box !important;
   animation: aurora-preview-in 220ms var(--aurora-ease);
 }
 html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-sidebar-right-panel] {
@@ -11387,9 +11392,122 @@ html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [da
   height: 100% !important;
   --dsh-sidebar-right-panel-width: 100% !important;
 }
-html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] .an3WzG_widthHandle,
-html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-rightbar-col] [class*="resize"] {
+/* The dock's tab strip (tabs, +, split, fullscreen, collapse) is replaced by the
+ * single-file Aurora bar: one file at a time, one obvious Close button. */
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-rightbar-col] :is(.qBtc6G_tabHostHeader, [data-dockkit-strip], [role="tablist"]) {
   display: none !important;
+}
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] .an3WzG_widthHandle,
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] [data-rightbar-col] [class*="resize"],
+html[data-aurora="on"][data-aurora-rightbar="off"][data-aurora-preview="on"] .gkb-fab {
+  display: none !important;
+}
+html[data-aurora="on"] .aurora-preview-bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(820px, 94vw);
+  height: 48px;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 14px;
+  box-sizing: border-box;
+  background: var(--dsw-alias-bg-base);
+  border-left: 1px solid var(--dsw-alias-border-l1);
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-primary);
+  font-family: inherit;
+  animation: aurora-preview-fade var(--aurora-dur) var(--aurora-ease);
+}
+html[data-aurora="on"] .aurora-preview-bar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--aurora-accent-soft);
+  color: var(--aurora-accent);
+}
+html[data-aurora="on"] .aurora-preview-bar-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.25;
+}
+html[data-aurora="on"] .aurora-preview-bar-name {
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-aurora="on"] .aurora-preview-bar-meta {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-aurora="on"] .aurora-preview-bar-esc {
+  flex: none;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-secondary);
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  padding: 2px 7px;
+  line-height: 1.4;
+}
+html[data-aurora="on"] .aurora-preview-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  flex: none;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--aurora-dur) var(--aurora-ease), border-color var(--aurora-dur) var(--aurora-ease), color var(--aurora-dur) var(--aurora-ease);
+}
+html[data-aurora="on"] .aurora-preview-close:hover {
+  background: var(--aurora-accent-soft);
+  border-color: var(--aurora-accent-line);
+  color: var(--aurora-accent);
+}
+html[data-aurora="on"] .aurora-preview-close:active {
+  transform: translateY(1px);
+}
+html[data-aurora="on"] .aurora-preview-close svg {
+  display: block;
+  flex: none;
+}
+@media (max-width: 560px) {
+  html[data-aurora="on"] .aurora-preview-bar-esc {
+    display: none;
+  }
+  html[data-aurora="on"] .aurora-preview-close {
+    padding: 0 11px;
+  }
+}
+@media (max-width: 420px) {
+  html[data-aurora="on"] .aurora-preview-bar-meta {
+    display: none;
+  }
 }
 @keyframes aurora-preview-in {
   from { opacity: 0; transform: translateX(24px); }
@@ -12387,6 +12505,7 @@ html[data-aurora="on"] .aurora-palette-brand svg {
         let previewOverlay = false;
         let previewAt = 0;
         let previewReturnFocus = null;
+        let bar = null;
         const html = document.documentElement;
         const getPanel = () => document.querySelector("[data-sidebar-right-panel]");
         const isOpen = (panel) => {
@@ -12428,6 +12547,91 @@ html[data-aurora="on"] .aurora-palette-brand svg {
             }
           }
         };
+        const removeBar = () => {
+          try {
+            if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+          } catch {
+            /* ignore */
+          }
+          bar = null;
+        };
+        const ensureBar = () => {
+          if (bar && document.body.contains(bar)) return bar;
+          bar = document.createElement("div");
+          bar.className = "aurora-preview-bar";
+          bar.setAttribute("data-aurora-preview-bar", "1");
+          const icon = document.createElement("span");
+          icon.className = "aurora-preview-bar-icon";
+          icon.innerHTML =
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.5h6.3L18 8.2V19.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.3 3.5v4.7H18" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+          const text = document.createElement("span");
+          text.className = "aurora-preview-bar-text";
+          const name = document.createElement("span");
+          name.className = "aurora-preview-bar-name";
+          name.textContent = t("previewLabel");
+          const meta = document.createElement("span");
+          meta.className = "aurora-preview-bar-meta";
+          meta.textContent = t("previewLabel");
+          text.appendChild(name);
+          text.appendChild(meta);
+          const esc = document.createElement("kbd");
+          esc.className = "aurora-preview-bar-esc";
+          esc.textContent = "Esc";
+          const close = document.createElement("button");
+          close.type = "button";
+          close.className = "aurora-preview-close";
+          close.setAttribute("aria-label", t("previewCloseAria"));
+          close.title = t("close") + " (Esc)";
+          close.innerHTML =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+          const label = document.createElement("span");
+          label.textContent = t("close");
+          close.appendChild(label);
+          close.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            closeOverlay();
+          });
+          bar.appendChild(icon);
+          bar.appendChild(text);
+          bar.appendChild(esc);
+          bar.appendChild(close);
+          document.body.appendChild(bar);
+          return bar;
+        };
+        const updateBar = (panel) => {
+          try {
+            const el = ensureBar();
+            const nameEl = panel ? panel.querySelector('[class*="lTlk7a_name"]') : null;
+            const activeTab = panel ? panel.querySelector('[role="tab"][aria-selected="true"]') : null;
+            const titleEl = activeTab ? activeTab.querySelector('[class*="tabTitle"], [data-dockkit-tab-title]') : null;
+            let name = nameEl ? (nameEl.textContent || "").trim() : "";
+            if (!name && titleEl) name = (titleEl.textContent || "").replace(/\s+/g, " ").trim();
+            if (!name) name = t("previewLabel");
+            const nameNode = el.querySelector(".aurora-preview-bar-name");
+            if (nameNode) nameNode.textContent = name;
+            const pathEl = panel ? panel.querySelector('[class*="lTlk7a_path"]') : null;
+            el.title = pathEl ? (pathEl.textContent || "").trim() : name;
+          } catch {
+            /* ignore */
+          }
+        };
+        /* One file at a time: close every tab except the active preview. */
+        const pruneTabs = (panel) => {
+          try {
+            const tabs = Array.from(panel.querySelectorAll('[role="tab"]'));
+            if (tabs.length < 2) return false;
+            const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[tabs.length - 1];
+            const extra = tabs.find((tab) => tab !== active);
+            if (!extra) return false;
+            const close = extra.querySelector('[class*="tabClose"], button[aria-label="Закрыть"], button[aria-label="Close"]');
+            if (!close) return false;
+            close.click();
+            return true;
+          } catch {
+            return false;
+          }
+        };
         const setOverlay = (on) => {
           try {
             if (on) {
@@ -12439,6 +12643,7 @@ html[data-aurora="on"] .aurora-palette-brand svg {
                 col.setAttribute("role", "dialog");
                 col.setAttribute("aria-modal", "true");
                 col.setAttribute("aria-label", t("previewLabel"));
+                updateBar(col.querySelector("[data-sidebar-right-panel]"));
                 const focusTarget = col.querySelector('[role="tab"][aria-selected="true"], button, [tabindex="0"]');
                 if (focusTarget) {
                   setTimeout(() => {
@@ -12459,6 +12664,7 @@ html[data-aurora="on"] .aurora-palette-brand svg {
                 col.removeAttribute("aria-modal");
                 col.removeAttribute("aria-label");
               }
+              removeBar();
             }
           } catch {
             /* ignore */
@@ -12485,6 +12691,8 @@ html[data-aurora="on"] .aurora-palette-brand svg {
           const previewAnywhere = !!panel.querySelector('[data-plugin*="sidebar-documentpreview"]');
           if (preview || previewAnywhere) {
             setOverlay(true);
+            updateBar(panel);
+            pruneTabs(panel);
             return;
           }
           const wasOverlay = html.dataset.auroraPreview === "on";
@@ -12515,7 +12723,7 @@ html[data-aurora="on"] .aurora-palette-brand svg {
           if (html.dataset.auroraPreview !== "on") return;
           const target = event.target;
           if (!target || typeof target.closest !== "function") return;
-          if (target.closest("[data-rightbar-col]")) return;
+          if (target.closest("[data-rightbar-col], [data-aurora-preview-bar]")) return;
           if (isFileLink(target)) return;
           if (target.closest("[data-aurora-palette], .aurora-palette-layer, .aurora-cmd")) return;
           if (paletteStore.state.open) return;
@@ -12537,6 +12745,8 @@ html[data-aurora="on"] .aurora-palette-brand svg {
           const nodes = Array.from(
             col.querySelectorAll('a[href], button:not([disabled]), [role="tab"], [tabindex]:not([tabindex="-1"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary')
           ).filter((el) => el.getClientRects().length > 0);
+          const barButton = bar ? bar.querySelector("button") : null;
+          if (barButton) nodes.push(barButton);
           if (!nodes.length) {
             event.preventDefault();
             return;
@@ -12544,12 +12754,13 @@ html[data-aurora="on"] .aurora-palette-brand svg {
           const first = nodes[0];
           const last = nodes[nodes.length - 1];
           const active = document.activeElement;
+          const inside = col.contains(active) || (bar && bar.contains(active));
           if (event.shiftKey) {
-            if (active === first || !col.contains(active)) {
+            if (active === first || !inside) {
               event.preventDefault();
               last.focus();
             }
-          } else if (active === last || !col.contains(active)) {
+          } else if (active === last || !inside) {
             event.preventDefault();
             first.focus();
           }
@@ -12576,6 +12787,7 @@ html[data-aurora="on"] .aurora-palette-brand svg {
           clearTimeout(initial);
           clearInterval(interval);
           if (timer !== null) clearTimeout(timer);
+          removeBar();
           setOverlay(false);
         };
       }, "aurora: right dock guard");
@@ -12737,7 +12949,7 @@ html[data-aurora="on"] .aurora-palette-brand svg {
       if (__kitErrors.length <= 5) console.error("[dsh-desktop-kit] registration failed:", label, message);
     };
     try {
-      window.__DSH_DESKTOP_KIT__ = { version: "2.44.0", parts: __partNames, errors: __kitErrors, ready: false };
+      window.__DSH_DESKTOP_KIT__ = { version: "2.45.0", parts: __partNames, errors: __kitErrors, ready: false };
     } catch {}
     const __inject = [];
     for (const __part of __parts) {

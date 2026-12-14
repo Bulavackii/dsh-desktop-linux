@@ -175,7 +175,8 @@ ok(source.includes("aria-label\": tr(\"close\")") || source.includes("tr(\"close
 
 /* No double registration: the plugin must not mount React or another app. */
 ok(!source.includes("createRoot("), "plugin does not replace the app root");
-ok(!source.includes("document.body.appendChild"), "plugin does not append a second application");
+const bodyAppends = source.match(/document\.body\.appendChild\([^)]*\)/g) || [];
+ok(bodyAppends.length > 0 && bodyAppends.every((call) => call.includes("bar")), "the only body append is the preview bar, not a second application");
 
 /* ---------- view switcher: one segmented pill, no overlapping tabs ---------- */
 const tabsRule = /\.an3WzG_tabs\s*\{[^}]*\}/s.exec(source)?.[0] ?? "";
@@ -232,5 +233,20 @@ ok(/z-index:\s*15\s*!important/.test(source), "drawer sits below DSH overlay lay
 ok(/role="dialog"/.test(source) || source.includes('role", "dialog"'), "dialog role is set on open");
 ok(/aurora-preview-in/.test(source) && /aurora-preview-fade/.test(source), "drawer has enter animations");
 ok(DICTS.ru.previewLabel === "Просмотр файла" && DICTS.en.previewLabel === "File preview" && DICTS.zh.previewLabel === "文件预览", "preview label is localized");
+
+/* ---------- single-file preview: own bar, one obvious Close, no tab pile-up ---------- */
+ok(/qBtc6G_tabHostHeader/.test(source) && /\[data-dockkit-strip\]/.test(source), "DSH dock tab strip is hidden inside the preview drawer");
+ok(source.includes("padding-top: 48px !important") && source.includes("aurora-preview-bar"), "the Aurora bar takes the top of the drawer");
+ok(source.includes(".aurora-preview-close") && source.includes(".aurora-preview-bar-name"), "own close button and file name styles exist");
+ok(source.includes('bar.setAttribute("data-aurora-preview-bar", "1")'), "bar is a plain DOM node managed by the plugin");
+ok(source.includes("removeBar") && source.includes('setAttribute("aria-label", t("previewCloseAria"))'), "bar has an accessible close button and is removed on close");
+ok(DICTS.ru.previewCloseAria === "Закрыть просмотр файла" && DICTS.en.previewCloseAria === "Close file preview" && DICTS.zh.previewCloseAria === "关闭文件预览", "close-preview label is localized");
+ok(source.includes("const pruneTabs") && source.includes("tabs.length < 2"), "extra preview tabs are pruned");
+ok(source.includes("pruneTabs(panel)"), "pruning runs on every sync while the drawer is open");
+ok(source.includes("One file at a time"), "single-file behaviour is documented in the code");
+ok(source.includes('target.closest("[data-rightbar-col], [data-aurora-preview-bar]")'), "clicks in the Aurora bar do not count as a backdrop click");
+ok(source.includes("barButton") && source.includes("bar.contains(active)"), "the close button participates in the Tab trap");
+ok(source.includes("updateBar(panel)") && source.includes('lTlk7a_name'), "bar shows the active file name from the native path bar");
+ok(/\[data-aurora-preview="on"\] \.gkb-fab/.test(source), "floating skills pill stays out of the preview drawer");
 
 console.log(`aurora-shell: ${passed} checks passed.`);
