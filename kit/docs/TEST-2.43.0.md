@@ -52,13 +52,13 @@
 
 В `plugins/dsh-aurora-shell/docs/images/`:
 
-![Aurora Shell: экран новой сессии](../plugins/dsh-aurora-shell/docs/images/home-1440.png)
+![Aurora Shell: экран новой сессии](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png)
 
-![Aurora Shell: командная палитра Ctrl+K](../plugins/dsh-aurora-shell/docs/images/palette-1440.png)
+![Aurora Shell: командная палитра Ctrl+K](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
 
 | Палитра, тёмная тема | Палитра, 390 |
 |---|---|
-| ![Палитра в тёмной теме](../plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![Палитра на телефоне](../plugins/dsh-aurora-shell/docs/images/palette-390.png) |
+| ![Палитра в тёмной теме](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![Палитра на телефоне](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
 
 - `home-1440.png` — новый экран сессии (список сеансов в сайдбаре размыт для публикации);
 - `palette-1440.png`, `palette-dark-1440.png`, `palette-390.png` — командная палитра;

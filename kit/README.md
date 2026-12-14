@@ -6,7 +6,7 @@
 
 `25 плагинов` · `38 навыков` · `14 ролей` · `7 пресетов` · `14 гейтов` · `0 внешних runtime-зависимостей`
 
-![DSH Desktop Kit 2.43: Aurora Shell — правой панели больше нет](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/docs/images/hero-2.43.png)
+![DSH Desktop Kit 2.43: Aurora Shell — правой панели больше нет](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/docs/images/hero-2.43.png)
 
 ---
 
@@ -29,6 +29,8 @@
 # или из терминала:
 dsh plugin --profile desktop add dsh-desktop-kit@2.43.0
 ```
+
+Пакет: [npm](https://www.npmjs.com/package/dsh-desktop-kit/v/2.43.0) · CDN-зеркало: [cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/).
 
 После установки перезапустите окно DSH (`Ctrl+R`). Проверка:
 
@@ -256,7 +258,7 @@ node tools/e2e-http.mjs         # живой web + API
 
 ## Что внутри
 
-![Карта возможностей: 24 плагина по слоям](https://unpkg.com/dsh-desktop-kit@2.43.0/docs/images/capability-map-2.30.png)
+![Карта возможностей: 24 плагина по слоям](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/docs/images/capability-map-2.30.png)
 
 *Один пакет закрывает полный контур: качество, агенты, навыки, ops, знания, безопасность, платформу и панель «Старт».*
 
@@ -277,7 +279,7 @@ node tools/e2e-http.mjs         # живой web + API
 
 ## Миссия качества
 
-![Схема миссии качества: 7 фаз, 14 гейтов, evidence](https://unpkg.com/dsh-desktop-kit@2.43.0/docs/images/quality-pipeline-2.30.png)
+![Схема миссии качества: 7 фаз, 14 гейтов, evidence](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/docs/images/quality-pipeline-2.30.png)
 
 `quality_gate` превращает «сделай премиально» в исполняемое состояние:
 
@@ -429,7 +431,7 @@ i18n_sync action=check lang=ar
 
 MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 + PKCE; sampling через approval-карточку DSH; elicitation через Accept/Decline; tools/resources/prompts, health и статусы. Секреты — в `~/.dsh/mcp.secrets.json`, trust — только вручную.
 
-![Настройки MCP: серверы, tools, trust](https://unpkg.com/dsh-desktop-kit@2.43.0/plugins/dsh-mcp-manager/screenshots/settings-1440.png)
+![Настройки MCP: серверы, tools, trust](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-mcp-manager/screenshots/settings-1440.png)
 
 *Настройки → MCP: серверы, health, tools и ручной trust.*
 
@@ -443,17 +445,17 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 
 ### Aurora Shell: без правой панели, с командной палитрой
 
-![Aurora Shell: новый экран сессии](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/home-1440.png)
+![Aurora Shell: новый экран сессии](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png)
 
-![Aurora Shell: командная палитра Ctrl+K](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
+![Aurora Shell: командная палитра Ctrl+K](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/palette-1440.png)
 
 *Правый док и панель сеанса убраны, диалог занимает всю ширину; `Ctrl+K` открывает действия и поиск.*
 
-![Aurora Shell: палитра в тёмной теме](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png)
+![Aurora Shell: палитра в тёмной теме](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png)
 
 | 1440, светлая | 1440, тёмная | 390, телефон |
 |---|---|---|
-| ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/home-1440.png) | ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![](https://cdn.jsdelivr.net/npm/dsh-desktop-kit@2.43.0/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
+| ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/home-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/palette-dark-1440.png) | ![](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-aurora-shell/docs/images/palette-390.png) |
 
 - **Что убрано:** правый док (Старт, файлы, терминал, браузер, журнал, инструменты) и плавающая
   панель сеанса. `localStorage["dsh-aurora:rightbar"]="on"` возвращает док,
@@ -475,7 +477,7 @@ MCP: GitHub (official remote), Filesystem и свои серверы; OAuth 2.1 
 - **Sandbox** — Job Objects; файловая/сетевая изоляция не заявляется.
 - **Данные** — `.dsh/` в проекте; транскрипты `0600`; PII и секреты не попадают в board.
 
-![Права: жёсткие правила, защищённые пути и пресеты DSH](https://unpkg.com/dsh-desktop-kit@2.43.0/plugins/dsh-guardrails/screenshots/permissions-1440.png)
+![Права: жёсткие правила, защищённые пути и пресеты DSH](https://cdn.jsdelivr.net/gh/Bulavackii/dsh-desktop-linux@kit-v2.43.0/kit/plugins/dsh-guardrails/screenshots/permissions-1440.png)
 
 *Настройки → Права: эффективные правила, защищённые пути и статус hooks.*
 
